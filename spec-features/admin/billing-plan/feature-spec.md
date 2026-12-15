@@ -180,7 +180,7 @@ Người dùng click 「契約詳細」 từ SCR-BLP-01
 | お支払い開始日 | `bot_contracts.date_add_contract` | — |
 | ご利用料金 | `bot_contracts.amount_payment` | String, cần parse |
 | お支払い期間 | `bot_contracts.contract_bill_type` | month/year |
-| 次回決済日 | `bot_contracts.expired_date_contract` | — |
+| 次回決済日 | `bot_contracts.expired_date_contract` | Hiển thị = `expired_date_contract` **+ 1 ngày** (Leader chốt Q21 22/11, nhắc lại 03/12) |
 | 決済方法 | `bot_contracts.payment_method` | 1=card, 2=transfer |
 | メイン決済カード情報 | `bot_contracts.univa_last_four_card` | 4 số cuối, hiển thị `****-****-****-XXXX` |
 | サブ決済カード情報 | `subcard_bot_contracts.univa_last_four_card` | Nếu có thẻ phụ |
@@ -518,7 +518,7 @@ erDiagram
 | 16 | お支払い開始日 | SCR-BLP-02 | `bot_contracts.date_add_contract` | Read | Cao | — |
 | 17 | ご利用料金 | SCR-BLP-02 | `bot_contracts.amount_payment` | Read | Cao | — |
 | 18 | お支払い期間 | SCR-BLP-02 | `bot_contracts.contract_bill_type` | Read | Cao | — |
-| 19 | 次回決済日 | SCR-BLP-02 | `bot_contracts.expired_date_contract` | Read | Cao | — |
+| 19 | 次回決済日 | SCR-BLP-02 | `bot_contracts.expired_date_contract` | Read | Cao | Hiển thị = expired_date_contract **+ 1 ngày** (Leader chốt Q21 22/11, nhắc lại 03/12) |
 | 20 | 決済方法 | SCR-BLP-02 | `bot_contracts.payment_method` | Read | Cao | — |
 | 21 | メイン決済カード情報 | SCR-BLP-02 | `bot_contracts.univa_last_four_card` | Read | Cao | Hiển thị `****-XXXX` |
 | 22 | サブ決済カード情報 | SCR-BLP-02 | `subcard_bot_contracts.univa_last_four_card` | Read | Cao | — |

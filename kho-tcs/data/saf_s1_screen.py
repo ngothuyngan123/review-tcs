@@ -246,16 +246,26 @@ S1 = [
 
     # ═══════════ 3. 友だち追加URL & QR ═══════════
     tc("友だち追加URL & QR", "UI-001", "Normal",
-       "Khối 友だち追加URL hiển thị đủ: label, URL, nút copy, QR, nút tải, link giải thích",
-       NEW,
+       "2 khối URL thêm bạn (通常の友だち追加URL / 広告API連携用友だち追加URL) hiển thị đủ thành phần, "
+       "không còn link giải thích",
+       NEW + "\n- Bot đã kết nối 広告API連携 (Google hoặc Meta), đã chọn đích, 送信の有効 = ON",
        "1. Mở trang 新規友だち用\n"
-       "2. Quan sát khối「友だち追加URL」",
-       "Bot đã liên kết LOA, có URL kết bạn",
-       "- Có label「友だち追加URL」\n"
-       "- URL dạng https://line.me/R/ti/p/%40<line_id của bot>\n"
-       "- Có nút copy URL, ảnh QR hiển thị được (không vỡ ảnh, không 404), nút download QR\n"
-       "- Có link「LINE公式アカウントの友だち追加URLとの違い」",
-       note="Nguồn: r9, r21, r22 + ui-spec.md:50-56. Đối chứng live MCP dev 2026-08-26."),
+       "2. Quan sát thứ tự và thành phần của các khối URL thêm bạn\n"
+       "3. Đối chiếu URL khối trên với URL kết bạn LINE của bot; URL khối dưới với URL ở modal "
+       "link quảng cáo của màn「広告API連携設定」(cùng bot)",
+       "Bot đã liên kết LOA, đã kết nối quảng cáo",
+       "- Có 2 khối theo thứ tự: trên「通常の友だち追加URL」, dưới「広告API連携用友だち追加URL」\n"
+       "- Khối「通常の友だち追加URL」: URL dạng https://line.me/R/ti/p/%40<line_id của bot>, nút copy, "
+       "ảnh QR hiển thị được (không vỡ ảnh, không 404), nút download QR\n"
+       "- Khối「広告API連携用友だち追加URL」: URL đo lường của LME, trùng URL ở modal link quảng cáo "
+       "của cùng bot; có nút copy, ảnh QR, nút download QR\n"
+       "- KHÔNG còn link「LINE公式アカウントの友だち追加URLとの違い」",
+       note="✅ Leader chốt 2026-12-01 (review #40451 C1): cập nhật theo design 広告API連携 ngày "
+            "13/10 — label cũ「友だち追加URL」đổi thành「通常の友だち追加URL」, thêm khối"
+            "「広告API連携用友だち追加URL」, bỏ link「LINE公式アカウントの友だち追加URLとの違い」"
+            "(nội dung chuyển vào ghi chú khối thường — TC-SAF-28). Đối chứng Studio task #364 NEW-117. "
+            "Bot CHƯA kết nối quảng cáo: khối quảng cáo / ghi chú ẩn hay hiện chưa chốt (U-88) — chưa "
+            "chấm. Nguồn bản cũ: r9, r21, r22 + ui-spec.md:50-56."),
 
     tc("友だち追加URL & QR", "UI-001", "Normal",
        "Khối 友だち追加URL trên trang 既存友だち用 và ブロック解除時用 — nằm ở TAB テスト方法",
@@ -378,28 +388,39 @@ S1 = [
        note="Nguồn: r19, r20, r367-r369, r386-r388."),
 
     tc("友だち追加URL & QR", "UI-001", "Normal",
-       "Nội dung giải thích dưới khối URL — đúng nguyên văn",
-       NEW,
+       "Ghi chú dưới 2 khối URL thêm bạn — đúng nguyên văn, không còn câu cũ",
+       NEW + "\n- Bot đã kết nối 広告API連携 (Google hoặc Meta), đã chọn đích, 送信の有効 = ON",
        "1. Mở trang 新規友だち用\n"
-       "2. Đọc đoạn text mô tả dưới khối 友だち追加URL",
+       "2. Đọc ghi chú dưới khối「通常の友だち追加URL」\n"
+       "3. Đọc ghi chú dưới khối「広告API連携用友だち追加URL」",
        "Trang add_new",
-       "- Nguyên văn:「システムの仕様でURLは異なりますが、それぞれに違いはありません。"
-       "※エルメ接続後も、LINE公式アカウント管理画面から取得できる友だち追加URLも引き続き利用が可能です。」",
-       note="Nguồn: r21."),
+       "- Dưới khối「通常の友だち追加URL」, nguyên văn:「LINE公式アカウント管理画面で取得できる"
+       "友だち追加URLと違いはありません。エルメ接続後も、それぞれの友だち追加URLは引き続き利用が可能です。」\n"
+       "- Dưới khối「広告API連携用友だち追加URL」, nguyên văn:「広告API連携を稼働させるには、上記の"
+       "友だち追加URLを広告に設定してください。通常の友だち追加URLから追加された友だちには、"
+       "広告API連携のコンバージョンが発火しません。」\n"
+       "- Mỗi ghi chú nằm đúng dưới khối của nó\n"
+       "- Không còn câu cũ「システムの仕様でURLは異なりますが、それぞれに違いはありません。…」",
+       note="✅ Leader chốt 2026-12-01 (review #40451 C1): cập nhật theo design 広告API連携 ngày "
+            "13/10, câu ghi chú lấy theo Studio task #364 NEW-117. Bot CHƯA kết nối quảng cáo: ghi chú "
+            "khối quảng cáo ẩn hay hiện chưa chốt (U-88) — chưa chấm. Nguồn bản cũ: r21."),
 
-    tc("友だち追加URL & QR", "UI-001", "Normal",
-       "Link LINE公式アカウントの友だち追加URLとの違い — hiển thị, hover gạch chân, click hiện giải thích",
+    tc("友だち追加URL & QR", "REG-SPEC-001", "Normal",
+       "Không còn link「LINE公式アカウントの友だち追加URLとの違い」ở trang 新規友だち用",
        NEW,
-       "1. Mở trang 新規友だち用\n"
-       "2. Kiểm tra nguyên văn text link\n"
-       "3. Rê chuột lên link → quan sát\n"
-       "4. Click link → đọc nội dung hiện ra",
+       "1. Mở trang 新規友だち用 (tab「メッセージ・アクション設定」)\n"
+       "2. Tìm link「LINE公式アカウントの友だち追加URLとの違い」quanh 2 khối URL thêm bạn\n"
+       "3. Tìm khối giải thích「LINE公式アカウント管理画面で取得できる友だち追加URLとの違い」",
        "Trang add_new",
-       "- Text link đúng:「LINE公式アカウントの友だち追加URLとの違い」\n"
-       "- Hover: text hiện gạch chân\n"
-       "- Click: hiện khối「LINE公式アカウント管理画面で取得できる友だち追加URLとの違い」kèm giải "
-       "thích URL khác nhau nhưng không có khác biệt về chức năng, và URL của LINE OA vẫn dùng được",
-       note="Nguồn: r22, r23, r24, r354, r370-r372, r389-r391."),
+       "- Không có link「LINE公式アカウントの友だち追加URLとの違い」\n"
+       "- Không có khối giải thích bật ra như bản cũ\n"
+       "- Ý \"URL khác nhau nhưng không khác chức năng\" nằm ở ghi chú dưới khối「通常の友だち追加URL」"
+       "(「LINE公式アカウント管理画面で取得できる友だち追加URLと違いはありません。…」)",
+       note="✅ Leader chốt 2026-12-01 (review #40451 C1): design 広告API連携 ngày 13/10 bỏ link "
+            "này ở trang 新規友だち用 — TC cũ (hiện link, hover gạch chân, click hiện giải thích) không "
+            "còn đúng. Đối chứng Studio task #364 NEW-117. Phạm vi: chỉ trang 新規友だち用; link ở tab "
+            "テスト方法 của 3 trang (TC-SAF-19, nhóm Tab テスト方法) chưa chốt. Nguồn bản cũ: r22, r23, "
+            "r24, r354, r370-r372, r389-r391."),
 
     tc("友だち追加URL & QR", "DATA-CACHE-001", "Normal",
        "Đổi sang bot khác — URL kết bạn và ảnh QR đổi theo đúng bot mới",

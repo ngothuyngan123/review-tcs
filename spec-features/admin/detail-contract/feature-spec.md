@@ -400,7 +400,7 @@ erDiagram
 | 6 | Trạng thái | SCR-DC-01, 02 | bot_contracts.status + status_payment + status_payment_fail | Computed Read | — | 5 trạng thái UI tính từ nhiều trường (xem Section 5) |
 | 7 | Phí sử dụng | SCR-DC-01, 02, 04 | users(admin_id=1).basic_fee + config.planProFee | Computed Read | — | Tính theo plan + kỳ. Thuế tính runtime |
 | 8 | Phương thức TT | SCR-DC-01, 02 | bot_contracts.payment_method + univa_last_four_card | Computed Read | — | 1->カード(+4 số cuối), 2->銀行振込 |
-| 9 | Ngày TT tiếp | SCR-DC-01, 02 | bot_contracts.expired_date_contract | Read | — | Ngày hết hạn = ngày TT tiếp |
+| 9 | Ngày TT tiếp (「次回決済日」) | SCR-DC-01, 02 | bot_contracts.expired_date_contract | Read | — | **契約詳細 (SCR-DC-02): hiển thị 次回決済日 = expired_date_contract + 1 ngày** (Leader chốt Q21 22/11, nhắc lại 03/12; spec cũ ghi "= expired" là SAI). DB vẫn lưu expired_date_contract. Cột 「次回決済(更新)日」 ở danh sách SCR-DC-01: chưa chốt có +1 ngày không. |
 | 10 | Ngày kết nối LOA | SCR-DC-01, 02 | bot_contracts.date_add_loa | Read | — | — |
 | 11 | Thứ tự hiển thị | SCR-DC-01 | bot_contracts.position | Read/Write | required array | Drag & drop (EP-03) |
 | 12 | Tìm kiếm | SCR-DC-01 | bots.line_id, bots.view_name | Query | — | LIKE search |

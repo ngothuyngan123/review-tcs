@@ -665,7 +665,7 @@ IMPORT:
       → UPDATE conversation (status_last_message, confirm_count, has_status_*) — có điều kiện
       → tag_line_user: create/update/delete   [chỉ khi is_action_tag = 1]
       → friend_information_value: create/update [chỉ khi is_action_info_friend = 1]
-      → UPDATE bots (count_user_unconfirm, last_time_count_user_confirm)
+      → UPDATE bots (count_user_unconfirm, last_time_count_user_confirm) — 1 lần cuối file, chỉ khi file có cột ステータスメッセージ
       → UPDATE csv_filter_upload_history SET upload_status = 2
          ⚠ Spring Boot đặt 2 ở MỌI nhánh kết thúc, kể cả khi exception (HandleImportCsvTask.java:79-80, :99-100)
          ⚠ 103 chỉ do Laravel command cũ ghi (HandleImportCsv.php:130) — 2 bản ghi, 2023-02-01

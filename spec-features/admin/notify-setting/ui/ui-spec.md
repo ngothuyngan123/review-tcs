@@ -12,7 +12,7 @@
 | Actor | Vai tro | Quyen truy cap |
 |-------|---------|----------------|
 | Admin | Quan ly LINE Official Account, cau hinh thong bao cho tai khoan | Toan quyen — bat/tat tat ca phuong tien va hang muc thong bao |
-| Staff | Nhan vien do Admin tao, truy cap cung portal | Tuy role — can xac minh co duoc phep truy cap「通知設定」khong |
+| Staff | Nhan vien do Admin tao, truy cap cung portal | Co cai dat thong bao rieng (kenh, su kien, room ChatWork) — Leader xac nhan 2026-12-15; custom role co an duoc man「通知設定」khong — can xac minh |
 
 ## Cac man hinh
 
@@ -344,6 +344,6 @@ flowchart TD
 | 3 | API `GET /ajax/basic/notify-setting` — chua biet request params va response format cu the | Trung binh | Can phan tich source code de xac dinh |
 | 4 | Cac API `getLandingBot`, `getFormAnswerBot`, `getActionScheduleBot`, `getConversionBot` — chua biet response format | Trung binh | Can phan tich source code |
 | 5 | Co che luu tu dong (auto-save) — dung GET hay POST? Network log chi thay GET | Trung binh | GET cho endpoint AJAX la bat thuong — co the dung de lay du lieu, con luu dung method khac (can xac minh) |
-| 6 | Quyen Staff — chua xac minh Staff co truy cap duoc trang nay khong va quyen nao bi gioi han | Trung binh | Can test voi tai khoan Staff |
+| 6 | Quyen Staff — Staff co cai dat rieng (Leader xac nhan 2026-12-15); chua xac minh custom role co an duoc trang nay khong | Trung binh | Can test voi tai khoan Staff |
 | 7 | Hang muc 4, 5, 10, 11 co danh sach dong — chua biet so luong cu the trong tai khoan test | Thap | Phu thuoc du lieu cua tai khoan |
 | 8 | Loi chinh ta tren UI (hang muc 8 su kien 13, hang muc 13 su kien 4 va 5) — la loi tren UI that hay loi thu thap | Thap | Can xac minh lai tren giao dien |

@@ -1,0 +1,146 @@
+{
+ "started": "2026-11-24T12:33:10+09:00",
+ "ended": "2026-11-24T12:49:22+09:00",
+ "requests": 933,
+ "verdicts": {
+  "PASS": 486,
+  "UNVERIFIABLE": 61,
+  "FAIL": 30,
+  "INFO": 24,
+  "SKIP": 4
+ },
+ "by_group": {
+  "AU": {
+   "PASS": 28,
+   "UNVERIFIABLE": 10
+  },
+  "HD": {
+   "PASS": 11
+  },
+  "RQ": {
+   "PASS": 18,
+   "FAIL": 3,
+   "INFO": 2,
+   "UNVERIFIABLE": 1
+  },
+  "PG": {
+   "PASS": 77,
+   "FAIL": 1,
+   "UNVERIFIABLE": 1
+  },
+  "FR": {
+   "PASS": 42,
+   "SKIP": 1,
+   "FAIL": 1,
+   "INFO": 2,
+   "UNVERIFIABLE": 2
+  },
+  "FD": {
+   "PASS": 13,
+   "FAIL": 4,
+   "INFO": 2,
+   "UNVERIFIABLE": 1
+  },
+  "MS": {
+   "PASS": 19,
+   "FAIL": 1,
+   "UNVERIFIABLE": 4
+  },
+  "CV": {
+   "PASS": 28,
+   "INFO": 3,
+   "FAIL": 2,
+   "UNVERIFIABLE": 1
+  },
+  "CVD": {
+   "PASS": 11,
+   "FAIL": 5,
+   "INFO": 2,
+   "UNVERIFIABLE": 3
+  },
+  "PV": {
+   "PASS": 65,
+   "FAIL": 4,
+   "INFO": 1,
+   "UNVERIFIABLE": 9
+  },
+  "TV": {
+   "PASS": 19,
+   "INFO": 2,
+   "UNVERIFIABLE": 2
+  },
+  "DV": {
+   "PASS": 64,
+   "SKIP": 2,
+   "INFO": 1,
+   "UNVERIFIABLE": 3
+  },
+  "DW": {
+   "PASS": 43,
+   "FAIL": 4,
+   "SKIP": 1,
+   "INFO": 1,
+   "UNVERIFIABLE": 12
+  },
+  "SC": {
+   "PASS": 17,
+   "FAIL": 3,
+   "INFO": 3,
+   "UNVERIFIABLE": 1
+  },
+  "SD": {
+   "PASS": 8,
+   "INFO": 1,
+   "UNVERIFIABLE": 4
+  },
+  "ID": {
+   "PASS": 16,
+   "INFO": 3,
+   "UNVERIFIABLE": 4
+  },
+  "RL": {
+   "PASS": 7,
+   "FAIL": 2,
+   "INFO": 1,
+   "UNVERIFIABLE": 3
+  }
+ },
+ "messages_sent": 22,
+ "scenario_starts": 3,
+ "restore_ok": true,
+ "restore_diff_after": [],
+ "sentinel_ok": true,
+ "tpl_sentinel_ok": true,
+ "fixtures": {
+  "tag:A": true,
+  "tag:B": true,
+  "tag:C": true,
+  "tag:D": true,
+  "tag:LIM": true,
+  "tag:ACT": true,
+  "field:TXT": true,
+  "field:DATE": true,
+  "field:PT": true,
+  "field:SEL": true,
+  "sc:SC": true,
+  "sc:SC2": true,
+  "tpl:TEXT": true,
+  "tpl:IMAGE": true,
+  "tpl:GRP": true,
+  "tpl:EMPTY": true
+ },
+ "verdicts_raw": {
+  "PASS": 484,
+  "UNVERIFIABLE": 60,
+  "FAIL": 35,
+  "INFO": 22,
+  "SKIP": 4
+ },
+ "manual_reclass": {
+  "SD-05": "PASS",
+  "SD-T1": "PASS",
+  "TV-13": "INFO",
+  "ID-16": "INFO",
+  "PV-44": "UNVERIFIABLE"
+ }
+}

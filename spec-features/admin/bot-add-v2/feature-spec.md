@@ -179,7 +179,7 @@ Hiển thị khi bot chưa được LINE Corp xác thực (未認証 vs 認証�
 | Bot | `bots` | Thực thể trung tâm — lưu toàn bộ thông tin LOA |
 | Bot Slot | `bot_slots` | Slot license — gán bot vào slot hợp đồng |
 | Bot Contract | `bot_contracts` | Hợp đồng dịch vụ — xác định plan type và expired date |
-| Notify Setting | `notify_setting` | Cài đặt thông báo mặc định (1 record/bot) |
+| Notify Setting | `notify_setting` | Cài đặt thông báo mặc định — lúc tạo bot INSERT 1 record (cho chủ bot); về sau mỗi user × bot 1 record (FA-006 BR-11, Leader xác nhận 2026-12-15) |
 | Chat Display Setting | `setting_display_info_friend_chat11` | Cài đặt hiển thị trong chat 1-1 (3 records/bot) |
 | Friend Default Fields | `action_info_friend_default` | Custom fields profile bạn bè (5 records/bot) |
 | Chat Status | `status_chat` | Trạng thái chat mặc định (N records từ config) |
@@ -329,7 +329,7 @@ erDiagram
     }
 
     bots ||--o{ bot_slots : "gán vào slot"
-    bots ||--|| notify_setting : "có 1 setting thông báo"
+    bots ||--o{ notify_setting : "1 setting / user (FA-006 BR-11)"
     bots ||--o{ setting_display_info_friend_chat11 : "có 3 records mặc định"
     bots ||--o{ action_info_friend_default : "có 5 records mặc định"
     bots ||--o{ status_chat : "có N status mặc định"

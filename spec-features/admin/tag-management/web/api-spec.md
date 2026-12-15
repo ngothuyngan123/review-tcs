@@ -548,7 +548,7 @@ Không có xử lý lỗi rõ — nếu exception xảy ra, Laravel trả 500 m�
 | `category_id` | Body | Integer | Không | ID folder (mặc định 0) | — |
 | `action_id` | Body | Integer | Không | ID action khi thêm tag | — |
 | `limit_action_id` | Body | Integer | Không | ID action khi đạt giới hạn | — |
-| `action_mode` | Body | Integer | Không | Chế độ action: 0 = chỉ lần đầu, 1 = mỗi lần | — |
+| `action_mode` | Body | Integer | Không | Chế độ action: 0 = 1度のみ (BR-07: chạy khi friend chưa đang có tag; gỡ rồi gắn lại ⇒ chạy lại), 1 = mỗi lần | — |
 | `is_limit` | Body | Boolean | Không | Có bật giới hạn người | — |
 | `limit` | Body | Integer | Không | Số người giới hạn (khi is_limit = true) | — |
 | `limit_action_mode` | Body | Integer | Không | Chế độ action giới hạn: 0 = chỉ lần đầu | — |

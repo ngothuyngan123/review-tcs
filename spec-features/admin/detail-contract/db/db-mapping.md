@@ -465,7 +465,7 @@ Bảng liên quan gián tiếp — bị ảnh hưởng bởi side effects hoặc
 | Ngày bắt đầu thanh toán | 「お支払い開始日」 | `bot_contracts` | `datetime_first_payment` | Direct | Cao | — |
 | Phí sử dụng | 「ご利用料金」 | `users` (admin) | `basic_fee` + config | Computed | Cao | Giá có thuế |
 | Kỳ thanh toán | 「お支払い期間」 | `bot_contracts` | `contract_bill_type` | Enum | Cao | month→毎月払い, year→年間一括払い |
-| Ngày thanh toán tiếp | 「次回決済日」 | `bot_contracts` | `expired_date_contract` | Direct | Cao | — |
+| Ngày thanh toán tiếp | 「次回決済日」 | `bot_contracts` | `expired_date_contract` | Computed (+1 ngày) | Cao | **契約詳細: hiển thị = expired_date_contract + 1 ngày** (Leader chốt Q21 22/11, nhắc lại 03/12 — spec cũ "= expired" sai). Kho TC-BLP-130 đã sửa 03/12. |
 | Phương thức thanh toán | 「決済方法」 | `bot_contracts` | `payment_method` | Enum | Cao | 1→クレジットカード, 2→銀行振込 |
 | Chủ quản lý | 「主管理者」 | `users` | `username` | FK | Cao | JOIN bot_contracts.admin_id → users.id |
 | Thẻ phụ | (sub card section) | `subcard_bot_contracts` | `univa_last_four_card` | FK | Cao | JOIN bot_contract_id |

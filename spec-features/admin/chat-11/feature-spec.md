@@ -121,7 +121,7 @@ Admin chon filter dropdown / nhap searchbox / chon tag filter
       3. Tim kiem LIKE tren line_user.name, line_user.view_name → BR-03 (dung read replica khi co keyword)
       4. Filter tag: AND logic (havingRaw COUNT = len_arr) hoac OR logic (havingRaw COUNT > 0) → BR-04
       5. Sap xep: is_bookmark DESC, last_time_message DESC → BR-02
-      6. Pagination: 20 items/page, offset-based
+      6. Pagination: 20 items/page, offset-based; thieu page → trang 1 (#47561)
   → Response {friendList: [...], hasMorePage: true}
 ```
 

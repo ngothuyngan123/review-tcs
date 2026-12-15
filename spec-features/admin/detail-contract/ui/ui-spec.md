@@ -140,7 +140,7 @@ Tính năng quản lý hợp đồng và thanh toán cho phép Admin (chủ qu�
 | 「お支払い開始日」 | Ngày bắt đầu thanh toán | 2026年03月10日 | Format: YYYY年MM月DD日 |
 | 「ご利用料金」 | Phí sử dụng | 33,000円 (税込) | Giá bao gồm thuế |
 | 「お支払い期間」 | Kỳ thanh toán | 「毎月払い」 | + nút「次回決済から年払いに変更する」(xem Action Buttons) |
-| 「次回決済日」 | Ngày thanh toán tiếp | 2026年03月24日 | Format: YYYY年MM月DD日 |
+| 「次回決済日」 | Ngày thanh toán tiếp | 2026年03月24日 | Format: YYYY年MM月DD日 · = expired_date_contract + 1 ngày (Leader chốt Q21 22/11, nhắc lại 03/12) |
 | 「決済方法」 | Phương thức thanh toán | 「銀行振込」 | Hoặc「クレジットカード」+ thông tin thẻ |
 | --- | --- | (separator) | --- |
 | 「主管理者」 | Chủ quản lý | Tên người dùng | + nút「主管理者を変更する」 |

@@ -251,7 +251,7 @@ Hiển thị dạng danh sách label — value:
 | お支払い開始日 | 2026年11月05日 | Ngày bắt đầu thanh toán |
 | ご利用料金 | 33,000円 (税込) | Phí sử dụng |
 | お支払い期間 | 毎月払い | Chu kỳ thanh toán + button thay đổi |
-| 次回決済日 | 2026年06月05日 | Ngày thanh toán tiếp theo |
+| 次回決済日 | 2026年06月05日 | Ngày thanh toán tiếp theo = expired_date_contract + 1 ngày (Leader chốt Q21 22/11, nhắc lại 03/12) |
 | 決済方法 | クレジットカード | Phương thức thanh toán |
 | メイン決済カード情報 | ****-****-****-4444 | Số thẻ chính (ẩn, hiện 4 số cuối) |
 | サブ決済カード情報 | ****-****-****-8431 | Số thẻ phụ (nếu có) |

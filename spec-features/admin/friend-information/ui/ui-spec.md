@@ -169,10 +169,10 @@ Hiển thị dạng list, mỗi dòng gồm:
 
 | # | Element | Text JP | Loại | Ghi chú |
 |---|---------|---------|------|---------|
-| 1 | Button | 「追加」 | Button | Thêm một dòng action khi đạt ngưỡng điểm |
-| 2 | Radio group — 「稼働設定」 | 「一度のみ」/「何度でも稼働」 | Radio | Mặc định: 「一度のみ」. Xác định action trigger 1 lần hay nhiều lần khi đạt ngưỡng |
+| 1 | Button | 「追加」 | Button | Thêm một dòng action theo giá trị điểm (chạy khi điểm bằng đúng giá trị — BR-02) |
+| 2 | Radio group — 「稼働設定」 | 「一度のみ」/「何度でも稼働」 | Radio | Mặc định: 「一度のみ」. Xác định action trigger 1 lần hay nhiều lần khi điểm bằng đúng giá trị đã cài |
 
-**Lưu ý**: Form tạo mới và edit đều hiển thị cùng cấu trúc. Chưa quan sát được cấu hình chi tiết ngưỡng điểm (threshold) — có thể xuất hiện khi thêm dòng action.
+**Lưu ý**: Form tạo mới và edit đều hiển thị cùng cấu trúc. Chưa quan sát được cấu hình chi tiết giá trị điểm kích hoạt — có thể xuất hiện khi thêm dòng action.
 
 ---
 
@@ -288,7 +288,7 @@ Dữ liệu mẫu (kiểu lựa chọn):
 | 3 | Ngày tháng | 「年月日」 | Có | Action scheduling (月日/年月日, offset ngày, thời gian) | Action lặp hàng năm hoặc 1 lần tuỳ kiểu ngày |
 | 4 | Hình ảnh | 「画像」 | Chưa rõ | Chưa quan sát | Chưa có snapshot cho kiểu này |
 | 5 | PDF | 「PDF」 | Chưa rõ | Chưa quan sát | Chưa có snapshot cho kiểu này |
-| 6 | Điểm | 「ポイント」 | Có | Action khi đạt ngưỡng + 稼働設定 | Trigger action khi tổng điểm đạt threshold |
+| 6 | Điểm | 「ポイント」 | Có | Action khi điểm bằng đúng giá trị đã cài + 稼働設定 | Trigger action khi điểm sau cập nhật bằng đúng giá trị (BR-02, Leader chốt 2026-11-24) |
 
 ---
 
@@ -298,7 +298,7 @@ Dữ liệu mẫu (kiểu lựa chọn):
 1. Tại SCR-FRI-01, click「新規作成」
 2. Navigate đến SCR-FRI-02 (URL: `/basic/friend-information/add?folderId={folderId}`)
 3. Nhập「管理名」, chọn「フォルダ」, chọn「情報タイプ」
-4. Tuỳ kiểu thông tin, cấu hình phần riêng (lựa chọn, action scheduling, hoặc point threshold)
+4. Tuỳ kiểu thông tin, cấu hình phần riêng (lựa chọn, action scheduling, hoặc giá trị điểm kích hoạt)
 5. Click「保存」→ quay lại SCR-FRI-01
 
 ### Luồng 2: Chỉnh sửa trường thông tin
@@ -392,7 +392,7 @@ SCR-FRI-01 Danh sách
 |---|---------|--------|---------|
 | 1 | Form kiểu「画像」(Hình ảnh) — chưa có snapshot | Trung bình | Cần quét thêm để xem cấu trúc form kiểu hình ảnh |
 | 2 | Form kiểu「PDF」— chưa có snapshot | Trung bình | Cần quét thêm để xem cấu trúc form kiểu PDF |
-| 3 | Kiểu「ポイント」— cấu hình ngưỡng điểm chi tiết | Trung bình | Khi click「追加」trong phần ポイント到達時アクション, giao diện cấu hình threshold chưa được chụp |
+| 3 | Kiểu「ポイント」— cấu hình giá trị điểm chi tiết | Trung bình | Khi click「追加」trong phần ポイント到達時アクション, giao diện cấu hình threshold chưa được chụp |
 | 4 | Chế độ sắp xếp (「並べ替え」) hoạt động cụ thể ra sao | Thấp | Có thể là drag-and-drop |
 | 5 | Folder: có thể rename/xoá folder không? | Thấp | Icon pencil gợi ý có thể rename, nhưng chưa quan sát được |
 | 6 | Menu (⋯) trên mỗi dòng bảng có những action nào | Thấp | Suy luận: chỉnh sửa, xoá |

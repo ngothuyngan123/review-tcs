@@ -250,7 +250,7 @@ Không map DB: CSRF token, link điều hướng, banner エルサイト/エル�
 | BR-01 | Mật khẩu bcrypt; verify `Hash::check` (V2) / `Auth::attempt` (V1) | `AuthController.php:153,213,266` | Cao |
 | BR-02 | `is_active = 0` kiểm tra **trước** mật khẩu → redirect trang gửi lại mail kích hoạt | `:207-209` | Cao |
 | BR-03 | 2FA: role ≠ -1 khi `is_two_factor_verified = 1`; role -1 luôn luôn | `:212-274` | Cao |
-| BR-04 | Mã 2FA `Str::random(10)` plain text; hạn 24h (EP-07) / 10 phút (EP-24); không xoá sau dùng; không giới hạn lần thử | `:255,279,353`; `TwoFactorVerifyController.php:93` | Cao |
+| BR-04 | Mã 2FA `Str::random(10)` plain text; hạn **24h** (EP-07) / 10 phút (EP-24); **dùng 1 lần — xoá/vô hiệu sau khi dùng** (Leader chốt 22/11 Q4/NEW-47; spec cũ ghi "không xoá sau dùng"); **không giới hạn lần thử** (Q4: GIỮ — không khoá/huỷ mã sau N lần sai) | `:255,279,353`; `TwoFactorVerifyController.php:93` | Cao |
 | BR-05 | Mail mã: user thường qua API mail, super admin qua SMTP `ADMIN_MAIL_*` | `:262,284` | Cao |
 | BR-06 | Sau 2FA: role -1 → `adminTop`, còn lại → `adminIndex` | `:377` | Cao |
 | BR-07 | Login V2 không 2FA → `preSelectBot` hoặc trang nhận lời mời staff | `:230-249` | Cao |
@@ -266,7 +266,7 @@ Không map DB: CSRF token, link điều hướng, banner エルサイト/エル�
 | BR-17 | Check-user trả email chủ bot khi khớp cả `channel_id` + `channel_secret`, bot chưa xoá | `:1688-1713` | Cao |
 | BR-18 | Logout: enqueue + dispatch job dọn tutorial (trước `Auth::logout`), xoá 16 cookie `folder_*`, flush session, giữ cờ mời staff | `:388-430`; `TutorialInitDataCleanupService.php:120,144` | Cao |
 | BR-19 | Lỗi `\Throwable` ở reset/đổi mật khẩu → `reportCaughtError` + 404 (AJAX EP-12: 500) | `:517-522,593-603` | Cao |
-| BR-20 | Không giới hạn số lần đăng nhập sai / nhập mã / gửi mail reset / check-user | routes `web.php:2374-2577` | Cao |
+| BR-20 | Không giới hạn số lần đăng nhập sai / nhập mã / gửi mail reset / check-user (Leader chốt 22/11 Q4: GIỮ — không giới hạn, mail reset vượt vẫn KHÔNG chặn) | routes `web.php:2374-2577` | Cao |
 | BR-21 | `users.is_deleted` không được kiểm tra khi đăng nhập | db-mapping | Cao (code) / chưa rõ chủ ý |
 | BR-22 | CSRF bắt buộc cho mọi POST auth **trừ** `/ajax/*` (EP-23, EP-24) | `VerifyCsrfToken.php:16,64-66` | Cao |
 

@@ -84,13 +84,15 @@ Admin mở /basic/friendlist
 
 #### Luồng end-to-end: Tìm kiếm
 
+> **Kết quả tìm kiếm phân trang 200 bạn / trang**, cùng luồng lọc v2 (Leader chốt 2026-11-27, review #46666). EP-04 `result_search` (50/page, hàm `searchLineUser()`) là luồng cũ còn trong code, không phải luồng ô tìm kiếm trên màn hiện tại.
+
 ```
 Admin nhập keyword → click tìm kiếm
-  → EP-04 POST result_search
-    → searchLineUser(): line_user.name LIKE '%keyword%', is_blocked=0
-    → DB: bot_line_user JOIN line_user + stored procedure SelectLastMessageByLineId
-    → Response: HTML partial (50 items/page)
-  → UI thay thế nội dung bảng
+  → Frontend searchSimple() → searchFormAll() gửi kèm keyword
+    → EP-02 POST post-advance-filter-v2
+      → postFilterAdvance(): paginate(200)
+      → Response: JSON paginated (200 items/page)
+  → UI render lại bảng
 ```
 
 #### Luồng end-to-end: Sắp xếp
@@ -472,7 +474,7 @@ erDiagram
 | BR-01 | Block types | `blocked_by=0` → user block (Admin chỉ xoá, không unblock). `blocked_by=1` → admin block (Admin có thể unblock hoặc xoá) | Logic :1714, :3108 | Cao |
 | BR-02 | Unblock verification | Bỏ block chỉ thành công nếu user vẫn follow LINE OA. Kiểm tra qua LINE API `getProfile()` | Logic :3181-3203 | Cao |
 | BR-03 | Hide/Unhide | Ẩn: `is_hide=1`, `datetime_hide=NOW()`. Hiện: `is_hide=0`, `datetime_hide=NULL`. Bạn bè ẩn không xuất hiện trong danh sách chính | Logic :3120-3169, :4228-4275 | Cao |
-| BR-04 | Page sizes | Danh sách chính: **200**/page. User block: **50**/page. Search: **50**/page. Hidden/Admin block: **không phân trang** | Logic :3036, :3110, :266, :3161 | Cao |
+| BR-04 | Page sizes | Danh sách chính: **200**/page. User block: **50**/page. Search: **200**/page (cùng luồng filter v2) (Leader chốt 2026-11-27, review #46666). Hidden/Admin block: **không phân trang** | Logic :3036, :3110, :266, :3161 | Cao |
 | BR-05 | Bulk action threshold | > 200 users → tạo ActionSchedule cho background job. <= 200 → xử lý trực tiếp | Logic :927, :963 | Cao |
 | BR-06 | Cascade delete | Xoá bạn bè cascade ~20+ bảng. Hàm phức tạp nhất (~400 dòng) | Logic :3219-3617 | Cao |
 | BR-07 | Phone format | Số bắt đầu bằng `0` → chuyển thành `+81` (format Nhật) | Logic :1761 | Cao |
@@ -493,7 +495,7 @@ erDiagram
 | EP-01 | GET | `/basic/friendlist` | Trang chính (HTML) | Cao |
 | EP-02 | POST | `/basic/friendlist/post-advance-filter-v2` | Lọc nâng cao v2 (JSON, 200/page) | Cao |
 | EP-03 | GET | `/basic/friendlist/advance-filter` | Lọc nâng cao v1 cũ (JSON) | Cao |
-| EP-04 | POST | `/basic/friendlist/result_search` | Tìm kiếm keyword (HTML, 50/page) | Cao |
+| EP-04 | POST | `/basic/friendlist/result_search` | Tìm kiếm keyword (HTML, 50/page) — luồng cũ; ô tìm kiếm trên màn đi EP-02 (200/page) (Leader chốt 2026-11-27, review #46666) | Cao |
 | EP-05 | GET | `/basic/friendlist/sort` | Sắp xếp (JSON) | Cao |
 | EP-06 | GET | `/basic/friendlist/my_page/{line_id}` | Chi tiết bạn bè (HTML/JSON) | Cao |
 | EP-07 | GET | `/basic/friendlist/hidden` | Trang bạn bè ẩn (HTML) | Cao |

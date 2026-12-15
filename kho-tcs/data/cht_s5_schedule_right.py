@@ -471,11 +471,13 @@ S5 = [
        "流入経路 — hiện tên QR nếu kết bạn qua QR, ngược lại hiện 通常友だち追加",
        BOT + "\n- Friend B kết bạn qua QR landing tên「Youtube広告」\n- Friend C kết bạn qua link thường",
        "1. Mở tab 基本情報 của friend B → đọc trường 流入経路\n2. Lặp lại với friend C\n"
-       "3. Rê chuột vào icon sửa → đọc chú thích",
+       "3. Quan sát cạnh trường 流入経路 → tìm icon / nút sửa, rê chuột vào vùng trường",
        "B qua QR landing · C qua link thường",
        "- Friend B: hiện tên QR landing「Youtube広告」\n"
-       "- Friend C: hiện「通常友だち追加」\n- Rê chuột icon sửa: hiện chú thích「編集する」",
-       note="Nguồn: Rightbar r18-r21"),
+       "- Friend C: hiện「通常友だち追加」\n"
+       "- Trường 流入経路 chỉ để hiển thị: KHÔNG có icon / nút sửa, rê chuột không hiện「編集する」",
+       note="Nguồn: Rightbar r18-r21 · Leader chốt 15/12 (#39196 SC-24): 流入経路 chỉ hiển thị, "
+            "không có nút sửa — bỏ ý cũ 「rê chuột icon sửa hiện 編集する」"),
 
     tc("Rightbar — 基本情報", "UI-FIELD-001", "Normal",
        "Trường ステップ配信 — hiện tên scenario đang chạy và thời điểm gửi tiếp theo",

@@ -20,10 +20,10 @@
 
 #### Action: getNotifySetting()
 - **Route**: GET `/ajax/basic/notify-setting` (EP-02)
-- **Chức năng**: Lấy toàn bộ cấu hình thông báo cho bot hiện tại, tự tạo record mặc định nếu chưa tồn tại
+- **Chức năng**: Lấy toàn bộ cấu hình thông báo của **user đang đăng nhập × bot hiện tại** (Leader xác nhận 2026-12-15 — bản cũ: «cho bot hiện tại»), tự tạo record mặc định nếu chưa tồn tại
 - **Luồng xử lý**:
   1. Lấy `botId` từ session
-  2. Query `NotifySetting` theo `bot_id`
+  2. Query `NotifySetting` theo user × bot (bản cũ: «theo `bot_id`»; khoá thực tế chưa kiểm code — Leader xác nhận 2026-12-15 cài đặt tách theo user × bot)
   3. Nếu không có record → **tạo mới** với giá trị mặc định:
      - Tất cả toggle `is_notify_*` = 1 (ON)
      - Tất cả `*_notification_settings` = 0 (ON trong logic đảo)
@@ -511,7 +511,7 @@ Chỉ dùng `Conversion::select('name', 'id')->where('bot_id', $botId)->get()` �
 |-------|----------------|-------|----------|
 | Authentication | Middleware `web` (session) | User phải đăng nhập | Chưa đăng nhập → redirect login |
 | Bot Access | Helper `getBotId()` từ session | User phải có bot đang chọn trong session | Không có bot → `null` → lỗi query |
-| Staff Permission | **Chưa kiểm tra rõ ràng** | Không thấy kiểm tra role/permission trong controller | Staff có thể truy cập nếu có session — **cần xác minh thêm** middleware ở route group level |
+| Staff Permission | **Chưa kiểm tra rõ ràng** | Không thấy kiểm tra role/permission trong controller | Staff **có** cài đặt thông báo riêng (Leader xác nhận 2026-12-15); custom role có ẩn được màn này không — **cần xác minh thêm** middleware ở route group level |
 
 **Ghi chú**: Controller không kiểm tra quyền Staff rõ ràng. Quyền có thể được kiểm tra ở route middleware group level hoặc trong Blade view (ẩn/hiển menu). Cần xác minh thêm.
 
@@ -592,7 +592,7 @@ Từ `config/sns-line.php` dòng 454:
 | 8 | **Tự động tick mục mới** | 4 hạng mục (QR code, Form, Action Schedule, Conversion) có tùy chọn "tự động tick mục mới thêm". Khi `isAllNew=true` → cập nhật flag `is_all_{type}_new` + ghi timestamp `update_select_{type}_new`. Logic thực tế sử dụng timestamp này ở nơi khác để xác định items nào được tạo sau thời điểm này sẽ tự động ON. | `NotifySettingController@saveNotifySettingReceivePage:396-407, 411-423, 460-471, 475-486` |
 | 9 | **ChatWork test — điều kiện** | Chỉ gửi test ChatWork khi `chatWork_notification_settings == 0` (BẬT). Sử dụng API token từ DB hoặc fallback env var `TOKEN_API_BOT_CHATWORK`. Room ID trích xuất từ URL bằng cách split theo `#!rid`. | `NotifySettingController@ajaxTestSendChatwork:773-801` |
 | 10 | **Push subscription dedup** | Khi subscribe push notification, kiểm tra đã tồn tại subscription với cùng user ID + public key chưa. Nếu đã có → không tạo mới. | `NotifySettingController@subscribePushNotification:819-825` |
-| 11 | **Mỗi bot 1 record notify_setting** | Mỗi bot chỉ có 1 record trong `notify_setting`. Query luôn dùng `where('bot_id', $botId)->first()`. Nếu chưa có → tạo mới. | Toàn bộ methods trong controller |
+| 11 | **Mỗi user × bot 1 record notify_setting** _(sửa 2026-12-15)_ | ~~Mỗi bot chỉ có 1 record trong `notify_setting`. Query luôn dùng `where('bot_id', $botId)->first()`.~~ **Leader xác nhận 2026-12-15**: mỗi tài khoản (Admin / Staff) có 1 record riêng trên từng bot, kể cả room ChatWork. Nếu chưa có → tạo mới cho user đó. Khoá truy vấn thực tế chưa kiểm code. | Toàn bộ methods trong controller |
 
 ---
 

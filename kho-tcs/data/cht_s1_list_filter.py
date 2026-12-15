@@ -124,27 +124,33 @@ S1 = [
        note="Nguồn: Leftbar+Header r69, r148"),
 
     tc("Filter danh sách bạn bè", "LIST-001", "Normal",
-       "Filter 未確認 — chỉ hiện bạn bè còn tin nhắn chưa xác nhận",
-       BOT_DATA,
-       "1. Chọn filter 未確認\n2. Ghi lại danh sách friend hiển thị\n"
+       "Filter 未確認 — chỉ hiện bạn bè còn tin nhắn chưa xác nhận, KHÔNG hiện bạn bè đang ẩn",
+       BOT_DATA + "\n- Friend H đang ẩn nhưng vẫn còn tin chưa xác nhận: ẩn H trước, sau đó cho H nhắn 1 tin mới đến bot\n"
+                  "  → kiểm DB trước khi test: conversation của H có is_hide = 1 và confirm_count = 1",
+       "1. Chọn filter 未確認\n2. Ghi lại danh sách friend hiển thị, tìm friend H\n"
        "3. Với 1 friend trong danh sách: mở hội thoại và bấm xác nhận\n4. Chọn lại filter 未確認",
-       "3 friend chưa xác nhận: A có 1 tin chưa đọc, B có 2 tin, C có 5 tin",
+       "3 friend chưa xác nhận: A có 1 tin chưa đọc, B có 2 tin, C có 5 tin · friend H đang ẩn, còn 1 tin chưa xác nhận",
        "- Bước 2: hiện đủ cả 3 friend A, B, C (mỗi friend confirm_count = 1 bất kể số tin chưa đọc)\n"
+       "- Bước 2: KHÔNG hiện friend H — 未確認 loại bạn bè đang ẩn dù H còn tin chưa xác nhận\n"
        "- Bước 4: friend vừa xác nhận biến mất khỏi danh sách, còn 2 friend",
        spec="Đã hỏi leader",
-       note="MT-19 + MT-15 (Leader chốt 2026-10-23): filter 未確認 lọc theo `conversation.bot_id = ? AND confirm_count = 1`; "
+       note="Leader chốt 15/12 (#39196 SC-19): filter 未確認 và 確認済み đều loại bạn bè đang ẩn (is_hide = 1). "
+            "MT-19 + MT-15 (Leader chốt 2026-10-23):filter 未確認 lọc theo `conversation.bot_id = ? AND confirm_count = 1`; "
             "confirm_count chỉ nhận 0 hoặc 1 (KHÔNG tăng theo số tin chưa đọc) nên friend có 1/2/5 tin đều hiện → #33731 không còn là bug. "
             "Nguồn: Leftbar+Header r70 + SpecImprove #33731 r74 + improve count comfirm_message r3"),
 
     tc("Filter danh sách bạn bè", "LIST-001", "Normal",
-       "Filter 確認済み — chỉ hiện bạn bè đã xác nhận hết tin nhắn",
-       BOT_DATA,
-       "1. Chọn filter 確認済み\n2. Đối chiếu danh sách với các friend đã xác nhận\n"
+       "Filter 確認済み — chỉ hiện bạn bè đã xác nhận hết tin nhắn, KHÔNG hiện bạn bè đang ẩn",
+       BOT_DATA + "\n- Friend G đang ẩn (ẩn bạn bè tự xác nhận hết tin → conversation của G có is_hide = 1, confirm_count = 0)",
+       "1. Chọn filter 確認済み\n2. Đối chiếu danh sách với các friend đã xác nhận, tìm friend G\n"
        "3. Cho 1 friend trong danh sách gửi tin mới đến bot\n4. Chọn lại filter 確認済み",
-       "3 friend đã xác nhận (confirm_count = 0)",
+       "3 friend đã xác nhận (confirm_count = 0) · friend G đang ẩn, đã xác nhận",
        "- Bước 2: chỉ hiện 3 friend đã xác nhận\n"
+       "- Bước 2: KHÔNG hiện friend G — 確認済み loại bạn bè đang ẩn dù G đã xác nhận hết tin\n"
        "- Bước 4: friend vừa nhận tin mới rời khỏi danh sách 確認済み",
-       note="Nguồn: Leftbar+Header r71"),
+       spec="Đã hỏi leader",
+       note="Leader chốt 15/12 (#39196 SC-19): filter 未確認 và 確認済み đều loại bạn bè đang ẩn (is_hide = 1); "
+            "bạn bè đang ẩn chỉ xem ở filter 非表示中. Nguồn: Leftbar+Header r71"),
 
     tc("Filter danh sách bạn bè", "LIST-001", "Normal",
        "Filter 非表示中 — chỉ hiện bạn bè đang bị ẩn",

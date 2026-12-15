@@ -891,7 +891,9 @@ Khi `status=0` (ẩn): xóa toàn bộ booking sync từ Google + `BCSalonGoogle
 ### BR-11: Kiểm tra trước khi xóa course menu
 **Nguồn:** `CalendarSalonController` (dòng 879–901)
 
-Nếu còn booking chưa cancel trong các course thuộc menu → từ chối xóa.
+Nếu còn booking **tương lai** chưa cancel (thời gian bắt đầu ≥ hiện tại) trong các course thuộc menu → từ chối xóa.
+
+> **Leader chốt theo TC 2026-11-22 (Q18 · 06-compare-spec-v2):** booking **đã qua (quá khứ)** KHÔNG chặn xóa — cho phép xóa course khi chỉ còn booking quá khứ. (Kho **TC-SLN-248** ghi "còn booking kể cả quá khứ → chặn xóa" là bản cũ, cần cập nhật theo quyết định này.)
 
 ### BR-12: Kiểm tra trước khi xóa shift
 **Nguồn:** `CalendarSalonController` (dòng 3438–3455)

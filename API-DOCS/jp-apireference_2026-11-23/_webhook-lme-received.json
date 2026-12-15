@@ -1,0 +1,122 @@
+{
+ "source": "requestbin share (kênh L Messageデータ転送)",
+ "posts": [
+  {
+   "occurredAt": "2026-11-23T18:30:10.113Z",
+   "statusReturned": 200,
+   "remote": "23.81.45.160",
+   "headers": {
+    "X-Lme-Delivery-Id": "db734154-9065-4f64-bacd-f44c56695938",
+    "X-Lme-Signature": "whsec_…iALK",
+    "Content-Length": "142",
+    "Content-Type": "application/json; charset=utf-8",
+    "User-Agent": "okhttp/3.14.4",
+    "X-Lme-Timestamp": "1795458610057"
+   },
+   "body": {
+    "events": [
+     {
+      "lmessage_friend_id": 59907930,
+      "line_friend_id": "Ubee3342205add54ac8d9a8b125ac3b62",
+      "type": "tag",
+      "action": "add",
+      "tag_id": 2740465
+     }
+    ]
+   }
+  },
+  {
+   "occurredAt": "2026-11-23T18:29:53.424Z",
+   "statusReturned": 200,
+   "remote": "23.81.45.160",
+   "headers": {
+    "X-Lme-Signature": "whsec_…iALK",
+    "Content-Length": "142",
+    "X-Lme-Delivery-Id": "8823c00b-57d4-4797-8f78-4f138611d551",
+    "X-Lme-Timestamp": "1795458593368",
+    "Content-Type": "application/json; charset=utf-8",
+    "User-Agent": "okhttp/3.14.4"
+   },
+   "body": {
+    "events": [
+     {
+      "lmessage_friend_id": 59907930,
+      "line_friend_id": "Ubee3342205add54ac8d9a8b125ac3b62",
+      "type": "tag",
+      "action": "add",
+      "tag_id": 2740465
+     }
+    ]
+   }
+  },
+  {
+   "occurredAt": "2026-11-23T18:29:51.572Z",
+   "statusReturned": 200,
+   "remote": "23.81.45.160",
+   "headers": {
+    "X-Lme-Delivery-Id": "5da28f50-95c1-4260-ad09-3d3c627e4d1a",
+    "X-Lme-Timestamp": "1795458591168",
+    "Content-Type": "application/json; charset=utf-8",
+    "User-Agent": "okhttp/3.14.4",
+    "Content-Length": "142",
+    "X-Lme-Signature": "whsec_…iALK"
+   },
+   "body": {
+    "events": [
+     {
+      "lmessage_friend_id": 59907930,
+      "line_friend_id": "Ubee3342205add54ac8d9a8b125ac3b62",
+      "type": "tag",
+      "action": "add",
+      "tag_id": 2740465
+     }
+    ]
+   }
+  },
+  {
+   "occurredAt": "2026-11-23T17:38:44.101Z",
+   "statusReturned": 200,
+   "remote": "23.81.45.160",
+   "headers": {
+    "X-Lme-Signature": "whsec_…iALK",
+    "X-Lme-Timestamp": "1795455523657",
+    "Content-Type": "application/json; charset=utf-8",
+    "User-Agent": "okhttp/3.14.4",
+    "X-Lme-Delivery-Id": "d1c06091-9980-4dad-b8a0-659838763ebc",
+    "Content-Length": "528"
+   },
+   "body": {
+    "events": [
+     {
+      "lmessage_friend_id": 6520035,
+      "line_friend_id": "U8ccdc7f661391c1f40139b1ec0ba0088",
+      "type": "tag",
+      "action": "add",
+      "tag_id": 2740471
+     },
+     {
+      "lmessage_friend_id": 6520035,
+      "line_friend_id": "U8ccdc7f661391c1f40139b1ec0ba0088",
+      "type": "tag",
+      "action": "add",
+      "tag_id": 2740465
+     },
+     {
+      "lmessage_friend_id": 6520035,
+      "line_friend_id": "U8ccdc7f661391c1f40139b1ec0ba0088",
+      "type": "tag",
+      "action": "add",
+      "tag_id": 2740469
+     },
+     {
+      "lmessage_friend_id": 6520035,
+      "line_friend_id": "U8ccdc7f661391c1f40139b1ec0ba0088",
+      "type": "tag",
+      "action": "add",
+      "tag_id": 2740467
+     }
+    ]
+   }
+  }
+ ]
+}

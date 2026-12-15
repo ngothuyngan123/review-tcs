@@ -47,7 +47,7 @@ Trả về HTML (Blade view `basic.notify_setting.setting`).
 ### EP-02: GET `/ajax/basic/notify-setting`
 - **Controller**: `Basic\NotifySettingController@getNotifySetting`
 - **Middleware**: `web, NotifyChatworkRequestTimeSlow, LogRequestMultipart`
-- **Mô tả**: Lấy toàn bộ cấu hình thông báo cho bot hiện tại. Nếu chưa có record trong DB → tự động tạo record mới với giá trị mặc định. Các trường chứa danh sách (comma-separated string) được tách thành mảng trước khi trả về. **Lưu ý quan trọng**: giá trị toggle `app_notification_settings`, `chatWork_notification_settings`, `pc_notification_settings` bị **đảo ngược** khi trả về (0 → 1, khác 0 → 0) — DB lưu 0 = ON, nhưng API trả 1 = ON.
+- **Mô tả**: Lấy toàn bộ cấu hình thông báo của **user đang đăng nhập** trên bot hiện tại (cài đặt theo user × bot — Leader xác nhận 2026-12-15). Nếu chưa có record trong DB → tự động tạo record mới với giá trị mặc định. Các trường chứa danh sách (comma-separated string) được tách thành mảng trước khi trả về. **Lưu ý quan trọng**: giá trị toggle `app_notification_settings`, `chatWork_notification_settings`, `pc_notification_settings` bị **đảo ngược** khi trả về (0 → 1, khác 0 → 0) — DB lưu 0 = ON, nhưng API trả 1 = ON.
 - **Liên kết UI**: SCR-NTF-01 → Gọi khi trang load + khi click hạng mục thông báo
 
 #### Request Parameters

@@ -71,22 +71,24 @@
 | **RULE-10** | **VÒNG ĐỜI CHECKLIST** | Mỗi bug **lọt ra production** bắt buộc sinh 1 dòng quan điểm hoặc 1 dòng catalog mới, có ID + ngày thêm + nguồn bug. Leader review hàng tháng. |
 | **RULE-11** | **NGUỒN DỮ LIỆU KHI CẬP NHẬT BẢNG** | Dùng Redmine: tracker Bug KH + toàn bộ ticket con của ticket tổng hợp hàng tháng `[SNSLine] CHECK REPORT FROM CUSTOMER`. **CHỈ** ticket Closed / Resolved / Fix done / Released mới được dùng làm bằng chứng. |
 | **RULE-12** | **PHẠM VI REGRESSION** | Không chạy lại toàn bộ quan điểm Cao mỗi release. Gồm 3 phần: (1) bộ **smoke cố định** do leader định nghĩa (đăng nhập, gửi tin cơ bản, thanh toán, đặt lịch); (2) **vùng ảnh hưởng theo danh sách của DEV** (REG-SHARED-001); (3) **mọi case đã từng Không đạt và được fix**. |
-| **RULE-13** | **QUY ƯỚC MÃ HTTP KHI TEST API** | Mọi TC có bước **gửi request trực tiếp** (nhóm `API`, gọi thẳng endpoint, sửa tham số) phải ghi **mã HTTP cụ thể** trong `Kết quả mong đợi`, theo bảng quy ước chung ở mục 1.1 ngay dưới. Không viết chung `4xx` / `5xx` (trừ câu phủ định kiểu "không trả 5xx"). |
+| **RULE-13** | **QUY ƯỚC MÃ HTTP KHI TEST API** | Mỗi TC API phải **khẳng định đúng HTTP status** theo bảng quy ước chung ở mục 1.1 ngay dưới (KHÔNG chỉ kiểm body/message). Mỗi endpoint cần **≥1 case cho mỗi nhóm status áp dụng được**. Input SAI mà trả `500` là **bug** (phải 4xx); lỗi do bên thứ ba phải `502` hoặc `424`, **không** `500`/`200`. Status code phải đi kèm **error code/message đúng** và **không lộ thông tin nhạy cảm**. Không viết chung `4xx`/`5xx` (trừ câu phủ định "không trả 5xx"). |
 
 ### 1.1 Bảng quy ước mã HTTP (RULE-13)
 
 | Mã | Khi nào |
 |---|---|
 | **200** | Success |
-| **400** hoặc **422** | Sai cấu trúc / sai datatype / sai format / sai validation nghiệp vụ |
+| **400** hoặc **422** | Sai cấu trúc request / sai datatype / sai format / vi phạm validation nghiệp vụ |
 | **401** | Authentication failed / thiếu hoặc sai token |
-| **403** hoặc **404** | Bot A access/sửa dữ liệu của bot B · access dữ liệu không tồn tại |
+| **403** hoặc **404** | Bot A truy cập/sửa dữ liệu của bot B · truy cập dữ liệu không tồn tại |
 | **429** | Gọi API quá nhiều, vượt rate limit |
-| **500** | Unexpected server error |
-| **502** | Lỗi từ dịch vụ bên thứ ba: LINE API, cổng thanh toán... |
+| **500** | Lỗi server không mong đợi · các lỗi phát sinh từ server LME |
+| **502** hoặc **424** | Request đến dịch vụ bên thứ ba bị lỗi: LINE API, Stripe, Univapay, Google... |
 
 - **400 hoặc 422** (Leader chốt 2026-10-14): mọi lỗi dữ liệu đầu vào — sai cấu trúc / kiểu / format (thiếu tham số, `"abc"` cho field số) **và** vi phạm rule nghiệp vụ (hạn mức gói, biên ngày, enum ngoài danh sách, mã xác thực sai) — trả **400 hoặc 422 đều Đạt**. Expected ghi `400 hoặc 422`, không ép chọn 1 trong 2.
-- Mã Dev đang trả **lệch bảng** (vd cross-bot trả `200` kèm `success=false`) → giữ expected theo quy ước, ghi mã code đang trả ở `Ghi chú` và báo Dev. **Không sửa expected cho khớp code.**
+- **502 hoặc 424** (Leader chốt 2026-11-22, Q5): lỗi từ **dịch vụ bên thứ ba** (LINE API, Stripe, Univapay, Google...) trả **502 hoặc 424 đều Đạt** — KHÔNG `500`, KHÔNG `200 success:false`. Expected ghi `502 hoặc 424`.
+- Mỗi endpoint: **≥1 case cho mỗi nhóm status áp dụng được**.
+- Mã Dev đang trả **lệch bảng** (vd cross-bot trả `200` kèm `success=false`, hoặc lỗi bên thứ ba trả `500`/`200`) → giữ expected theo quy ước, ghi mã code đang trả ở `Ghi chú` và báo Dev. **Không sửa expected cho khớp code.**
 
 ---
 

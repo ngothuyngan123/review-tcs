@@ -132,8 +132,9 @@ Buoc 1: Admin nhap email moi → nhan gui ma xac thuc
         1. Kiem tra email trung: checkExistEmail (users WHERE email AND is_deleted=0)
         2. Tao ma: Str::random(10) + checkRandomStringAuthCode
         3. Luu: users.change_email_auth_code, users.time_generate_change_email_auth_code = now()
-        4. Gui email: SendAuthCode::sendAuthCodeChangeMailUser(email_HIEN_TAI, code)
-           ⚠ Ma gui den EMAIL HIEN TAI, khong phai email moi
+        4. Gui email: SendAuthCode::sendAuthCodeChangeMailUser(email_MOI, code)
+           ⚠ Leader chot theo TC 2026-11-22 (Q23 · 06-compare-spec-v2): ma gui den EMAIL MOI
+             (de xac minh quyen so huu email moi). Ban reverse truoc doc la email hien tai. → bao OEM.
   → Response 200: { success: true, message: "認証コードを送信しました。メールをご確認ください。" }
 
 Buoc 2: Admin nhap ma xac thuc nhan duoc qua email
@@ -412,7 +413,7 @@ erDiagram
 
 ### BR-04: Doi email — Flow OTP 2 buoc
 - **Source**: `MyPageController@sendEmailVerification/verifyEmailCode`, `UserService@sendCodeChangeEmail/validateCodeChangeEmail`
-- **Buoc 1**: Gui ma xac thuc den **email hien tai** (khong phai email moi)
+- **Buoc 1**: Gui ma xac thuc den **email moi** (Leader chot theo TC 2026-11-22, Q23 · 06-compare-spec-v2 — xac minh quyen so huu email moi; → bao OEM). Ban reverse cu doc la email hien tai.
 - **Buoc 2**: Nhap ma → kiem tra hop le → doi email
 - Ma xac thuc: `Str::random(10)` + `checkRandomStringAuthCode`, hieu luc **24 gio**
 - Kiem tra email moi khong trung email da dang ky trong he thong (`users WHERE email AND is_deleted=0`) — kiem tra ca khi gui ma va khi xac thuc

@@ -185,6 +185,8 @@ Tất cả endpoints sử dụng middleware: `web`, `NotifyChatworkRequestTimeSl
 
 **Mô tả:** Tìm kiếm bạn bè theo keyword (tên LINE). Trả view Blade `basic.friendlist.result_search`. Phân trang 50 items/page.
 
+> ⚠️ Luồng cũ. Ô tìm kiếm trên màn 友だちリスト hiện đi EP-02 `post-advance-filter-v2` → kết quả tìm kiếm **200 items/page** (Leader chốt 2026-11-27, review #46666).
+
 **Request params:**
 
 | Tên | Vị trí | Kiểu | Bắt buộc | Mô tả |

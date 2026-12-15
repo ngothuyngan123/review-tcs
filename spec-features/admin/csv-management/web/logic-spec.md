@@ -443,7 +443,7 @@ Cột Laravel ghi: `bot_id`, `number_line_user` (từ client), `name` (tên file
 
 **Cơ chế poll:** `CsvFilterUploadHistory::query()->where('upload_status', 1)->first()`; rỗng → `sleep(10)` (`HandleImportCsv.php:69-74`). Spring Boot có bản tương ứng bật bằng flag `ENABLE_HANDLE_IMPORT_CSV` (`ConfigFile.java:110, 270`; `AppMain.java:240`).
 
-**Side effect của job import:** ghi `line_user` / `bot_line_user` / `tag_line_user` / `friend_information_value`, cập nhật `bots.count_user_unconfirm` và `bots.last_time_count_user_confirm` (`HandleImportCsv.php:95-99`).
+**Side effect của job import:** ghi `line_user` / `bot_line_user` / `tag_line_user` / `friend_information_value`, cập nhật `bots.count_user_unconfirm` và `bots.last_time_count_user_confirm` (`HandleImportCsv.php:95-99`). Job Java: đếm lại bộ đếm này **1 lần cuối file**, chỉ khi file có cột 「ステータスメッセージ」 (Leader chốt 2026-12-11, #47617).
 
 > ⚠ **ĐÍNH CHÍNH (V-02)** — trước đây mục này khẳng định *"ghi lỗi từng dòng vào `csv_filter_upload_history.message_error`"*: **SAI**. **Không thành phần nào ghi cột này** — grep Laravel = **0 writer** (khối `catch` tại `HandleImportCsv.php:126-133` chỉ ghi `['upload_status' => 103]`), grep Java = **0 writer** (`setMessageError` không tồn tại), **không UI nào đọc**; dump **0/302 bản ghi** có giá trị. Cột chết, cùng nhóm di sản V1 với `data` / `tag_ids` / `friend_info_setting_ids`. Hệ quả: **không có thông điệp lỗi nào đến được người dùng** — lỗi chỉ tồn tại trong log4j / Chatwork room. Tin cậy: **Cao**.
 

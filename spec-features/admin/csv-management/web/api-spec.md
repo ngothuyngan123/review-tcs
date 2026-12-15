@@ -527,6 +527,8 @@ Alias middleware: `app/Http/Kernel.php:70, 75, 76, 77, 83`.
 | S-4 | **Trung bình** | EP-10 `/ajax/initDataFilterCsvManagement` | Không có middleware xác thực (query vẫn có `bot_id` từ session) | `routes/web.php:3980` |
 | S-5 | **Trung bình** | EP-14, EP-15 | Upload chỉ kiểm tra MIME do client khai báo, và chỉ ở bước preview; bước lưu không kiểm tra lại; không giới hạn dung lượng | `:621-635`, `:894-912` |
 | S-6 | **Thấp** | Toàn bộ AJAX | Trả `$exception->getMessage()` về client (rò rỉ thông tin nội bộ) | `:373, :600, :930` |
+
+> **Cập nhật #45229 — Leader chốt theo TC 2026-11-22 (Q7 · 06-compare-spec-v2):** **S-1** và **S-3** đã fix — EP-05 (delete/sort), EP-09 (save-filter), EP-11/EP-12 nay **kiểm `bot_id` người sở hữu**. Thao tác trên id của **bot khác / không tồn tại / phiên không chọn bot** ⇒ **HTTP 403** `{status:false, msg:「この権限は許可されていません。」}` (xoá nhiều lẫn id lạ ⇒ không xoá dòng nào). Áp **RULE-13** cho pattern category dùng chung (#40979). Nguồn: #45153 · #46269 · TC NEW-1383.
 | S-7 | **Thấp** | EP-15 | `totalUser` do client khai, ghi thẳng vào DB không đối chiếu số dòng thực tế | `:896, :917` |
 
 ---

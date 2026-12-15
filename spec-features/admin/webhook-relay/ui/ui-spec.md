@@ -203,7 +203,7 @@
 | 1 | 「転送の状態」 | Switch (`lme-switch v-model="current.enabled"`) + badge trạng thái bên cạnh | Có (luôn có giá trị) | — | **Tắt** (`false`) khi bot chưa cấu hình | Badge: bật → 「転送中」 xanh `#52C41A`; tắt → 「停止中」 xám `#D9D9D9`. Badge đổi **ngay khi gạt switch** (trước khi lưu). Gạt switch **không tự lưu** | `index.blade.php:61-70`; `webhook-relay.js:52` |
 | 2 | 「転送先URL」 | Text (`lme-input`, size md, rộng 520px) | **Có điều kiện** — chỉ bắt buộc khi switch **bật** (CHỐT QA-spec-026). Prop `required` luôn bật → nhãn có dấu `*` (suy luận từ FA-044, tin cậy Trung bình) | 「https://example.com/webhook」 | Rỗng | **Client** (`webhook-relay.js:273-291`, trim trước khi kiểm): (a) rỗng + bật → 「転送先URLを入力してください。」; (b) không bắt đầu bằng `https://` (phân biệt hoa thường) → 「httpsで始まるURLを入力してください。」. **Server** (`WebhookUrlValidator.php:35-116`): (a), (b) như trên + (c) dài > 1024 ký tự → 「転送先URLは1024文字以内で入力してください。」; (d) chứa khoảng trắng (kể cả full-width U+3000), URL sai cấu trúc, host có ký tự ngoài RFC 1123, cổng ≠ 443, host **không phân giải DNS được**, hoặc phân giải ra IP nội bộ/reserved → **cùng 1 câu** 「このURLは転送先に指定できません。」. Không có `maxlength` trên input. Hai kênh được phép trùng URL | `index.blade.php:72-80`; `WebhookRelayService.php:34-43, 124-129` |
 
-- Không có trường 「署名シークレット」 ở tab này (`v-if="activeTab === channels.lme"` — `index.blade.php:83`). Kênh LINE **không ký, không secret** (BR-02 / QA-spec-028 trong comment code).
+- Không có trường 「署名シークレット」 ở tab này (`v-if="activeTab === channels.lme"` — `index.blade.php:83`). Code v1: kênh LINE **không ký, không secret** (BR-02 / QA-spec-028 trong comment code). **Leader chốt 2026-11-24: kênh LINE có `X-Lme-Signature`** → tab này có ô 「署名シークレット」 **riêng** của kênh 1 _(Leader xác nhận 2026-11-24: web đã thêm)_; thao tác như tab 2 (hiện / sao chép / 「再生成」 — theo docs JP L2300).
 - Lỗi inline hiển thị qua prop `:error-message="current.urlError"` của `lme-input` (`index.blade.php:79`). Lỗi **không tự xoá khi người dùng sửa URL** — chỉ xoá ở lần bấm 「保存する」 kế tiếp hoặc khi đổi tab.
 
 #### Nút hành động
@@ -530,7 +530,7 @@ flowchart TD
 |-------------------------|---------|----------------------|
 | SCR-01 / SCR-02 | Tab kênh LINE / tab kênh LME | SCR-WHR-01 / SCR-WHR-02 |
 | EP-01 … EP-05 | `config` / `save` / `regenerate-secret` / `errors` / `secret` | §API được màn hình gọi (thứ tự 1–5) |
-| BR-02 / QA-spec-028 | Secret chỉ thuộc kênh LME | SCR-WHR-02 |
+| BR-02 / QA-spec-028 | Secret chỉ thuộc kênh LME — **đã bị thay** (Leader chốt 2026-11-24: kênh LINE có `X-Lme-Signature`) | SCR-WHR-02 |
 | BR-03 | Confirm khi tái tạo secret, đúng nguyên văn | SCR-WHR-03 |
 | BR-05 | Hiển thị tối đa 100 lỗi | Card 「転送エラー」 |
 | BR-07 | 「保存する」 luôn hiện ở cả 2 tab | Khung trang chung |

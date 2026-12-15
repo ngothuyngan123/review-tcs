@@ -113,6 +113,9 @@ flowchart TD
 | 「最終ログイン」 | `user_staff_bots.last_time_login` | Cập nhật khi staff `setBotInvite` |
 | 「操作」 | — | Nút xóa staff (trigger EP-15). Nội dung visual chưa xác nhận đầy đủ |
 
+> **Lời mời chưa chấp nhận — Leader chốt 2026-11-24 (#45229 · TC NEW-721 / NEW-722):** URL mời đã phát hành mà staff **chưa chấp nhận** (`user_staff_bots.status = 0`, chưa có `user_invite_id`) **vẫn có dòng** trong bảng 「スタッフ一覧」, hiển thị text **「招待中 (yyyy/mm/dd hh:mmまで有効)」** — thời điểm là hạn của URL mời (24 giờ từ lúc phát hành). Bản reverse trước ghi "status=0 ẩn khỏi UI" là sai.
+> Chưa chốt: dòng này hiển thị ra sao sau khi URL hết hạn mà staff vẫn chưa chấp nhận.
+
 #### Luồng end-to-end: Tải danh sách
 
 ```
@@ -136,6 +139,7 @@ Dropdown bot được điền
     ▼
 EP-06 GET /admin/ajax/get-list-staff-by-bot?bot_id=X&per_page=50&page=1
     │   JOIN user_staff_bots ↔ users ↔ role
+    │   Gồm cả lời mời chưa chấp nhận (status=0) → dòng 「招待中 (…まで有効)」 (Leader chốt 2026-11-24)
     │   Tự động tạo UserStaffBot cho Admin nếu chưa có (BR-007)
     │   Sắp xếp position DESC, phân trang per_page
     ▼
@@ -305,6 +309,7 @@ Hàng đặc biệt:
 - 「機能を全選択／全解除」 — checkbox toggle tất cả, 3 checkbox riêng
 - 「新機能追加時に自動でチェックを入れる」 — auto-grant tính năng mới, 3 checkbox riêng
 - (Các hàng chức năng từ `access_feature`) — mỗi chức năng 1 hàng với 3 checkbox
+  - Gồm cả 「API連携」 (FA-046) và 「Webhook転送」 (FA-047) _(Leader xác nhận 2026-11-24)_. 「Webhook転送」 thuộc nhóm 「システム設定」, ngay sau 「LINE公式アカウント入れ替え」 (theo code FA-047 §1.3); nhóm / vị trí của 「API連携」 chưa ghi nhận
 
 #### Luồng end-to-end: Cài đặt quyền
 
@@ -652,7 +657,7 @@ erDiagram
 
 | Giá trị | Hằng số PHP | Ý nghĩa |
 |---------|------------|---------|
-| `0` | `STATUS_NO_ACTION` | Invite đã tạo, staff chưa accept — ẩn khỏi UI |
+| `0` | `STATUS_NO_ACTION` | Invite đã tạo, staff chưa accept — **hiển thị** trong SCR-EMP-01 với text 「招待中 (yyyy/mm/dd hh:mmまで有効)」 (Leader chốt 2026-11-24; bản reverse trước ghi "ẩn khỏi UI" là sai) |
 | `1` | `STATUS_ACCEPT` | Staff đang hoạt động — hiển thị trong danh sách |
 | `2` | `STATUS_REJECT` | Đã từ chối — ẩn khỏi UI |
 
@@ -696,6 +701,7 @@ erDiagram
 | 5 | Cột「最終ログイン」 | SCR-EMP-01 | `user_staff_bots.last_time_login` | Read | — | Format YYYY/MM/DD HH:mm; NULL = chưa từng login |
 | 6 | Dropdown chọn bot | SCR-EMP-01 | `bots.id`, `bots.view_name` | Read | — | Lọc is_deleted=0, sắp xếp order ASC |
 | 7 | Badge「フリープラン」 | SCR-EMP-01 | `bots.plan_type`, `bots.created_at` | Computed | — | plan_type=2 AND created_at > 2021-07-01 |
+| 7a | Text「招待中 (yyyy/mm/dd hh:mmまで有効)」 | SCR-EMP-01 | `user_staff_bots.status = 0` + hạn URL mời (`invite_staffs.created_at` + 24h) | Computed | — | Dòng lời mời đã phát hành, staff chưa chấp nhận (Leader chốt 2026-11-24) |
 
 ### SCR-EMP-02: Thêm Staff
 

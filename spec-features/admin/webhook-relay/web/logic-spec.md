@@ -333,7 +333,7 @@ Mức tin cậy: phía web **Cao**; cột/giá trị phía job **Cao** — đã 
 | Khía cạnh | Chi tiết | Nguồn |
 |---|---|---|
 | Định dạng | `whsec_` + 32 ký tự base62 sinh bằng `random_int` ⇒ 38 ký tự | `WebhookRelayService.php:46-49, 517-527` |
-| Phạm vi | 1 secret / bot, chỉ kênh LME dùng | `WebhookRelaySetting.php:11-12` |
+| Phạm vi | **Mỗi kênh 1 secret riêng** _(Leader xác nhận 2026-11-24: web đã thêm)_. Code v1: 1 secret / bot, chỉ kênh LME dùng | `WebhookRelaySetting.php:11-12` |
 | Thời điểm sinh | (a) lần mở màn đầu tiên (EP-01 `ensureSecret`), (b) lần lưu đầu tiên (EP-02, kể cả kênh LINE / trạng thái TẮT) — cái nào đến trước | `:435-494`, `:157-165` |
 | Lưu trữ | `Crypt::encrypt()` (AES-256-CBC + HMAC-SHA256 MAC + `serialize`) bằng `APP_KEY` → cột `signing_secret` varchar(1024) (~244 ký tự). **Không plaintext, không hash** (phải giải mã được để ký) | `:161, 229, 458`; migration `:42` |
 | Hiển thị | Mask 6 ký tự đầu (= đúng tiền tố `whsec_`) | `:499-511` |
@@ -403,7 +403,7 @@ Không có chuyển trạng thái tự động phía web; Phase 1 job **không**
 | BR-17 | Định dạng secret | `whsec_` + 32 ký tự base62 CSPRNG (38 ký tự) | `WebhookRelayService.php:45-49, 517-527` |
 | BR-18 | Secret sinh sớm | Sinh ở lần mở màn đầu (EP-01) hoặc lần lưu đầu (EP-02), kể cả lưu kênh LINE/trạng thái TẮT; không bao giờ sinh đè khi đã có | `WebhookRelayService.php:157-165, 435-494` |
 | BR-19 | Secret mã hoá khả nghịch | `Crypt::encrypt` + `APP_KEY`; không plaintext, không hash | `WebhookRelayService.php:161, 229, 458`; `WebhookRelaySetting.php:14-18` |
-| BR-20 | Secret chỉ cho kênh LME | Kênh LINE không ký, không secret; UI chỉ hiện ô secret ở tab 2 | `WebhookRelaySetting.php:11-12`; `index.blade.php:82-109` |
+| BR-20 | Secret theo kênh | Code v1: kênh LINE không ký, không secret; UI chỉ hiện ô secret ở tab 2. **Leader chốt 2026-11-24: kênh LINE có `X-Lme-Signature`**; kênh LINE có secret riêng _(Leader xác nhận 2026-11-24: web đã thêm)_ | `WebhookRelaySetting.php:11-12`; `index.blade.php:82-109` |
 | BR-21 | Chỉ trả bản mask trong luồng thường | EP-01/02/03 trả mask; plaintext chỉ qua EP-05 | `WebhookRelayService.php:101-103, 206-208, 244-247` |
 | BR-22 | Xem plaintext có kiểm soát | Always-viewable; audit mỗi lần; throttle 10/phút; `Cache-Control: no-store`; FE không lưu storage | `WebhookRelayService.php:357-374`; `WebhookRelayController.php:194`; `routes/web.php:668-669`; `webhook-relay.js:12-13` |
 | BR-23 | Tái tạo secret | Cần dòng cấu hình đã có; secret cũ mất hiệu lực ngay phía web, không ân hạn; FE confirm bắt buộc. ⚠ Job cache cấu hình 60s ⇒ kênh 2 còn gửi secret cũ tối đa ~60s (job-spec R-06) | `WebhookRelayService.php:213-251`; `webhook-relay.js:101, 454-485` |

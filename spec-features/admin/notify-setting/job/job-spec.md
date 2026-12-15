@@ -2,6 +2,8 @@
 
 > Phân tích từ source code Spring Boot (`src/job/`).
 > Confidence: **Cao** — đọc trực tiếp từ code.
+>
+> ⚠️ **Cập nhật 2026-12-15 — Leader xác nhận**: `notify_setting` tách theo từng user × bot (mỗi tài khoản có kênh, sự kiện, room ChatWork riêng). Mỗi «NotifySetting record» trong các vòng poll dưới đây là cài đặt của 1 user trên 1 bot, không phải của cả bot. Cách hàng đợi `mobile_notify` tách theo user chưa trace (feature-spec G-09).
 
 ---
 
@@ -298,7 +300,7 @@ while(true):
 - **Endpoint**: ChatWork API v2 — `POST /v2/rooms/{roomId}/messages`
 - **Header**: `X-ChatWorkToken` = `api_token` từ DB hoặc fallback `ConfigFile.TOKEN_API_BOT_CHATWORK`
 - **Body**: `body` = nội dung gom từ tất cả pending notifications
-- **Token**: Ưu tiên API token riêng của bot (lưu trong `notify_setting.api_token`), fallback về token chung hệ thống
+- **Token**: Ưu tiên API token lưu trong `notify_setting.api_token` của record (user × bot — Leader xác nhận 2026-12-15; bản cũ: «API token riêng của bot»), fallback về token chung hệ thống
 
 #### Nội dung tin nhắn ChatWork theo Type
 
@@ -465,7 +467,7 @@ webPushPc(adminId, botId, title, content):
 
 ```
 checkAddNotify(taskUniqueKey, bot, conversationId, mobileNotify, type, value, lineUserName):
-  1. Đọc notify_setting cho bot
+  1. Đọc notify_setting của bot   [sửa 2026-12-15: cài đặt theo từng user × bot — cách chọn user nhận chưa trace, feature-spec G-09]
   2. Kiểm tra ít nhất 1 kênh bật (app/chatwork/pc)
   3. Switch theo type:
      - TYPE_ADD_FRIEND → kiểm tra setting value trong addFriends

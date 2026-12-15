@@ -454,11 +454,11 @@ Template (type=form, type_button=1~4, carousel_action_type)
   │ ● Video: Upload → upload Dropbox → tạo media record
   │   → Thumbnail do user upload hoặc default
   │ ● Voice: Upload → convert format → upload media server
-  │   → getDurationSeconds() → lưu template.duration
+  │   → lưu template.duration = **mili-giây (ms)**  [Leader chốt 22/11 (Q19): ms, KHÔNG phải giây — spec cũ sai]
   ▼
 [DB] UPDATE template SET content = {file_path},
   │   thumbnail_path = {thumb_path},
-  │   file_size = {bytes}, duration = {seconds}
+  │   file_size = {bytes}, duration = {milliseconds}  [ms — Q19 22/11; chạy `template:recover-audio-duration --apply` trên prd để quy đổi data cũ TRƯỚC khi tin cậy]
   │ INSERT media (nếu video/voice)
   │ INSERT image_map, image_map_items (nếu bật image map)
   ▼

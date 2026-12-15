@@ -66,7 +66,7 @@
 | 7 | `content` | longtext | Có | NULL | Nội dung chính — ý nghĩa tuỳ type (xem enum bên dưới) |
 | 8 | `embed_regex_text` | varchar(255) | Có | NULL | Regex pattern nhúng (ít dùng) |
 | 9 | `thumbnail_path` | text | Không | — | Đường dẫn thumbnail (ảnh/video/panel) |
-| 10 | `duration` | int(11) | Có | NULL | Thời lượng media (giây) — cho type=video/voice |
+| 10 | `duration` | int(11) | Có | NULL | Thời lượng media (**mili-giây/ms** — Leader chốt 22/11 Q19; spec cũ ghi "giây" là SAI) — cho type=video/voice |
 | 11 | `answer_type` | tinyint(1) | Không | 0 | Giới hạn tap: 0=unlimited, 1=panel 1 click, 2=carousel 1 click |
 | 12 | `is_shorten_url` | int(11) | Không | 1 | Dùng URL rút gọn: 0=không, 1=có |
 | 13 | `number_action_url_redirect` | int(11) | Không | 1 | Chế độ action URL:「一度のみ稼働」(1) / 「何度でも稼働」(>1) |
@@ -203,7 +203,7 @@
 | 21 | `label_bg` | varchar(20) | Có | NULL | Màu nền button |
 | 22 | `type_url_schema` | tinyint(4) | Có | 0 | Loại URL schema (LINE URL Scheme) |
 | 23 | `data_url_schema` | text | Có | NULL | Dữ liệu URL schema |
-| 24 | `flag_open_url_in_browser` | tinyint(4) | Có | 0 | Mở URL trong browser ngoài: 0=LIFF, 1=browser |
+| 24 | `flag_open_url_in_browser` | tinyint(4) | Có | 0 | Mở URL trong browser ngoài: 0=LIFF, 1=browser, **NULL = không bật (mở như 0)**. Request lưu template (web / MCP) thiếu khoá này → lưu NULL, kể cả khi sửa nút đang 1 (Leader chốt 11/12, #47561) |
 | 25 | `is_setting_url_expired_date` | tinyint(4) | Có | 1 | Bật cài đặt hết hạn URL |
 | 26 | `date_url_expired_date` | date | Có | NULL | Ngày hết hạn URL |
 | 27 | `time_url_expired_date` | time | Có | NULL | Giờ hết hạn URL |
@@ -531,7 +531,7 @@
 | 2 | File upload (video .mp4) | `template.content` (Dropbox path) + `template.thumbnail_path` | longtext + text | Direct | Upload → Dropbox → lưu path | **Cao** |
 | 3 | File upload (âm thanh .m4a) | `template.content` (audio path) | longtext | Direct | Upload → media server → lưu path | **Cao** |
 | 4 | Kích thước file | `template.file_size` | int(11) | Direct | Bytes | **Cao** |
-| 5 | Thời lượng media | `template.duration` | int(11) | Direct | Giây | **Cao** |
+| 5 | Thời lượng media | `template.duration` | int(11) | Direct | **Mili-giây (ms)** (Q19 22/11 — spec cũ "Giây" sai) | **Cao** |
 | 6 | Media library (ảnh) | `media.media_path`, `media.media_thumbnail` | varchar(500), varchar(255) | FK | Chọn từ library → set content = media_path | **Cao** |
 | 7 | Media library (video) | `media.media_path`, `media.media_thumbnail` | varchar(500), varchar(255) | FK | Tương tự ảnh | **Cao** |
 | 8 | Media library (âm thanh) | `media.media_path` | varchar(500) | FK | Tương tự | **Cao** |

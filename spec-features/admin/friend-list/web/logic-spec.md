@@ -56,6 +56,8 @@ Thêm 2 property được khởi tạo trực tiếp:
 
 #### 1.2 `searchLineUser()` — Tìm kiếm theo keyword (:257-346)
 
+> ⚠️ Hàm cũ (EP-04). Ô tìm kiếm trên màn hiện tại đi filter v2 `post-advance-filter-v2` → **200 items/page**, xem BR-04 (Leader chốt 2026-11-27, review #46666).
+
 **Logic:**
 1. Join `bot_line_user` + `line_user` theo `line_user_id`
 2. Lọc: `line_user.name LIKE '%keyword%'`, `is_blocked = 0`, `bot_id = current`
@@ -606,7 +608,7 @@ Khi bỏ block (admin-side), hệ thống kiểm tra user có còn follow trên 
 ### BR-04: Page size
 - Danh sách chính (filter v2): **200 items/page** — `:3036`
 - Danh sách user block: **50 items/page** — `:3110`
-- Search result: **50 items/page** — `:266-267`
+- Search result: **200 items/page** — ô tìm kiếm đi filter v2 `post-advance-filter-v2` (Leader chốt 2026-11-27, review #46666). Hàm cũ `searchLineUser()` (EP-04, `:266-267`) tự phân trang 50 — không phải luồng tìm kiếm trên màn
 - Danh sách hidden: **không phân trang** (get all) — `:3161`
 - Danh sách admin block: **không phân trang** (get all) — `:1748`
 

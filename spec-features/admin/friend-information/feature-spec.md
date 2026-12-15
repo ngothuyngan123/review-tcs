@@ -232,10 +232,10 @@ User tạo/sửa trường kiểu 年月日
 
 Cấu hình:
 - 「稼働設定」: action_mode (1 lần / nhiều lần)
-- Ngưỡng điểm (threshold): `setting_value.setting_actions[].value` = số điểm trigger
+- Giá trị điểm kích hoạt: `setting_value.setting_actions[].value` = số điểm trigger (so **bằng đúng**, không phải ngưỡng — BR-02)
 - Action: gắn qua SC-004
 
-Khi tổng điểm của bạn bè đạt ngưỡng → trigger action tương ứng.
+Khi điểm **sau cập nhật bằng đúng** giá trị đã cài → trigger action tương ứng; điểm nhảy qua giá trị đó (vd cài 10, điểm 8 → 12) **không** chạy _(Leader chốt 2026-11-24)_ — khớp docs JP API L1947.
 
 ---
 
@@ -423,7 +423,7 @@ erDiagram
 | 3 | 年月日 (Ngày tháng) | Có — scheduling | Action trigger theo lịch ± N ngày |
 | 4 | 画像 (Hình ảnh) | Chưa rõ | **Bị ẩn khỏi danh sách folder** (whereIn loại trừ) |
 | 5 | PDF | Chưa rõ | **Bị ẩn khỏi danh sách folder** |
-| 6 | ポイント (Điểm) | Có — threshold | Trigger khi đạt ngưỡng |
+| 6 | ポイント (Điểm) | Có — theo giá trị điểm | Trigger khi điểm **sau cập nhật bằng đúng** giá trị đã cài — không phải vượt ngưỡng (cài 10, điểm 8 → 12 không chạy) _(Leader chốt 2026-11-24)_ |
 
 - **Tin cậy**: **Cao** | **File**: `FriendInformationSetting.php` constants
 
@@ -434,7 +434,7 @@ erDiagram
   "action_mode": 1,
   "setting_actions": [
     {
-      "value": "Option text / threshold",
+      "value": "Option text / giá trị điểm",
       "action_id": 123,
       "id": 456,
       "number": 5,
@@ -704,7 +704,7 @@ Lưu setting type=3                     │
 | 1 | Trung bình | Kiểu「画像」(type=4) và「PDF」(type=5) chưa có form chi tiết. Theo BR-02, chúng bị loại khỏi danh sách folder query → có thể ít quan trọng | UI Spec |
 | 2 | Trung bình | Staff permissions chưa xác nhận — không phát hiện Policy/Gate riêng trong controller. Có thể kiểm tra ở route group middleware hoặc Blade view | Logic Spec |
 | 3 | Trung bình | Tên bảng `filter_v2_cross_backup` trong DB schema vs Model `FilterV2` — cần xác nhận tên bảng thực tế | DB Mapping |
-| 4 | Nhẹ | Cấu hình ngưỡng điểm (ポイント) — giao diện chi tiết khi click「追加」chưa được chụp | UI Spec |
+| 4 | Nhẹ | Cấu hình giá trị điểm (ポイント) — giao diện chi tiết khi click「追加」chưa được chụp | UI Spec |
 | 5 | Nhẹ | Pagination trên danh sách chính và danh sách câu trả lời chưa xác nhận | UI Spec |
 | 6 | Nhẹ | Menu context (⋯) trên mỗi dòng bảng — chưa xác nhận chính xác các action. Suy luận: chỉnh sửa, xoá, sao chép (EP-04 copy tồn tại) | UI Spec + API Spec |
 | 7 | Nhẹ | EP-04 (copy page) và EP-10 (copy POST) có trong code nhưng UI chưa thể hiện nút copy. Có thể nằm trong menu (⋯) | API Spec |

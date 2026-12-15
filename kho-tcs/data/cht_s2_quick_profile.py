@@ -706,8 +706,8 @@ S2 = [
        "Friend A",
        "- Hover hiện tooltip「共有リンクをコピー」\n"
        "- Sau khi click: hiện thông báo「コピーしました」và tự đóng\n"
-       "- Link dán ra mở đúng màn chat 1:1 của friend A",
-       note="Nguồn: Leftbar+Header r418, r419"),
+       "- Link dán ra mở màn 友だち詳細 (/basic/friendlist/my_page/{id}) của friend A",
+       note="Nguồn: Leftbar+Header r418, r419 · Leader chốt 2026-12-03 (Q33 #45229): link 1:1 mở 友だち詳細, không mở màn chat 1:1"),
 
     tc("Header hội thoại", "UI-003", "Normal",
        "Dropdown 対応ステータス ở header — hiện đủ 5 status mặc định với bot/friend mới",

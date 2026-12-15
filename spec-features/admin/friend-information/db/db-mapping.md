@@ -402,7 +402,7 @@ id=3211, bot_id=541, kind=12, name='この受付枠を削除して新しく追�
 | # | Label UI (JP) | DB Table | DB Column | Mapping Type | Mức độ tin cậy |
 |---|--------------|----------|-----------|-------------|---------------|
 | 1 | 「稼働設定」 | `friend_information_setting` | `setting_value` → JSON `.action_mode` | Computed | **Cao** |
-| 2 | Threshold point | `friend_information_setting` | `setting_value` → JSON `.setting_actions[].value` | Computed — ngưỡng điểm trigger action | **Cao** |
+| 2 | Giá trị điểm kích hoạt | `friend_information_setting` | `setting_value` → JSON `.setting_actions[].value` | Computed — action chạy khi điểm bằng đúng giá trị này (BR-02, Leader chốt 2026-11-24) | **Cao** |
 | 3 | Action ID | `friend_information_setting` | `setting_value` → JSON `.setting_actions[].action_id` | FK → `t_actions.id` | **Cao** |
 
 ### 4.6. SCR-FRI-06: Dialog Action Settings (SC-004)
@@ -476,7 +476,7 @@ id=3211, bot_id=541, kind=12, name='この受付枠を削除して新しく追�
 | 3 | `TYPE_DATA_DATETIME` | 年月日 | Ngày tháng | Có action scheduling |
 | 4 | `TYPE_DATA_IMAGE` | 画像 | Hình ảnh | Bị ẩn khỏi danh sách folder |
 | 5 | `TYPE_DATA_FILE` | PDF | File PDF | Bị ẩn khỏi danh sách folder |
-| 6 | `TYPE_DATA_POINT` | ポイント | Điểm | Có action khi đạt ngưỡng |
+| 6 | `TYPE_DATA_POINT` | ポイント | Điểm | Có action khi điểm bằng đúng giá trị đã cài (BR-02) |
 
 **Mức độ tin cậy**: **Cao** — khai báo constants trong Model + COMMENT trong schema
 

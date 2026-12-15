@@ -602,7 +602,7 @@ erDiagram
     }
 
     bots ||--o{ bot_slots : "gán vào slot"
-    bots ||--|| notify_setting : "có 1 setting thông báo"
+    bots ||--o{ notify_setting : "1 setting / user (FA-006 BR-11)"
     bots ||--o{ setting_display_info_friend_chat11 : "có 3 records mặc định"
     bots ||--o{ action_info_friend_default : "có 5 records mặc định"
     bots ||--o{ status_chat : "có N status mặc định"

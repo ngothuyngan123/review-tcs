@@ -55,7 +55,7 @@
 | 8 | `scenario_id` | int(12) | Có | NULL | FK → scenario/step delivery liên kết (legacy) | **Cao** |
 | 9 | `scenario_day` | int(12) | Có | NULL | Ngày bắt đầu scenario (legacy). Giá trị -1 = không kích hoạt | **Cao** |
 | 10 | `scenario_time` | time | Có | NULL | Giờ bắt đầu scenario (legacy) | **Cao** |
-| 11 | `is_2th_apply` | tinyint(1) | Có | NULL | Chế độ kích hoạt action: 0 = chỉ lần đầu, 1 = mỗi lần gán tag | **Cao** |
+| 11 | `is_2th_apply` | tinyint(1) | Có | NULL | Chế độ kích hoạt action: 0 = 「1度のみ」 — chỉ chạy khi friend chưa đang có tag; gỡ rồi gắn lại ⇒ chạy lại (BR-07 _(Leader chốt 2026-11-24)_), 1 = mỗi lần gán tag | **Cao** |
 | 12 | `max_users_number` | int(12) | Có | NULL | Số người tối đa (legacy — thay thế bởi `is_limit` + `limit`) | **Trung bình** |
 | 13 | `ins_add_template_id` | int(11) | Có | NULL | Template cho instant action (legacy) | **Thấp** |
 | 14 | `ins_scenario_id` | int(11) | Có | NULL | Scenario cho instant action (legacy) | **Thấp** |
@@ -63,7 +63,7 @@
 | 16 | `ins_scenario_time` | time | Có | NULL | Giờ scenario instant (legacy) | **Thấp** |
 | 17 | `ins_is_2th_apply` | int(11) | Có | NULL | Chế độ kích hoạt instant (legacy) | **Thấp** |
 | 18 | `ins_tag_id` | int(11) | Có | NULL | Tag liên kết instant (legacy — self-ref) | **Thấp** |
-| 19 | `action_mode` | int(11) | Có | 0 | Chế độ action: 0 = chỉ lần đầu, 1 = mỗi lần. Truyền qua EP-30 `action_mode` | **Cao** |
+| 19 | `action_mode` | int(11) | Có | 0 | Chế độ action: 0 = 1度のみ (như `is_2th_apply=0`, BR-07), 1 = mỗi lần. Truyền qua EP-30 `action_mode` | **Cao** |
 | 20 | `action_id` | int(11) | Có | NULL | FK → `t_actions.id`. Action chính khi gán tag cho user | **Cao** |
 | 21 | `created_at` | datetime | Không | — | Ngày tạo tag | **Cao** |
 | 22 | `updated_at` | datetime | Có | CURRENT_TIMESTAMP ON UPDATE | Ngày cập nhật cuối | **Cao** |
@@ -430,7 +430,7 @@
 | Action card: Other | 「その他」 | `t_actions_detail` | `type='other'`, `data` (JSON) | FK/JSON | **Trung bình** | Các action khác (Rich Menu, thông báo, v.v.) |
 | Action ID (hidden) | — | `tags` | `action_id` | FK | **Cao** | FK → `t_actions.id`. NULL = chưa có action |
 | Limit action ID (hidden) | — | `tags` | `limit_action_id` | FK | **Cao** | FK → `t_actions.id`. Action khi đạt giới hạn |
-| Action mode (hidden) | — | `tags` | `action_mode` | Direct | **Cao** | 0 = chỉ lần đầu, 1 = mỗi lần |
+| Action mode (hidden) | — | `tags` | `action_mode` | Direct | **Cao** | 0 = 1度のみ (BR-07), 1 = mỗi lần |
 | Limit action mode (hidden) | — | `tags` | `limit_action_mode` | Direct | **Cao** | 0 = chỉ trigger 1 lần/user |
 
 ---
@@ -454,9 +454,9 @@
 |-----|-----------|---------|------------|-----------|
 | `is_limit` | 0 | Không giới hạn | 「制限しない」/「人数制限なし」 | **Cao** |
 | `is_limit` | 1 | Có giới hạn | 「制限する」/ hiển thị số | **Cao** |
-| `is_2th_apply` | 0 / NULL | Action chỉ chạy lần đầu | 「1度のみアクション稼働」 | **Cao** |
+| `is_2th_apply` | 0 / NULL | Action chỉ chạy khi friend chưa đang có tag; gỡ rồi gắn lại ⇒ chạy lại (BR-07 _(Leader chốt 2026-11-24)_) | 「1度のみアクション稼働」 | **Cao** |
 | `is_2th_apply` | 1 | Action chạy mỗi lần | 「何度でもアクション稼働」 | **Cao** |
-| `action_mode` | 0 | Chỉ lần đầu (tương tự is_2th_apply) | — | **Cao** |
+| `action_mode` | 0 | 1度のみ (tương tự is_2th_apply, BR-07) | — | **Cao** |
 | `action_mode` | 1 | Mỗi lần | — | **Trung bình** |
 | `limit_action_mode` | 0 | Chỉ trigger 1 lần/user | — | **Cao** |
 | `limit_action_mode` | 1 | Trigger mỗi lần đạt limit | — | **Trung bình** |

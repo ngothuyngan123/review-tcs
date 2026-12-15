@@ -80,6 +80,8 @@ Tính năng này nằm trong nhóm cài đặt Admin-level (không phải bot-le
 | 「最終ログイン」 | Datetime | Lần đăng nhập cuối, format `YYYY/MM/DD HH:mm` |
 | 「操作」 | Buttons | Các nút thao tác với từng staff (xóa, v.v. — nội dung cell không load đầy đủ trong snapshot) |
 
+> **Lời mời chưa chấp nhận (Leader chốt 2026-11-24 · #45229, TC NEW-721 / NEW-722):** URL mời đã phát hành mà staff chưa chấp nhận vẫn có dòng trong bảng, hiển thị text **「招待中 (yyyy/mm/dd hh:mmまで有効)」** — thời điểm là hạn của URL mời (24 giờ từ lúc phát hành). Hiển thị sau khi URL hết hạn: chưa chốt.
+
 **Data mẫu từ snapshot:**
 - Tên staff: "テスト：ゴー・トゥイ・ガン"
 - Quyền: 「主管理者」
@@ -183,7 +185,7 @@ Tính năng này nằm trong nhóm cài đặt Admin-level (không phải bot-le
 |------|-------|
 | 「機能を全選択／全解除」 | Checkbox toggle tất cả chức năng — 3 checkbox riêng cho 3 loại quyền |
 | 「新機能追加時に自動でチェックを入れる」 | Tự động cấp quyền cho chức năng mới — 3 checkbox riêng |
-| (Các hàng chức năng) | Mỗi chức năng 1 hàng với 3 checkbox — **snapshot không hiển thị đầy đủ** vì bảng bị truncate |
+| (Các hàng chức năng) | Mỗi chức năng 1 hàng với 3 checkbox — **snapshot không hiển thị đầy đủ** vì bảng bị truncate. Có 「API連携」 (FA-046) và 「Webhook転送」 (FA-047) _(Leader xác nhận 2026-11-24)_ |
 
 **Lưu ý:** Bảng quyền chỉ hiển thị 2 hàng đặc biệt trong snapshot — các hàng chức năng cụ thể (menu items) không xuất hiện vì có thể cần scroll hoặc bảng load động sau khi chọn bot.
 
@@ -337,6 +339,7 @@ Admin ở SCR-EMP-01
     → Chọn tài khoản + quyền (② checkboxes + combobox)
     → Click「招待用URLを発行」
     → URL được tạo + hiển thị
+    → Quay về SCR-EMP-01: dòng staff được mời hiện 「招待中 (yyyy/mm/dd hh:mmまで有効)」 (Leader chốt 2026-11-24)
     → Copy URL → gửi cho nhân viên
     → Nhân viên truy cập URL → đăng nhập LME → xác nhận
     → Staff xuất hiện trong danh sách SCR-EMP-01

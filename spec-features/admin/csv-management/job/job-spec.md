@@ -284,6 +284,7 @@ Chi tiết bước (7) — với **mỗi** LINE user (`HandleExportCsvTask.java:
       │        ├─ row 0 = mã kỹ thuật, row 1 = nhãn 日本語 → dựng header   :524-638
       │        └─ mỗi dòng dữ liệu: csvValidate() → readDataCSVV1()       :639-663
       ├─ (5) readDataCSVV1() ghi DB + (tuỳ cờ) chạy action                :104-458
+      ├─ (5b) Hết file: đếm lại bots.count_user_unconfirm 1 lần — chỉ khi file có cột 「ステータスメッセージ」 (Leader chốt 2026-12-11)
       └─ (6) save() upload_status = 2 (DONE) — kể cả khi có lỗi           :99-100
 ```
 
@@ -314,7 +315,7 @@ Tìm `line_user` theo `line_id` (`:107`); **không tìm thấy → bỏ qua dòn
 | Lịch sử thay đổi thông tin mặc định (id −1..−6) | `friend_info_history` qua `HistoryHelper.recordFriendInfo` | `:192-210`, `:464-473` |
 | 「ステータスメッセージ」 | `conversation` (`updateConversationSetting`: `confirm_count`, `status_last_message`, `has_status_0`, `has_status_1`) | `:212-232` |
 | Tin chưa đọc | `unconfirm_message` (xoá hết khi `=1`; tạo mới từ tin cuối của bạn bè khi `=0`) | `:234-251` |
-| Bộ đếm chưa đọc của bot | `bots.count_user_unconfirm`, `bots.last_time_count_user_confirm` | `:252-253` |
+| Bộ đếm chưa đọc của bot | `bots.count_user_unconfirm`, `bots.last_time_count_user_confirm` — **không** cập nhật trong `readDataCSVV1()` từng dòng; đếm lại **1 lần cuối file**, chỉ khi file có cột 「ステータスメッセージ」, kể cả khi job chạy tiếp sau restart (Leader chốt 2026-12-11, #47617) | khối `finally` cuối file của `readFileCSVV2()` |
 | 「個別メモ」 (các cột dư) | `memo` (title `CSV追加 (…)`, `type = 1`, `position = 1`) + `memo_histories` (`staff_id` = `bot.admin_id`) | `:255-275` |
 | Cột `タグ_{id}` = `1` | `tag_line_user` (khôi phục `is_deleted = 0` hoặc tạo mới) + `tag_history` | `:283-313` |
 | Cột `タグ_{id}` = `0` | xoá `tag_line_user`, `tags.user_tag_count` giảm 1, ghi `tag_history` | `:314-323` |
@@ -333,6 +334,7 @@ Ràng buộc chống spam khi chạy action:
 - `ACTION_MODE_ONE_TIMES` + `friend_info_value.action > 0` → bỏ qua action (`:390-391`, `:403-404`).
 - Chỉ chạy khi bot còn quota gửi: `BotModel.getAvailableSendCount(botId)` — `-1` = không giới hạn, `> 0` = còn quota (`:299-300`, `:421-422`).
 - Giá trị `友だち情報` **không đổi** → không update, không action (`:352`).
+- Tag bạn **đã có** → không chạy action, kể cả tag 「何度でも」 (Leader chốt 2026-12-11, #47617).
 - `friend_info_setting.type_data` ∈ {4, 5} → **bỏ qua hoàn toàn** cả ghi lẫn xoá (`:342`, `:431`).
 
 Mọi bản ghi lịch sử (`tag_history`, `friend_info_history`) đều mang `StartActionInfo(TriggerStartActionConstants.TYPE_IMPORT_CSV = 19001, csv.getId())` (`values/TriggerStartActionConstants.java:78`) → truy vết được thay đổi nào đến từ lần import nào.
@@ -558,6 +560,6 @@ Tin cậy toàn mục 8: **Cao**.
 | 7 | Chuỗi `ActionModel.doAction()` → HTTP client LINE chưa được trace hết (file rất lớn); chưa xác định chính xác endpoint LINE nào được gọi và cơ chế retry | **Trung bình** | Trace `ActionModel.doAction` → `SentMessageHelper` |
 | 8 | `friend_info_setting.type_data` ∈ {4, 5} bị bỏ qua khi import (`HandleImportCsvTask.java:342`, `:431`) — chưa xác định hai kiểu này là gì (nghi ngờ: file / ảnh, không import được qua CSV) | **Thấp** | Đọc `models/linedb/entities/FriendInfoSetting.java` và bảng `friend_information_setting` |
 | 9 | `total_line_user` được ghi bằng `list.size()` **trước khi** lọc bỏ các bạn bè thiếu `conversation`/`bot_line_user` (`:271` vs `:177-185`) → số hiển thị trên UI có thể **lớn hơn** số dòng thực trong file | **Cao** (đọc code) | Đối chiếu thực tế 1 file export với cột 対象人数 |
-| 10 | Khi worker import ném exception ở `run()`, bản ghi kẹt ở `77`; lúc job restart nó được nạp lại và chạy **lại từ đầu** → memo bị tạo trùng, action có thể chạy lần hai (trừ các action `ONE_TIMES`) | **Cao** (đọc code) | Kiểm tra bảng `memo` có bản ghi trùng title `CSV追加 (...)` không |
+| 10 | Khi worker import ném exception ở `run()`, bản ghi kẹt ở `77`; lúc job restart nó được nạp lại và chạy **lại từ đầu** → memo bị tạo trùng; action **không** chạy lần hai: tag bạn **đã có** → không chạy action, kể cả tag 「何度でも」; 友だち情報 chỉ chạy action khi giá trị **thay đổi** (Leader chốt 2026-12-11, #47617) | **Cao** (đọc code) | Kiểm tra bảng `memo` có bản ghi trùng title `CSV追加 (...)` không |
 | 11 | Cột `csv_filter_upload_history.message_error` không bao giờ được job Java ghi → UI 「インポート履歴」 không thể báo lỗi cho người dùng. Chưa rõ đây là hồi quy khi chuyển từ Laravel command sang Spring Boot hay là chủ đích | **Cao** (về sự kiện) / **Thấp** (về nguyên nhân) | Hỏi team phát triển; đối chiếu `HandleImportCsv.php:130` |
 | 12 | Nhánh V1 (`data` / `tag_ids` / `friend_info_setting_ids` trong bảng) đã bị vô hiệu (`"no support version 1"` — `:75`) nhưng cột vẫn còn trong schema; chưa rõ còn bản ghi cũ nào ở trạng thái chờ theo nhánh này không | **Trung bình** | `SELECT COUNT(*) FROM csv_filter_upload_history WHERE path_file IS NULL AND data IS NOT NULL` |

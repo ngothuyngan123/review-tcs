@@ -81,7 +81,7 @@ Nguồn: `routes/web.php:1020-1030`. Tất cả middleware chung: `web`, `Notify
 | HTTP | Điều kiện | Kết quả |
 |------|-----------|---------|
 | 302 → `logout` | Chưa đăng nhập / `users.role` ngoài {-1,0,1,2} | `BasicAccess.php:31, 189-191` |
-| 302 → `adminIndex` + 「この権限は許可されていません。」 | Staff mà role chưa được cấp màn 「API連携」 — với code hiện tại là **mọi Staff** (không cấp được qua màn phân quyền, xem mục 4) | `BasicAccess.php:38-51` |
+| 302 → `adminIndex` + 「この権限は許可されていません。」 | Staff mà role chưa được cấp màn 「API連携」 (tick ở màn phân quyền Staff FA-035 — có mục 「API連携」 _(Leader xác nhận 2026-11-24)_) | `BasicAccess.php:38-51` |
 | 302 → `adminIndex` | Session chưa có `current_bot_id` | `BasicAccess.php:187` |
 | 302 → `pointSettings` / `/admin/home` | Bot hết hạn hợp đồng / bot không tồn tại | `IsExpire.php` |
 
@@ -348,7 +348,7 @@ Không có lỗi nghiệp vụ riêng; chỉ lỗi middleware/Handler chung như
 
 **Quyền Staff**: command `php artisan access-feature:api-integration` (`app/Console/Commands/AddAccessFeatureApiIntegration.php`) thêm vào bảng `access_feature` 1 dòng cha `apiIntegration` (`name='API連携'`, `visible=1`) và 5 dòng con (`visible=0`) cho EP-02…06. **Theo thiết kế**, Admin cấp quyền màn 「API連携」 cho role ⇒ staff được dùng **toàn bộ 6 endpoint** (không tách quyền xem/phát hành/xoá/hiện key).
 
-> ⚠ **Thực tế với code hiện tại (Cao)**: dòng cha được insert **không có `menu_id`** (`AddAccessFeatureApiIntegration.php:56-63`) trong khi màn phân quyền Staff (`Admin\UserController@getSettingRoleAccess`, FA-035) chỉ liệt kê `access_feature WHERE menu_id = <nhóm> AND parent = 0` (`UserController.php:3780-3783`) ⇒ mục 「API連携」 **không xuất hiện để tick**; cấp tay vào `bot_role_access` sẽ bị `addSettingRoleAccess` xoá-insert lại (`:3881`, `:3926`) ở lần lưu kế tiếp ⇒ **hiện chỉ chủ bot gọi được EP-01…06**; mọi Staff nhận 302 `adminIndex`. So sánh: `AddAccessFeatureWebhookRelay.php:83, 92-100` có đặt `menu_id`. Xem logic-spec R-15, db-mapping DB-02.
+> **Leader xác nhận 2026-11-24**: mục 「API連携」 **có** trên màn phân quyền Staff (FA-035) → Admin tick cho role là Staff dùng được EP-01…06. Phân tích code trước đây (dòng cha không có `menu_id` ⇒ không xuất hiện để tick — `AddAccessFeatureApiIntegration.php:56-63`, `UserController.php:3780-3783`) **không khớp thực tế**; R-15 (logic-spec) và DB-02 (db-mapping) đóng.
 
 ---
 

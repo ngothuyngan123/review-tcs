@@ -5,6 +5,11 @@
 
 > 📎 **Hợp đồng contract-first (góc nhìn bên nhận)**: [`webhook/forward-contract-spec.md`](../../webhook/forward-contract-spec.md) — doc nhà cung cấp bản 1.0.0 / 16-09-2026 WSSJ (HTML gốc [`webhook/docs/webhook_v1_1104.html`](../../webhook/docs/webhook_v1_1104.html)). **§0 của file đó có bảng đối chiếu mâu thuẫn** với spec code-first này (quan trọng nhất: `X-Lme-Signature` doc ghi **secret thô / so sánh chuỗi** — KHỚP job thật "Phương án A", ĐÚNG hơn wording UI HMAC ở V-02). Dùng kèm khi review/write TC.
 
+> **Cập nhật 2026-11-24 — Leader chốt** (review docs JP 「L Message（エルメ）API/Webhook リファレンス」 追記案 2026/11/23 — report ở repo cha `API-DOCS/jp-apireference_2026-11-24/review-jp-apireference.md`, mã JW-1 · JW-2):
+> 1. **Kênh 1 「LINE公式アカウントデータ転送」 có gửi `X-Lme-Signature`** (JW-1) — thay quyết định cũ "kênh LINE không ký" (BR-02 / QA-spec-028 trong comment code). Code v1 phân tích ở spec này (`be6ef546`) **chưa** gửi header này ở kênh 1; trên prd **chưa kiểm được** (endpoint kênh 1 dùng khi test 24/11 là Apps Script, không đọc được header). Kênh 1 dùng **secret riêng**, khác kênh 2 — web đã thêm (Leader xác nhận 2026-11-24, JW-3).
+> 2. **Thao tác tag / 友だち情報 gọi qua Public API (`POST https://api.lmes.jp/v1/do_action`) không được chuyển tiếp ở kênh 2** (JW-2). Khớp chạy thật prd 24/11 (0 / 10 thao tác, chạy 2 lần). **Chưa chốt**: tag / thông tin bạn bè do action chạy dây chuyền sau thao tác API (vd 「タグ追加時アクション」 của tag được gắn qua API) — prd 24/11 **vẫn** chuyển tiếp.
+> Các chỗ đã sửa theo 2 quyết định này có ghi chú _(Leader chốt 2026-11-24)_; dòng "Code v1: …" giữ lại hành vi của code đã phân tích.
+
 | Nguồn phân tích | Giá trị |
 |-----------------|---------|
 | Repo web | `src/web/sns-line` @ nhánh **`release_step_20260930_v2`**, commit **`4d9d07d159`** (task #40044 + bug fix #40520, #40528–#40531, #40533, #40728, #40762, #40763, #40764, #40792, #40888, #41030) |
@@ -34,7 +39,7 @@
 | 5 | **Web luôn bật, job có flag riêng mặc định TẮT** (`ENABLE_FORWARD_WEBHOOK_CALLBACK`, `ENABLE_FORWARD_WEBHOOK_LME` = `0`). Job đọc cấu hình qua **cache 60 giây** | Flag tắt: UI vẫn hiện 「転送中」 nhưng **không gửi gì và không có lỗi nào**. Flag bật: sự kiện trong ≤60s sau khi bật kênh bị **bỏ qua vĩnh viễn**; 「再生成」 secret thì kênh 2 còn gửi **secret cũ ≤60s** (trái cam kết 「secret cũ hết hiệu lực ngay」) | §1.6, §7.9, §9.2 #7, #12, **V-12 (Chờ user)** |
 | 6 | **Phát lại lịch sử khi bật flag lần đầu**: job không có mốc bắt đầu; mọi dòng cũ của 3 bảng nguồn có `status_sync = NULL`. DB dump: 99,98% `callback_event` cũ ở **định dạng mảng** (không phải body LINE), có cả payload **Zalo / Meta**. Cột `callback_event.status_sync` + index `(status_sync, id)` **không có migration** ở cả 2 repo | Dữ liệu lịch sử / sai định dạng / của nền tảng khác có thể bị gửi ra hệ thống khách, không thu hồi được. Thiếu index ⇒ scanner full scan bảng nóng mỗi 200ms–1s | §9.2 #9, #10; G-02, G-03 |
 | 7 | **Mô tả UI / hợp đồng lệch hành vi job**: 「最大3回まで再送…3回とも失敗したものだけをここに記録」 nhưng thực tế **tổng 3 lần gửi** (1 lần đầu + 2 lần thử lại), **chỉ** thử lại khi timeout / HTTP ≥ 500, lỗi khác ghi **ngay sau lần 1**; kênh 2 ghi **1 dòng lỗi cho cả lô ≤500 sự kiện**. Hợp đồng web "TIMEOUT ghi 408" nhưng job ghi `NULL` (UI 「—」) | Khách / người dùng hiểu sai mức đảm bảo giao hàng; tester kỳ vọng sai | §9.2 #14, #15; **V-11, V-13 (Chờ user)** |
-| 8 | **Quyền Staff ở mức màn**: Staff được tick 「Webhook転送」 làm được **mọi** thao tác, kể cả xem plaintext và 「再生成」 secret. Menu hiện cho **mọi** user có bot (không lọc quyền); Staff không có quyền bấm vào bị đẩy về `/admin/home` **và mất luôn bot đang chọn** | Khác FA-046: ở đây Staff **cấp được quyền** (command đặt `menu_id`) | §1.4, §9.2 #29 |
+| 8 | **Quyền Staff ở mức màn**: Staff được tick 「Webhook転送」 làm được **mọi** thao tác, kể cả xem plaintext và 「再生成」 secret. Menu hiện cho **mọi** user có bot (không lọc quyền); Staff không có quyền bấm vào bị đẩy về `/admin/home` **và mất luôn bot đang chọn** | Giống FA-046: Staff **cấp được quyền** ở màn phân quyền — cả 「API連携」 lẫn 「Webhook転送」 đều có trên màn _(Leader xác nhận 2026-11-24)_ | §1.4, §9.2 #29 |
 
 ### 1.2 Mục đích
 
@@ -44,11 +49,11 @@ Cho phép chủ LINE OA (và Staff được cấp quyền) cấu hình **chuyể
 |---|---|---|
 | Mô tả trên UI | 「LINE公式アカウントが受信したイベントを、そのまま外部ツールへ転送します。」 (`webhook-relay.js:51`) | 「エルメ内で発生したイベントを外部ツールへ転送します。」 (`:58`) |
 | Giá trị `channel` | `1` (`WebhookRelaySetting::CHANNEL_LINE`) | `2` (`CHANNEL_LME`) |
-| Nguồn sự kiện | Webhook LINE gửi tới LME → bảng `callback_event` (backenddb) | Thao tác **tag** (`tag_history`) và **thông tin bạn bè** (`friend_info_history`) ở bất kỳ đâu trong LME (linedb) |
+| Nguồn sự kiện | Webhook LINE gửi tới LME → bảng `callback_event` (backenddb) | Thao tác **tag** (`tag_history`) và **thông tin bạn bè** (`friend_info_history`) ở bất kỳ đâu trong LME (linedb) — **trừ** thao tác gọi qua Public API `/v1/do_action` _(Leader chốt 2026-11-24)_ |
 | Nội dung gửi | Body webhook LINE **nguyên văn** (「加工せずそのまま」) | JSON `{"events":[…]}` do job dựng, gom lô theo bot |
 | URL đích / công tắc | `endpoint_url` / `is_enabled` | `notify_endpoint_url` / `notify_is_enabled` |
-| Header xác thực | **Không** (quyết định BA) | `X-Lme-Signature` = **secret thô** `whsec_…` |
-| 「署名シークレット」 | Không có | Có (1 secret / bot) |
+| Header xác thực | **`X-Lme-Signature`** _(Leader chốt 2026-11-24)_ — thay quyết định BA cũ "không ký". Code v1 (`be6ef546`): **chưa** gửi | `X-Lme-Signature` = **secret thô** `whsec_…` |
+| 「署名シークレット」 | Có — secret **riêng**, khác kênh 2 _(Leader xác nhận 2026-11-24: web đã thêm)_. Code v1: không có | Có (secret riêng của kênh 2) |
 | Task Manager (job) | `HandleForwardCallbackEventManager` | `HandleForwardLmeEventManager` |
 
 Mỗi tab gồm card 「転送先設定」 (bật/tắt + URL đích; tab 2 thêm secret) và card 「転送エラー」 (≤100 lỗi gần nhất **của chính kênh đó**). Nút 「保存する」 **chỉ lưu kênh của tab đang mở**.
@@ -72,10 +77,10 @@ Mỗi tab gồm card 「転送先設定」 (bật/tắt + URL đích; tab 2 thê
 |-------|---------------|--------------------------|-------|
 | **Admin, chủ bot** (`bots.admin_id = Auth::id()`) | **Toàn quyền**: xem/sửa cả 2 kênh, xem/sao chép/「再生成」 secret, xem lỗi | Như thiết kế (`checkBotHasPermission` trả `true` khi không có dòng `user_staff_bots`) | `WebhookRelayController.php:242-257`; `functions.php:198-227`. **Cao** |
 | **Staff `is_admin = 1`** | `checkBotHasPermission` = `true` ⇒ toàn quyền ở tầng controller | **Có thể vẫn bị middleware chặn**: `getRouterBotInvite()` chỉ xét `bot_role_access` theo `role_id`, không xét `is_admin`; đường chọn bot `BasicController.php:246-250` gắn `is_bot_invite = true` cho mọi non-owner (đường `StaffManagementController.php:1482-1487` thì không). Role chưa được tick ⇒ 302 + mất bot đang chọn | `functions.php:207-208, 5044-5094`; `AdminAccess.php:61-73`. **Cao (code)** / Trung bình (tuỳ đường vào — G-08) |
-| **Staff thường** (`is_admin = 0`, `user_staff_bots.status = 1`) | **Mặc định KHÔNG có quyền.** Admin tick 「Webhook転送」 (nhóm 「システム設定」) cho role. Quyền mức **màn** (R-003 nội bộ): được cấp là làm được **mọi** thao tác, kể cả 「再生成」 và xem plaintext secret | Cấp được (command có đặt `menu_id`, khác FA-046) | `AddAccessFeatureWebhookRelay.php:9-20, 37-42, 83, 99`; `WebhookRelayController.php:234-241`. **Cao** |
+| **Staff thường** (`is_admin = 0`, `user_staff_bots.status = 1`) | **Mặc định KHÔNG có quyền.** Admin tick 「Webhook転送」 (nhóm 「システム設定」) cho role. Quyền mức **màn** (R-003 nội bộ): được cấp là làm được **mọi** thao tác, kể cả 「再生成」 và xem plaintext secret | Cấp được (command có đặt `menu_id`); FA-046 cũng cấp được _(Leader xác nhận 2026-11-24)_ | `AddAccessFeatureWebhookRelay.php:9-20, 37-42, 83, 99`; `WebhookRelayController.php:234-241`. **Cao** |
 | **Staff chưa được cấp** | Vẫn **thấy** menu; bấm vào ⇒ `AdminAccess` xoá `current_bot_id` + `is_bot_invite` khỏi session, redirect `/admin/home` + 「この権限は許可されていません。」 | — | `sidebar.blade.php:79, 209-245`; `AdminAccess.php:61-72`. **Cao** |
 | **LINE User** | Không tương tác trực tiếp. Sự kiện của họ (webhook LINE, gắn/gỡ tag, thay đổi thông tin bạn bè) là **dữ liệu được chuyển tiếp** | — | **Cao** |
-| **Công cụ bên ngoài** (hệ thống nhận) | Nhận `POST` tới 「転送先URL」; kênh 2 xác thực bằng **so sánh chuỗi** header `X-Lme-Signature` với secret; dedupe bằng `X-Lme-Delivery-Id` | — | `WebhookSignatureHelper.java:79-82`; `WebhookRelayApiClient.java:41-59`. **Cao** |
+| **Công cụ bên ngoài** (hệ thống nhận) | Nhận `POST` tới 「転送先URL」; xác thực bằng **so sánh chuỗi** header `X-Lme-Signature` với secret (kênh 2; kênh 1 cũng vậy _(Leader chốt 2026-11-24)_, code v1 chưa có); dedupe bằng `X-Lme-Delivery-Id` | — | `WebhookSignatureHelper.java:79-82`; `WebhookRelayApiClient.java:41-59`. **Cao** |
 
 ### 1.5 Phạm vi
 
@@ -138,7 +143,7 @@ Mỗi tab gồm card 「転送先設定」 (bật/tắt + URL đích; tab 2 thê
                        │ HandleRetryWebhookRelayManager/Task      (thử lại, chung 2 kênh)     │
                        │  ghi: status_sync, webhook_relay_queue (retry), webhook_relay_error, │
                        │       bộ đếm lỗi liên tiếp                                           │
-                       │  gửi: POST https → URL khách (kênh 2 kèm X-Lme-Signature = secret)   │
+                       │  gửi: POST https → URL khách (2 kênh kèm X-Lme-Signature = secret)   │
                        └──────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -224,7 +229,7 @@ Lỗi: EP-01 403 ⇒ toast 「この権限は許可されていません。」 +
 | 2 | 「転送先URL」 | `lme-input` md, 520px, prop `required` (dấu `*` — Trung bình) | **Chỉ khi bật** | Rỗng | 「https://example.com/webhook」 | Sau `trim()`: rỗng + bật ⇒ 「転送先URLを入力してください。」; không bắt đầu `https://` (phân biệt hoa thường) ⇒ 「httpsで始まるURLを入力してください。」 | 9 luật `WebhookUrlValidator` (BR-06…BR-14); không có `maxlength` trên input |
 
 - Badge đổi **ngay khi gạt switch** (phản ánh giá trị chưa lưu — UI-05); gạt switch **không** tự lưu.
-- Không có trường secret ở tab này (kênh LINE không ký).
+- Code v1: không có trường secret ở tab này. Kênh LINE **có** `X-Lme-Signature` _(Leader chốt 2026-11-24)_ → tab này có ô 「署名シークレット」 **riêng** của kênh 1 _(Leader xác nhận 2026-11-24: web đã thêm)_; thao tác như tab 2 (hiện / sao chép / 「再生成」 — theo docs JP L2300).
 - Lỗi inline (`:error-message`) **không tự xoá** khi sửa URL — chỉ xoá ở lần bấm lưu kế tiếp hoặc khi đổi tab (UI-04).
 
 #### Luồng 2: Bật chuyển tiếp kênh 1 (happy path, kèm hiệu lực ở job)
@@ -363,7 +368,7 @@ Bảng **không có trạng thái loading** ⇒ trong lúc tải (và khi lần 
 | 1 | LINE → web `POST /line/callback/add/{bot_id}` (`callback-web-hook`, miễn CSRF) | `BotController@callbackWebHook`: `empty($bot_id)` ⇒ bỏ qua; `bot_type = 0` **tự tính chữ ký từ body rồi tự so với chính nó** (không đọc `X-Line-Signature` — SEC-02); `bot_type = 1` không kiểm; events rỗng ⇒ `bots.is_verify = 1` | `storeCallbackEventRaw`: INSERT `callback_event` (backenddb) `{user_id, bot_id, line_id, type, webhook_event_id, request = body thô}`, `status = 0`, `status_sync = NULL`. Toàn sự kiện `delivery` ⇒ **không lưu**. Body > 65.535 byte ⇒ bị **cắt cụt** (BUG-07) | 1 dòng / 1 lần LINE gọi; `type` = sự kiện đầu tiên khác `delivery` |
 | 2 | `HandlePostbackTask` (ngoài FA-047) | Xử lý nghiệp vụ | UPDATE `status` 0 → 2 / 3…10 / 11 | |
 | 3 | Scanner kênh 1 (200ms–1s) | `SELECT * … WHERE status_sync IS NULL AND status NOT IN (0,1,100,101) ORDER BY id LIMIT 500`; phân loại: `status ∈ {11,111}` (trùng) ⇒ IGNORE; `isCallbackChannelReady(bot)` ⇒ forward; còn lại ⇒ IGNORE | Bulk UPDATE `status_sync = 4` (IGNORE) / `= 1` (RUNNING) **trước** khi đẩy queue in-memory | Chờ queue ≤200; cache chưa sẵn sàng thì chờ |
-| 4 | Worker kênh 1 (10 luồng) | Gate lại (vừa tắt ⇒ `status_sync = 4`); body = `request` nguyên văn (rỗng ⇒ `INVALID_PAYLOAD`); `deliveryId = UUID` → `POST endpoint_url` | — | Header: `Content-Type: application/json; charset=utf-8`, `Accept`, `X-Lme-Timestamp` (epoch ms lúc gửi), `X-Lme-Delivery-Id`. **Không** `X-Lme-Signature`, không chuyển `X-Line-Signature` gốc |
+| 4 | Worker kênh 1 (10 luồng) | Gate lại (vừa tắt ⇒ `status_sync = 4`); body = `request` nguyên văn (rỗng ⇒ `INVALID_PAYLOAD`); `deliveryId = UUID` → `POST endpoint_url` | — | Header: `Content-Type: application/json; charset=utf-8`, `Accept`, `X-Lme-Timestamp` (epoch ms lúc gửi), `X-Lme-Delivery-Id`. Code v1: **không** `X-Lme-Signature` — **phải có** _(Leader chốt 2026-11-24)_; không chuyển `X-Line-Signature` gốc |
 | 5a | | 2xx | `status_sync = 2`; reset `consecutive_failure_count` | |
 | 5b | | Timeout / HTTP ≥ 500 | `status_sync = 5` **trước**, rồi INSERT `webhook_relay_queue` (`channel 1`, `payload = body`, `attempt_count 1`, `next_attempt_at = now + 1 phút`) | INSERT queue lỗi ⇒ quay về 5c |
 | 5c | | Lỗi khác (`CONNECT_FAILED`, 4xx, 3xx không follow, `INVALID_PAYLOAD`) | `status_sync = 3`; INSERT `webhook_relay_error`; `consecutive_failure_count + 1` | Ghi **ngay sau lần 1** |
@@ -374,7 +379,7 @@ Bảng **không có trạng thái loading** ⇒ trong lúc tải (và khi lần 
 
 | # | Tác nhân | Hành động | DB | Ghi chú |
 |:-:|---------|-----------|----|--------|
-| 1 | Mọi luồng thay đổi tag / 友だち情報 (UI, API `/do_action`, scenario / action Java, import CSV…) | `TagHistory::create` (12 lời gọi trong 6 file web) / `FriendInformationHistory::create` + Java `HistoryHelper` | INSERT `tag_history` / `friend_info_history`, `status_sync = NULL` | Thay đổi **không** ghi lịch sử ⇒ không bao giờ được chuyển tiếp (G-09). `friend_info_history` chỉ ghi khi giá trị đổi |
+| 1 | Mọi luồng thay đổi tag / 友だち情報 (UI, scenario / action Java, import CSV…) — **trừ Public API `/v1/do_action`** | `TagHistory::create` (12 lời gọi trong 6 file web) / `FriendInformationHistory::create` + Java `HistoryHelper` | INSERT `tag_history` / `friend_info_history`, `status_sync = NULL` | Thay đổi **không** ghi lịch sử ⇒ không bao giờ được chuyển tiếp (G-09). `friend_info_history` chỉ ghi khi giá trị đổi · **Thao tác gọi qua Public API `/v1/do_action` không chuyển tiếp** _(Leader chốt 2026-11-24)_ (prd 24/11: 0 / 10). Tag / thông tin bạn bè do action chạy dây chuyền sau thao tác API (vd 「タグ追加時アクション」) prd 24/11 **vẫn** chuyển tiếp — chưa chốt |
 | 2 | 2 scanner (tag, friend info) | `SELECT * … WHERE status_sync IS NULL ORDER BY id LIMIT 500`; tách IGNORE theo `isLmeChannelReady`; resolve `line_user.line_id` cả lô 1 query; dựng `WebhookLmeEvent` | Bulk UPDATE `status_sync = 4` / `= 1` | Không có cột chờ nghiệp vụ ⇒ gửi ngay; queue ≤50 lô |
 | 3 | Gom lô | Theo bot (mỗi bot 1 URL), giữ thứ tự id, cắt ≤1000 (thực tế ≤500); **tag và friend info không bao giờ chung 1 request** | — | |
 | 4 | Worker kênh 2 (10 luồng) | Gate lại; payload `{"events":[…]}` (Jackson); `X-Lme-Signature = buildHeaderValue(setting)` (secret thô; `null` ⇒ log error, **vẫn gửi**); 1 `deliveryId` cho cả lô → `POST notify_endpoint_url` | — | Header như kênh 1 + `X-Lme-Signature` |
@@ -445,7 +450,7 @@ sequenceDiagram
     J->>SRC: status_sync = 4 IGNORE
   else Sẵn sàng
     J->>SRC: status_sync = 1 RUNNING
-    J->>X: POST (kênh 1 body thô, kênh 2 events + X-Lme-Signature)
+    J->>X: POST (kênh 1 body thô, kênh 2 events) + X-Lme-Signature cả 2 kênh (kênh 1 chốt 24/11)
     alt HTTP 2xx
       J->>SRC: status_sync = 2 DONE, reset bộ đếm
     else Timeout hoặc HTTP 5xx
@@ -563,7 +568,7 @@ Model `App\Models\WebhookRelaySetting` (13 cột `$fillable`, không `$casts`, k
 | `notify_is_enabled` | tinyint | 0 | 2 | 「転送の状態」 | EP-02 → EP-01, gate job |
 | `notify_consecutive_failure_count` | int | 0 | 2 | Metric | như kênh 1 |
 | `notify_auto_disabled_at` | datetime | NULL | 2 | Không dùng | như kênh 1 |
-| `signing_secret` | varchar(1024) | NULL | 2 | Ciphertext `Crypt::encrypt('whsec_'+32)` (~244 ký tự; AES-256-CBC + MAC + `serialize`). **Không plaintext, không hash** | EP-01/02/03 → EP-01/02/03/05/07, job giải mã |
+| `signing_secret` (secret kênh 2; secret riêng của kênh 1 đã có trên web — Leader xác nhận 2026-11-24, cột lưu chưa cập nhật vào spec) | varchar(1024) | NULL | 2 | Ciphertext `Crypt::encrypt('whsec_'+32)` (~244 ký tự; AES-256-CBC + MAC + `serialize`). **Không plaintext, không hash** | EP-01/02/03 → EP-01/02/03/05/07, job giải mã |
 | `secret_generated_at` | datetime | NULL | 2 | Lần sinh / tái tạo gần nhất | Web → **chỉ EP-07** |
 | `errors_refreshed_at` | datetime | NULL | 1 | 「最終更新」 tab 1 (#41030) | EP-01, EP-04 `refresh=1` → EP-01, EP-04. Entity JPA **không map** |
 | `notify_errors_refreshed_at` | datetime | NULL | 2 | 「最終更新」 tab 2 | như trên |
@@ -929,7 +934,7 @@ BR-01…BR-34 giữ **đúng số hiệu** của `web/logic-spec.md` §12 (BR-11
 | BR-17 | Định dạng secret | `whsec_` + 32 ký tự base62 bằng `random_int` (CSPRNG, ~190 bit) = 38 ký tự | BE | `:45-49, 517-527` | Cao |
 | BR-18 | Secret sinh sớm | Sinh ở lần mở màn đầu (EP-01) hoặc lần lưu đầu (EP-02, kể cả lưu kênh 1 / TẮT) — cái nào trước; không bao giờ sinh đè. Lệch QA-spec-003 (sinh ở lần lưu đầu) — chờ BA | BE | `:157-165, 427-494` | Cao |
 | BR-19 | Secret mã hoá khả nghịch | `Crypt::encrypt` bằng `APP_KEY` (job giải mã cùng khoá); không plaintext, không hash | BE | `:161, 229, 458`; `WebhookSignatureHelper.java:115-146` | Cao |
-| BR-20 | Secret chỉ cho kênh 2 | Kênh 1 không ký, không secret; ô secret chỉ ở tab 2 | BE + FE | `WebhookRelaySetting.php:11-12`; `index.blade.php:82-109` | Cao |
+| BR-20 | Secret theo kênh | **Cả 2 kênh gửi `X-Lme-Signature`** _(Leader chốt 2026-11-24)_. Code v1: chỉ kênh 2 có secret, ô secret chỉ ở tab 2, kênh 1 không ký. Mỗi kênh 1 secret riêng _(Leader xác nhận 2026-11-24: web đã thêm)_ | BE + FE | `WebhookRelaySetting.php:11-12`; `index.blade.php:82-109` | Cao |
 | BR-21 | Chỉ trả mask trong luồng thường | EP-01/02/03 trả mask (6 ký tự đầu + `•` ⇒ không lộ ký tự ngẫu nhiên nào); plaintext chỉ qua EP-05 | BE | `WebhookRelayService.php:101-103, 206-208, 244-247, 499-511` | Cao |
 | BR-22 | Xem plaintext có kiểm soát | Always-viewable (D-03 nội bộ); audit mỗi lần; `throttle:10,1`; `Cache-Control: no-store`; FE không lưu storage | BE + FE | `:357-374`; `WebhookRelayController.php:194`; `routes/web.php:668-669` | Cao |
 | BR-23 | Tái tạo secret | Cần dòng đã có; FE confirm bắt buộc; web: secret cũ mất hiệu lực ngay, không ân hạn (QA-spec-017). ⚠ Job cache 60s ⇒ kênh 2 còn gửi secret cũ ≤60s (V-12) | BE + FE | `WebhookRelayService.php:213-251`; `webhook-relay.js:101, 454-485`; `WebhookRelaySettingManager.java:28` | Cao |
@@ -953,7 +958,7 @@ BR-01…BR-34 giữ **đúng số hiệu** của `web/logic-spec.md` §12 (BR-11
 | BR-41 | Hiển thị menu | Mục 「Webhook転送」 hiện với mọi user khi có bot đang chọn — không kiểm quyền, không có feature flag web | Blade | `sidebar.blade.php:79, 209-245` | Cao |
 | BR-42 | Gate chuyển tiếp của job | Kênh "sẵn sàng" ⇔ setting tồn tại + kênh bật + URL không rỗng **và** bot tồn tại, `is_deleted = 0` (loại cả bot tạm `= 2`), không hết hạn > 7 ngày, hợp đồng chưa huỷ (`bot_contracts.status ≠ 3`). Gate chạy ở scanner, worker và retry | Job | `WebhookRelaySettingManager.java:61-96`; `Bot.java:288-300` | Cao |
 | BR-43 | Kênh 1 chờ LME xử lý xong | Chỉ quét `callback_event.status NOT IN (0,1,100,101)` — chuyển tiếp **sau** `HandlePostbackTask`, bất kể kết quả nghiệp vụ; `status ∈ {11,111}` (webhook trùng) ⇒ IGNORE | Job | `CallbackEventRepository.java:43-48`; `HandleForwardCallbackEventManager.java:151-159`; `Constants.java:175-216` | Cao |
-| BR-44 | Hợp đồng gửi kênh 1 | `POST endpoint_url`, body = `callback_event.request` nguyên văn (không parse, không bọc); header `Content-Type`, `Accept`, `X-Lme-Timestamp` (epoch ms lúc gửi), `X-Lme-Delivery-Id`; **không** ký, **không** chuyển `X-Line-Signature` gốc. Bên nhận phân biệt bot qua chính URL | Job | `HandleForwardCallbackEventTask.java:25, 73-129, 175-184`; `WebhookRelayApiClient.java:99-112` | Cao |
+| BR-44 | Hợp đồng gửi kênh 1 | `POST endpoint_url`, body = `callback_event.request` nguyên văn (không parse, không bọc); header `Content-Type`, `Accept`, `X-Lme-Timestamp` (epoch ms lúc gửi), `X-Lme-Delivery-Id`, `X-Lme-Signature` _(Leader chốt 2026-11-24)_ (code v1: **không** ký); **không** chuyển `X-Line-Signature` gốc. Bên nhận phân biệt bot qua chính URL | Job | `HandleForwardCallbackEventTask.java:25, 73-129, 175-184`; `WebhookRelayApiClient.java:99-112` | Cao |
 | BR-45 | Hợp đồng gửi kênh 2 | `{"events":[…]}`, mỗi phần tử: `lmessage_friend_id`, `line_friend_id` (null nếu line_user đã xoá), `type` (`tag`/`friend_info`), `action`, `tag_id` (tag) hoặc `field_id` + `value` (friend info, bỏ `value` khi `clear`); không có `option_id`. Gom theo bot + bảng nguồn, giữ thứ tự id, ≤1000 (thực tế ≤500); tag và friend info không chung request | Job | `WebhookLmeEvent.java:17-147`; `HandleForwardLmeEventManager.java:204-367` | Cao (code) / Trung bình (hợp đồng chính thức — G-07) |
 | BR-46 | `X-Lme-Signature` = secret thô | Giá trị header = secret đã giải mã `whsec_…` (Phương án A), không phụ thuộc body; cache giải mã theo ciphertext; thiếu / sai `LARAVEL_APP_KEY` ⇒ **vẫn gửi không header** | Job | `WebhookSignatureHelper.java:22-26, 79-110`; `HandleForwardLmeEventTask.java:101-105` | Cao |
 | BR-47 | Cơ chế thử lại | Giãn cố định 1 phút (không backoff); giữ **cùng `delivery_id`** qua 3 lần (at-least-once, bên nhận tự dedupe); URL + secret lấy theo cấu hình **hiện tại**; tắt kênh / bot hết hạn trong lúc chờ ⇒ IGNORE, không ghi lỗi; `CONNECT_FAILED` không retry; OkHttp `retryOnConnectionFailure(false)` | Job | `HandleRetryWebhookRelayTask.java:78-146`; `WebhookRelayApiClient.java:47-67` | Cao |
@@ -1097,7 +1102,7 @@ Retry:  queue WAITING → claim SENDING → gate → POST lại (cùng delivery_
 | Method / body | `POST`, `application/json; charset=utf-8`; kênh 1 body thô, kênh 2 `{"events":[…]}` | Cao |
 | `X-Lme-Timestamp` | Epoch **mili giây lúc gửi** (không phải lúc phát sinh), lấy mới mỗi lần thử; **không được ký** ⇒ không chống replay | Cao |
 | `X-Lme-Delivery-Id` | UUID, giữ nguyên qua 3 lần thử ⇒ bên nhận dedupe | Cao |
-| `X-Lme-Signature` | **Chỉ kênh 2**; giá trị = **secret thô** `whsec_…` (không HMAC, không phụ thuộc body). Hợp đồng web `docs/api/webhook-relay-outbound-contract.md:177-202` (HMAC hex) **lỗi thời** | Cao |
+| `X-Lme-Signature` | **Cả 2 kênh** _(Leader chốt 2026-11-24)_ — code v1 chỉ kênh 2; giá trị = **secret thô** `whsec_…` (không HMAC, không phụ thuộc body). Hợp đồng web `docs/api/webhook-relay-outbound-contract.md:177-202` (HMAC hex) **lỗi thời** | Cao |
 | Timeout | 10s mỗi pha connect / write / read; không `callTimeout` ⇒ tổng có thể > 10s | Cao |
 | Thành công | HTTP 200–299; không đọc body | Cao |
 | Redirect | OkHttp mặc định **đi theo** 301/302/303 (đổi POST → GET, bỏ body), không theo 307/308 với POST; header tuỳ biến (gồm `X-Lme-Signature`) **được giữ** khi đổi host, kể cả hạ HTTPS → HTTP. 2 client khác trong repo (`RequestHelper`, `NotifyUtils`) đều tắt redirect | Trung bình (phiên bản OkHttp bắc cầu — G-04) |
@@ -1167,7 +1172,7 @@ Không dùng: Pagination 「N件表示」 (giới hạn cứng 100), Date Range 
 | **FA-044 「LINE公式アカウント入れ替え」** | (1) Mốc neo vị trí menu quyền: command đặt 「Webhook転送」 ngay sau mục này (dump chưa có mục ⇒ rơi về `order = 42` cuối nhóm 「システム設定」 — DBM-11). (2) `empty("0")` short-circuit ở `callbackWebHook` trong cửa sổ đổi bot ⇒ sự kiện bị bỏ qua thì cũng không bao giờ được chuyển tiếp. (3) Đổi LOA xoá `callback_event WHERE bot_id` ⇒ `webhook_relay_error.queue_id` có thể trỏ tới dòng đã xoá (DBM-13). (4) Khuôn Risk Confirm Modal |
 | **FA-012 「タグ管理」** (+ mọi luồng gắn/gỡ tag) | `tag_history` là nguồn sự kiện kênh 2 (`type = tag`, `tag_id`) |
 | **FA-015 「友だち情報管理」** (+ màn chi tiết bạn bè) | `friend_info_history` là nguồn sự kiện kênh 2 (`type = friend_info`, `field_id = friend_information_setting_id`). Payload chỉ có `set` / `clear` (thiếu `today`, `point_*`… — R-13) |
-| **FA-046 「API連携」** | Cùng release; mục sidebar ngay trên; cùng mẫu Masked Credential + Copy. Khác: FA-047 **cấp được quyền Staff** (command đặt `menu_id`), FA-046 thì không. `throttle:10,1` (EP-05) và `throttle:30,1` (reveal FA-046) **dùng chung bộ đếm theo user**. Public API của FA-046 (`/do_action`, `TRIGGER_API`) ghi lịch sử ⇒ hệ thống ngoài gọi API sẽ **nhận lại notify của chính mình** qua kênh 2 (vòng phản hồi R-23) |
+| **FA-046 「API連携」** | Cùng release; mục sidebar ngay trên; cùng mẫu Masked Credential + Copy. Cả 2 đều **cấp được quyền Staff** ở màn phân quyền _(Leader xác nhận 2026-11-24)_. `throttle:10,1` (EP-05) và `throttle:30,1` (reveal FA-046) **dùng chung bộ đếm theo user**. Thao tác tag / 友だち情報 qua Public API của FA-046 (`/do_action`, `TRIGGER_API`) **không** chuyển tiếp ở kênh 2 _(Leader chốt 2026-11-24, JW-2)_ ⇒ vòng phản hồi R-23 chỉ còn qua action dây chuyền |
 | **FA-035 「スタッフ管理」** | Màn phân quyền role: mục 「Webhook転送」 nhóm 「システム設定」 (dòng `access_feature` cha có `menu_id`) |
 | **「接続設定」** `/admin/setting-bot/{id}` (**chưa có mã FA** — không gán FA-036, vì FA-036 trong index = 「マイページ」 `/admin/setting`) | Mục sidebar liền trước (cách 「API連携」). Không có liên kết dữ liệu trực tiếp với FA-047 |
 | **FA-041 「チャット設定」** | Chung `HandlePostbackTask` / `callback_event`; có thể dùng chung mẫu Unsaved-change Guard / `lme-switch` (chưa đối chiếu) |
@@ -1179,7 +1184,7 @@ Không dùng: Pagination 「N件表示」 (giới hạn cứng 100), Date Range 
 
 | Hệ thống | Quan hệ |
 |---------|---------|
-| Công cụ bên ngoài của khách (endpoint HTTPS) | Nhận dữ liệu; phải dedupe theo `X-Lme-Delivery-Id`, xác thực kênh 2 bằng so chuỗi `X-Lme-Signature` |
+| Công cụ bên ngoài của khách (endpoint HTTPS) | Nhận dữ liệu; phải dedupe theo `X-Lme-Delivery-Id`, xác thực bằng so chuỗi `X-Lme-Signature` (kênh 2; kênh 1 từ 2026-11-24) |
 | LINE Platform | Nguồn kênh 1 |
 | Chatwork | Cảnh báo exception job; `NotifyChatworkRequestTimeSlow` (EP-02 tra DNS đồng bộ có thể kích hoạt) |
 
@@ -1249,7 +1254,7 @@ Mã gốc: `SEC-xx` / `BUG-xx` = logic-spec §14; `R-xx` = job-spec §10; `UI-xx
 | 39 | **Thấp** | 3 mã job (`HTTP_ERROR`, `UNKNOWN`, `INVALID_PAYLOAD`) gộp chung 「その他のエラー」; khoá `OTHER` không có writer — chỉ phân biệt được nhờ 「エラーコード」 có/không giá trị | DBM-08, X-04, M-03 | `Constants.java:285-290`; `WebhookRelayError.php:41-62` | Cao | Thêm chuỗi riêng |
 | 40 | **Thấp** | Form Request chạy trước kiểm quyền ⇒ người không có quyền gửi payload sai nhận 422 thay vì 403 | SEC-09 | `WebhookRelaySaveRequest.php:24-28` | Cao | — |
 | 41 | **Thấp** | Không FK: `queue_id` có thể trỏ dòng đã xoá (đổi LOA xoá `callback_event`); dòng setting của bot đã xoá không bị dọn (job chặn bằng gate); `checkBotHasPermission` không lọc `user_staff_bots.status` (an toàn ở FA-047 nhờ `canAccess`, nhưng helper dùng chung) | DBM-13, DBM-14 | `CallbackEventRepository.java:28`; `functions.php:202-205` | Trung bình / Cao | — |
-| 42 | **Thấp** (đã chấp nhận) | Không đảm bảo thứ tự (`unfollow` có thể tới trước `follow` — QA-006); vòng phản hồi khi hệ thống ngoài gọi `/do_action` (D-08 nội bộ) | R-22, R-23 | `HandleForwardCallbackEventManager.java:62-64`; `WebhookLmeEvent.java:17-32` | Cao | Ghi rõ trong tài liệu gửi khách |
+| 42 | **Thấp** (đã chấp nhận) | Không đảm bảo thứ tự (`unfollow` có thể tới trước `follow` — QA-006); vòng phản hồi khi hệ thống ngoài gọi `/do_action` (D-08 nội bộ) — từ 2026-11-24 thao tác trực tiếp qua Public API không chuyển tiếp, chỉ còn vòng qua action dây chuyền | R-22, R-23 | `HandleForwardCallbackEventManager.java:62-64`; `WebhookLmeEvent.java:17-32` | Cao | Ghi rõ trong tài liệu gửi khách |
 | 43 | **Thông tin** | Code chết + tài liệu / comment nguồn lỗi thời (hợp đồng outbound §2, §4.1, §5; comment migration queue/error; entity; plan job; `routes/api.php:440`; `db/index.md`); `menu_id`/`order` khác thiết kế trên DB tương đương dump; kiểu `trigger_type_start` lệch | BUG-08, D-01…D-08, ME-04/07/08/09/11/12, DBM-D09…D14, DBM-10, DBM-11, DBM-12 | §12.2 | Cao | Dev cập nhật comment / tài liệu |
 | 44 | **Thông tin** | Đã phân xử: 「タイムアウト（10秒）」 **khớp** code (10s/pha); "15 giây" chỉ ở tài liệu lỗi thời — **không phải lỗi** | UI-14, X-01, M-01, DBM-07 | `Constants.java:239`; `WebhookRelayApiClient.java:63-68` | Cao | Xoá TODO C-05 nội bộ |
 
@@ -1258,7 +1263,7 @@ Mã gốc: `SEC-xx` / `BUG-xx` = logic-spec §14; `R-xx` = job-spec §10; `UI-xx
 - ⚠ **Chỉ mở trang là ghi DB** (tạo dòng + secret lần đầu; cập nhật 2 mốc + `updated_at` mỗi lần; 「最新に更新」 cũng ghi). Trên môi trường thật cần user cho phép trước (CLAUDE.md §14). Kỳ vọng 「最終更新」 = giờ mở màn, không phải giờ có lỗi.
 - Phải bật flag job (`ENABLE_FORWARD_WEBHOOK_CALLBACK` / `_LME`) thì mới có gửi / có lỗi; flag tắt thì 「転送中」 không có tác dụng. Chờ **≥60 giây** sau khi lưu trước khi bắn sự kiện thử (sự kiện trong 60s đầu bị bỏ qua vĩnh viễn).
 - Trước khi bật flag trên môi trường có dữ liệu cũ: xác nhận đã chạy script recover (không thì nhận lại toàn bộ lịch sử).
-- Kênh 2: bên nhận phải so **chuỗi** `X-Lme-Signature` với secret (không phải HMAC). Sau 「再生成」, trong ≤60s vẫn nhận secret cũ.
+- Kênh 2 (và kênh 1 từ quyết định 2026-11-24): bên nhận phải so **chuỗi** `X-Lme-Signature` với secret (không phải HMAC). Sau 「再生成」, trong ≤60s vẫn nhận secret cũ.
 - Lỗi retry (timeout, 5xx) hiện ở 「転送エラー」 sau **~2 phút** (3 lần gửi); lỗi 4xx / không kết nối hiện **ngay** sau 1 lần. Timeout phía LME ⇒ 「エラーコード」 = 「—」 (không phải 408).
 - Kênh 2: 1 lô thất bại = **1 dòng** lỗi dù chứa tới 500 sự kiện; 「イベント種別」 là của sự kiện đầu.
 - Sau 「再生成」 ô secret trông y hệt và không có toast (UI-03) — xác minh bằng cách bấm mắt.
@@ -1284,7 +1289,7 @@ Mã gốc: `SEC-xx` / `BUG-xx` = logic-spec §14; `R-xx` = job-spec §10; `UI-xx
 | G-06 | **Không có runtime / screenshot**; submodule `public/lme-ui` chưa clone (dấu `*`, vị trí lỗi inline, icon sort, toast tự ẩn, tab active); **mở trang là ghi DB** ⇒ quét live cần user cho phép | Trung bình | val G-6; ui "Điểm chưa rõ" #1 | User quyết định; `git submodule update --init` (chỉ đọc) |
 | G-07 | Hợp đồng kênh 2 chính thức gửi khách (`tag_id` vs `tag_ids[]`, 7 action friend info, `field_id` âm/dương, `option_id`) | Trung bình | job G-07; val G-7 | Đối chiếu tài liệu 1.0.0 gửi khách |
 | G-08 | Đường vào bot nào Staff `is_admin = 1` dùng trong thực tế (quyết định có bị middleware chặn) | Trung bình | ui #6; val G-8 | Kiểm runtime với tài khoản Staff |
-| G-09 | **Phạm vi thực tế kênh 2**: mọi đường thay đổi tag / thông tin bạn bè có đều ghi `tag_history` / `friend_info_history`? (`friend_info_history` chỉ ghi khi giá trị đổi — gán lại cùng giá trị có phải sự kiện?) | Trung bình | logic GAP-07; job G-08, G-09 | Rà các chỗ ghi `tags_users` / `friend_information_*` không kèm history; hỏi BA |
+| G-09 | **Phạm vi thực tế kênh 2**: mọi đường thay đổi tag / thông tin bạn bè có đều ghi `tag_history` / `friend_info_history`? (`friend_info_history` chỉ ghi khi giá trị đổi — gán lại cùng giá trị có phải sự kiện?). Đã chốt 2026-11-24: Public API `/v1/do_action` **không** chuyển tiếp | Trung bình | logic GAP-07; job G-08, G-09 | Rà các chỗ ghi `tags_users` / `friend_information_*` không kèm history; hỏi BA |
 | G-10 | Số tiến trình job cùng bật flag (R-11) | Trung bình | job G-04 | Xác nhận vận hành |
 | G-11 | Múi giờ JVM so với MySQL, `serverTimezone` JDBC | Thấp | job G-05 | So `occurred_at` với log job |
 | G-12 | Session hết hạn: AJAX nhận 401 JSON hay 302 → `/logout` (jQuery parse lỗi)? `lme-table` có giữ trạng thái sort khi đổi `data-source`? | Thấp | ui #7, #8 | Kiểm runtime |
@@ -1356,7 +1361,7 @@ Mã gốc: `SEC-xx` / `BUG-xx` = logic-spec §14; `R-xx` = job-spec §10; `UI-xx
 |------------------------|---------|------------------------|
 | `SCR-01` / `SCR-02` | Tab kênh LINE / tab kênh LME | SCR-WHR-01 / SCR-WHR-02 |
 | `EP-01` … `EP-05` (web) | `config` / `save` / `regenerate-secret` / `errors` / `secret` | **Trùng** EP-01…EP-05 của dự án; trang = EP-06, debug = EP-07 |
-| `BR-02` / `QA-spec-028` | Secret chỉ thuộc kênh LME, kênh LINE không ký | BR-20, BR-44 |
+| `BR-02` / `QA-spec-028` | Secret chỉ thuộc kênh LME, kênh LINE không ký — **đã bị thay** bởi quyết định Leader 2026-11-24 (kênh LINE có `X-Lme-Signature`) | BR-20, BR-44 |
 | `BR-03` | Confirm khi tái tạo, đúng nguyên văn | SCR-WHR-03 |
 | `BR-05`, `BR-19` | Tối đa 100 lỗi; lỗi tách theo kênh | BR-25 |
 | `BR-07` | 「保存する」 luôn hiện ở cả 2 tab | BR-36 |
@@ -1378,7 +1383,7 @@ Mã gốc: `SEC-xx` / `BUG-xx` = logic-spec §14; `R-xx` = job-spec §10; `UI-xx
 | `C-04` (TODO dev) | 「その他のエラー」 chuỗi tạm | §3.8.5 (khác `C-04` cảnh báo dump trong db-mapping) |
 | `C-05` (TODO dev) | "Timeout thật 15 giây" — **dựa trên tài liệu lỗi thời** | §9.2 #44 |
 | `QA-003` / `QA-006` / `QA-008` / `QA-011` / `QA-014` / `QA-015` (job) | Nhịp poll; không đảm bảo thứ tự; không dọn dữ liệu; gate bot hết hạn > 7 ngày; field không đưa vào payload; `field_id` âm/dương | §7.3, BR-50, #34, BR-42, BR-45, #22 |
-| `D-08` (quyết định job) | Chấp nhận vòng phản hồi `/do_action` | #42 |
+| `D-08` (quyết định job) | Chấp nhận vòng phản hồi `/do_action` — phạm vi hẹp lại từ 2026-11-24 (Public API không chuyển tiếp) | #42 |
 | `RR-06` (job) | Phát lại lịch sử | #9 |
 | "Phương án A" (job, 2026-09-10) | `X-Lme-Signature` = secret thô | BR-46, V-02 |
 | `#40763` | Gỡ enqueue phía web + 3 cờ env | BR-30 |

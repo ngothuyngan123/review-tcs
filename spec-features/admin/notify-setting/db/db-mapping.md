@@ -12,7 +12,7 @@
 
 | Bảng | Mô tả | Data size | Model Laravel | Model JPA (Spring Boot) |
 |------|-------|-----------|---------------|------------------------|
-| `notify_setting` | Cấu hình thông báo chính — 1 record/bot, lưu toàn bộ toggle, timing, chi tiết sự kiện | 284KB | `App\NotifySetting` | `sns.line.models.linedb.entities.NotifySetting` |
+| `notify_setting` | Cấu hình thông báo chính — ~~1 record/bot~~ **1 record / user × bot** (Leader xác nhận 2026-12-15), lưu toàn bộ toggle, timing, chi tiết sự kiện | 284KB | `App\NotifySetting` | `sns.line.models.linedb.entities.NotifySetting` |
 | `mobile_notify` | Queue thông báo — mỗi sự kiện tạo 1 record, 3 status columns cho 3 kênh gửi | 87.6MB | `App\MobileNotify` | `sns.line.models.linedb.entities.MobileNotify` |
 | `notification_pc` | Queue web push notification — Laravel INSERT, Spring Boot poll và gửi | 2.4MB | `App\NotificationPC` | `sns.line.models.linedb.entities.NotificationPc` |
 
@@ -39,14 +39,14 @@
 - **Model JPA**: `sns.line.models.linedb.entities.NotifySetting`
 - **Guarded**: `[]` (mass assignment cho tất cả fields)
 - **Timestamps**: Có (`created_at`, `updated_at`)
-- **Ràng buộc nghiệp vụ**: Mỗi bot chỉ có **1 record** — query luôn dùng `where('bot_id', $botId)->first()`
+- **Ràng buộc nghiệp vụ**: ~~Mỗi bot chỉ có **1 record** — query luôn dùng `where('bot_id', $botId)->first()`~~ → **Leader xác nhận 2026-12-15**: mỗi **user × bot** 1 record (Admin / Staff có cài đặt riêng, kể cả room ChatWork + API token). Khoá truy vấn thực tế (dự kiến `user_id` + `bot_id`) chưa kiểm lại code.
 
 #### Columns
 
 | # | Cột | Kiểu | Nullable? | Default | Mô tả |
 |---|-----|------|----------|---------|-------|
 | 1 | `id` | int(10) unsigned | Không | AUTO_INCREMENT | Khoá chính |
-| 2 | `user_id` | int(11) | Có | NULL | ID user tạo record (admin user) |
+| 2 | `user_id` | int(11) | Có | NULL | ID user tạo record (admin user) — dự kiến là **chủ của cài đặt** vì record theo user × bot (Leader xác nhận 2026-12-15); chưa kiểm code |
 | 3 | `admin_id` | int(11) | Có | NULL | ID admin sở hữu |
 | 4 | `bot_id` | int(11) | Có | NULL | ID bot LINE OA — FK logic đến `bots.id` |
 | 5 | `app_notification_settings` | int(11) | Không | 0 | **Toggle smartphone**: 0 = BẬT, 1 = TẮT (logic đảo!) |
@@ -122,7 +122,7 @@ Không có foreign key constraint khai báo trong schema. Liên kết logic:
 | Cột | Tham chiếu logic | Mô tả |
 |-----|-----------------|-------|
 | `bot_id` | `bots.id` | Bot LINE OA sở hữu cấu hình này |
-| `user_id` | `users.id` | Admin user tạo record |
+| `user_id` | `users.id` | User sở hữu cài đặt (dự kiến — record theo user × bot, Leader xác nhận 2026-12-15) |
 | `admin_id` | `admins.id` | Admin sở hữu |
 
 #### Sample Data (record ID=8 — bot_id=451, có đầy đủ cấu hình)
@@ -625,7 +625,7 @@ STATUS_NEW (0) → STATUS_RUNNING (1) → STATUS_DONE (2)
 
 | Bảng | Cột | Lý do | Mô tả |
 |------|-----|-------|-------|
-| `notify_setting` | `user_id` | Nội bộ | ID user tạo record — set tự động |
+| `notify_setting` | `user_id` | Nội bộ | ID user tạo record — set tự động (dự kiến chủ cài đặt — xem §2.1) |
 | `notify_setting` | `admin_id` | Nội bộ | ID admin — set tự động |
 | `notify_setting` | `setting_send_chat` | Legacy | Không rõ mục đích, default 0, không thấy sử dụng trên UI mới |
 | `notify_setting` | `items` | Legacy | Cột cũ — UI mới dùng `settlement` thay thế |
@@ -683,7 +683,8 @@ VD: UI chọn checkbox 0, 1, 3
 
 ```mermaid
 erDiagram
-    bots ||--o| notify_setting : "1 bot : 0..1 setting"
+    bots ||--o{ notify_setting : "1 bot : N setting (1 / user)"
+    users ||--o{ notify_setting : "1 user : N setting (1 / bot)"
     bots ||--o{ mobile_notify : "1 bot : N notifications"
     bots ||--o{ notification_pc : "1 bot : N web push queue"
 
@@ -760,7 +761,8 @@ erDiagram
 ### Mô tả quan hệ dạng text
 
 ```
-bots (1) ──── (0..1) notify_setting       [1 bot có tối đa 1 record cấu hình]
+bots (1) ──── (N)    notify_setting       [1 record / user × bot — Leader xác nhận 2026-12-15; bản cũ ghi 0..1]
+users (1) ─── (N)    notify_setting       [mỗi user có cài đặt riêng trên từng bot]
 bots (1) ──── (N)    mobile_notify         [1 bot có nhiều thông báo trong queue]
 bots (1) ──── (N)    notification_pc       [1 bot có nhiều web push queue items]
 users (1) ── (N)     push_subscriptions    [1 user có nhiều browser subscriptions]
@@ -796,7 +798,7 @@ Cột `pc_notification_settings` có **default = 1** (TẮT), khác với smartp
 ### 8.4. Spring Boot poll bảng `notify_setting` để xác định thời điểm gửi
 Các scheduled jobs không poll `mobile_notify` trực tiếp. Thay vào đó:
 1. Poll `notify_setting` theo điều kiện `next_*_time <= now()`
-2. Với mỗi bot đến giờ → query `mobile_notify` theo `bot_id` + `status=0`
+2. Với mỗi record `notify_setting` đến giờ (mỗi record = 1 user × bot — Leader xác nhận 2026-12-15) → query `mobile_notify` theo `bot_id` + `status=0` (cách tách theo user chưa trace — feature-spec G-09)
 3. Batch update status → gửi notification
 4. Cập nhật `last_*_time` và `next_*_time`
 

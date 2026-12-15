@@ -359,12 +359,12 @@ CSRF token được set sẵn trong view qua `<meta name="csrf-token">` và JS t
 
 **Flow** (case `block`):
 1. UPDATE `bot_line_user` SET `is_blocked=1`.
-2. UPDATE `conversation` SET `is_blocked=1, blocked_by=1, id_status=null, blocked_at=NOW()`.
+2. UPDATE `conversation` SET `is_blocked=1, blocked_by=1, blocked_at=NOW()` — **không** xoá `id_status` (対応ステータス giữ nguyên) _(Leader chốt 2026-11-24)_; code-first cũ ghi `id_status=null`.
 3. Decrement `scenario.count_follow`, increment `scenario.count_unfinish` nếu có scenario running.
 4. UPDATE `scenario_lineuser` SET `is_following=0`.
 5. **DELETE `scenario_step_time` WHERE status=0** — clear queue gửi step.
 6. Recount bot `count_user_unconfirm` + `last_time_count_user_confirm`.
-7. Decrement `status_chat.count` nếu có.
+7. Decrement `status_chat.count` nếu có (code-first cũ, đi kèm việc xoá 対応ステータス — sau quyết định 2026-11-24 cần kiểm chéo).
 8. INSERT record message kind `KIND_MESSAGE_BLOCK_FRIEND` (`msg_kind=19`?) với content `'ブロックしました'`.
 
 **Response**: `{"success": true, "line_user_id": <id>}`.
@@ -442,7 +442,7 @@ CSRF token được set sẵn trong view qua `<meta name="csrf-token">` và JS t
 
 **Body**: `listLineId` (array of int).
 
-**Purpose**: Unblock 1+ user. Được gọi từ page detail của user đã block — không áp dụng trong flow chính FA-038 (user chưa block) nhưng vẫn có mặt trên file mypage_v2 chung.
+**Purpose**: Unblock 1+ user. Bỏ chặn **không** đổi `id_status` (対応ステータス giữ nguyên) _(Leader chốt 2026-11-24)_. Được gọi từ page detail của user đã block — không áp dụng trong flow chính FA-038 (user chưa block) nhưng vẫn có mặt trên file mypage_v2 chung.
 
 **Response**: `{"success": true, ...}`.
 

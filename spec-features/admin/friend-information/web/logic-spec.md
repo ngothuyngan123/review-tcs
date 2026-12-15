@@ -291,7 +291,7 @@ Kiểm soát truy cập dựa trên:
 | 3 | `calendar` | 年月日 | Có — action scheduling |
 | 4 | `image` | 画像 | Không rõ (bị loại khỏi query danh sách) |
 | 5 | `file` | PDF | Không rõ (bị loại khỏi query danh sách) |
-| 6 | `point` | ポイント | Có — action khi đạt ngưỡng |
+| 6 | `point` | ポイント | Có — action khi điểm bằng đúng giá trị đã cài (BR-02, Leader chốt 2026-11-24) |
 
 **Ghi chú**: Type 4 (image) và 5 (file) bị `getFriendInfoSettingByFolderId()` loại khỏi `whereIn` (dòng 87). Nhưng `saveSettingInfoFriend()` không có check loại trừ → có thể tạo nhưng không hiển thị trong danh sách folder thông thường.
 - **Mức độ tin cậy**: **Cao**

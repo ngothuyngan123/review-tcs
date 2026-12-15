@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<title>LME Public API v1 Booking Supplement</title>
+<style>
+  :root{
+    --bg:#ffffff; --surface:#f8fafc; --ink:#1f2937; --muted:#64748b; --line:#dbe3ef;
+    --blue:#2563eb; --green:#16a34a; --amber:#b45309; --red:#b91c1c; --violet:#7c3aed;
+    --code-bg:#0f172a; --code-ink:#e5e7eb; --shadow:0 1px 2px rgba(15,23,42,.05);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP",Arial,sans-serif;line-height:1.75;font-size:15.5px;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4,p,li,td,th,pre,code{overflow-wrap:anywhere}
+  a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:.88em;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:5px;padding:0 5px;color:#0f172a}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+
+  /* hero */
+  header.hero{background:linear-gradient(135deg,#10243f 0%,#1d3c64 55%,#245b86 100%);color:#fff;padding:38px 0 32px}
+  .hero-inner{max-width:1360px;margin:0 auto;padding:0 24px}
+  .kicker{display:inline-block;font-size:12px;letter-spacing:.12em;font-weight:800;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);padding:4px 12px;border-radius:999px;margin:0 0 14px}
+  .hero h1{font-size:30px;line-height:1.35;margin:0 0 8px;font-weight:800}
+  .hero .sub{font-size:14.5px;color:rgba(255,255,255,.86);margin:0 0 18px;max-width:900px}
+  .hmeta{display:flex;gap:8px;flex-wrap:wrap}
+  .hmeta span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:4px 11px;border-radius:999px;font-size:12.5px}
+  .hmeta b{font-weight:800}
+  .hmeta .new{background:rgba(34,197,94,.24);border-color:rgba(134,239,172,.55)}
+
+  /* layout */
+  .layout{max-width:1360px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:36px}
+  nav.side{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:22px 0 40px;font-size:13.5px}
+  nav.side .grp{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin:16px 0 4px}
+  nav.side a{display:block;color:#334155;padding:3px 10px;border-left:2px solid transparent;border-radius:0 6px 6px 0}
+  nav.side a.sub{padding-left:22px;font-size:13px;color:#475569}
+  nav.side a:hover{background:#eff6ff;text-decoration:none}
+  nav.side a.active{border-left-color:var(--blue);color:var(--blue);font-weight:700;background:#eff6ff}
+  nav.side .m{font-family:var(--mono);font-size:10.5px;font-weight:800;margin-right:5px}
+  nav.side .m.g{color:var(--blue)} nav.side .m.p{color:var(--green)}
+  main{padding:26px 0 80px;min-width:0}
+
+  section{scroll-margin-top:14px;margin-top:46px}
+  section:first-child{margin-top:0}
+  h2{font-size:23px;line-height:1.4;margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+  h3{font-size:18px;line-height:1.5;margin:28px 0 8px;scroll-margin-top:14px}
+  h4{font-size:14.5px;margin:22px 0 8px;color:#172033;text-transform:none}
+  p{margin:0 0 12px}
+  .lead{color:#475569;font-size:15px;max-width:980px}
+  ul,ol{margin:0 0 12px;padding-left:22px} li{margin-bottom:4px}
+
+  /* callouts */
+  .note,.warn,.tip,.prop{border-radius:0 10px 10px 0;padding:12px 16px;margin:12px 0;font-size:14.3px}
+  .note{background:#eff6ff;border-left:4px solid var(--blue)}
+  .warn{background:#fff7ed;border-left:4px solid #f59e0b}
+  .tip{background:#f0fdf4;border-left:4px solid var(--green)}
+  .prop{background:#faf5ff;border-left:4px solid var(--violet)}
+  .note p:last-child,.warn p:last-child,.tip p:last-child,.prop p:last-child{margin:0}
+  .note b.t,.warn b.t,.tip b.t,.prop b.t{display:block;font-size:12px;letter-spacing:.04em;margin-bottom:2px}
+
+  /* tables */
+  .tbl{overflow-x:auto;border:1px solid #cbd5e1;border-radius:8px;margin:8px 0 14px;background:#fff}
+  table{border-collapse:collapse;width:100%;font-size:13.8px}
+  th,td{padding:8px 11px;text-align:left;border-bottom:1px solid #e2e8f0;vertical-align:top}
+  th{background:#f1f5f9;font-size:12px;font-weight:800;color:#0f172a;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td.nw,th.nw{white-space:nowrap}
+  td.nw,td.nw code{overflow-wrap:normal;word-break:keep-all}
+  td.k code{font-weight:700}
+  .req{display:inline-block;font-size:11px;font-weight:800;border-radius:4px;padding:0 6px;white-space:nowrap}
+  .req.y{background:#fee2e2;color:#991b1b} .req.n{background:#e2e8f0;color:#334155} .req.c{background:#fef3c7;color:#92400e}
+  .st{display:inline-block;font-family:var(--mono);font-weight:800;font-size:12px;border-radius:4px;padding:0 6px}
+  .st.s2{background:#dcfce7;color:#166534} .st.s4{background:#fef3c7;color:#92400e} .st.s5{background:#fee2e2;color:#991b1b}
+  .pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:800;white-space:nowrap}
+  .pill.new{background:#dcfce7;color:#166534;border:1px solid #86efac}
+  .pill.fix{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+  .pill.pr{background:#ede9fe;color:#5b21b6;border:1px solid #ddd6fe}
+
+  /* endpoint cards */
+  .ep{border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow);margin:26px 0;scroll-margin-top:14px}
+  .ep-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border-bottom:1px solid var(--line);padding:13px 18px;border-radius:12px 12px 0 0}
+  .ep-head h3{margin:0;font-size:16.5px}
+  .ep-body{padding:6px 18px 18px}
+  .mtd{display:inline-flex;justify-content:center;border-radius:6px;padding:1px 9px;font-size:12px;font-weight:900;color:#fff;min-width:54px;font-family:var(--mono)}
+  .mtd.get{background:var(--blue)} .mtd.post{background:var(--green)}
+  .ep-path{font-family:var(--mono);font-weight:800;font-size:14px;color:#0f172a}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+  .meta span{font-size:12px;background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:#334155}
+  .meta b{color:#0f172a}
+
+  /* code */
+  pre.code,pre.http{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:12.6px;line-height:1.6;margin:8px 0 14px;font-family:var(--mono)}
+  pre.http{background:#1e293b}
+  .codetabs{border:1px solid #1e293b;border-radius:10px;overflow:hidden;margin:8px 0 14px;background:var(--code-bg)}
+  .codetabs .bar{display:flex;gap:2px;background:#1e293b;padding:6px 6px 0;flex-wrap:wrap;align-items:flex-end}
+  .codetabs button{font:700 12px var(--mono);background:transparent;color:#94a3b8;border:0;padding:6px 12px;border-radius:7px 7px 0 0;cursor:pointer}
+  .codetabs button[aria-selected="true"]{background:var(--code-bg);color:#fff}
+  .codetabs button.copy{margin-left:auto;border-radius:6px;margin-bottom:5px;padding:3px 10px;border:1px solid #334155}
+  .codetabs pre{margin:0;padding:14px 16px;color:var(--code-ink);font:12.6px/1.6 var(--mono);overflow-x:auto}
+  .codetabs noscript,.codetabs .fallback{display:block;color:#cbd5e1;padding:12px 16px;font-size:13px}
+
+  pre.mini{background:var(--code-bg);color:var(--code-ink);border-radius:7px;padding:8px 10px;margin:0;font:11.8px/1.55 var(--mono);overflow-x:auto;white-space:pre;max-width:560px}
+  .exlabel{display:inline-block;font-size:12px;font-weight:800;color:#334155;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:1px 8px;margin:10px 0 2px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fff}
+  .card h4{margin-top:0}
+  .steps{counter-reset:s;list-style:none;padding:0}
+  .steps>li{counter-increment:s;position:relative;padding:0 0 6px 40px;margin-bottom:14px}
+  .steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:8px;background:#162033;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+  footer{margin-top:50px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+
+  @media(max-width:980px){
+    .layout{grid-template-columns:1fr;gap:0}
+    nav.side{position:static;max-height:none;border-bottom:1px solid var(--line);padding:12px 0}
+    nav.side details:not([open]) .links{display:none}
+    .grid2{grid-template-columns:1fr}
+  }
+  @media(min-width:981px){ nav.side summary{display:none} }
+  @media(max-width:560px){
+    .hero-inner,.layout{padding-left:16px;padding-right:16px}
+    .hero h1{font-size:23px}
+    .ep-body{padding:4px 12px 14px}
+  }
+  @media print{
+    nav.side{display:none} .layout{display:block} .codetabs .bar{display:none}
+    .ep{break-inside:auto} header.hero{background:#10243f !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <p class="kicker">API REFERENCE · PUBLIC API v1 · BẢN BỔ SUNG</p>
+    <h1>Đặc tả bổ sung LME Public API v1 — Booking &amp; Form response</h1>
+    <p class="sub">Tài liệu bổ sung cho "Đặc tả chi tiết LME Public API v1 (Phase 1)" bản 1.3.0: 11 endpoint mới — đọc cấu hình / khung giờ / lịch làm / lịch sử và tạo booking (admin đặt hộ) cho Lesson booking (レッスン予約) và Salon booking (サロン予約), và danh sách câu trả lời form (回答フォーム). Quy ước chung (xác thực, response, mã lỗi, rate limit, phân trang) giữ nguyên như tài liệu gốc.</p>
+    <div class="hmeta">
+      <span>Bản: <b>1.4.0 (bản nháp, cập nhật 11/12/2026 — chưa phát hành, chưa có client dùng)</b></span>
+      <span>Người tạo: <b>WSSJ</b></span>
+      <span>Người nhận: <b>Công ty Missiona</b></span>
+      <span>Base URL: <b>https://api.lmes.jp</b></span>
+      <span class="new">Mới: <b>9 GET + 2 POST</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="side" aria-label="Mục lục">
+ <details open><summary>Mục lục</summary><div class="links">
+  <div class="grp">Bắt đầu</div>
+  <a href="#overview">1. Tổng quan</a>
+  <div class="grp">Đặc tả chung</div>
+  <a href="#common">2. Quy ước chung</a>
+  <a class="sub" href="#common-inherit">Áp dụng từ tài liệu gốc</a>
+  <a class="sub" href="#common-format">Ngày giờ, ảnh, enum</a>
+  <a href="#index">3. Danh sách API</a>
+  <div class="grp">Lesson booking</div>
+  <a class="sub" href="#ep-lesson-calendars"><span class="m g">GET</span>/lesson-calendars</a>
+  <a class="sub" href="#ep-lesson-detail"><span class="m g">GET</span>/lesson-calendars/detail</a>
+  <a class="sub" href="#ep-lesson-receptions"><span class="m g">GET</span>/lesson-calendars/receptions</a>
+  <a class="sub" href="#ep-lesson-bookings"><span class="m g">GET</span>/lesson-calendars/bookings</a>
+  <a class="sub" href="#ep-lesson-booking-create"><span class="m p">POST</span>/lesson-calendars/create-bookings</a>
+  <div class="grp">Salon booking</div>
+  <a class="sub" href="#ep-salons"><span class="m g">GET</span>/salons</a>
+  <a class="sub" href="#ep-salon-detail"><span class="m g">GET</span>/salons/detail</a>
+  <a class="sub" href="#ep-salon-work-schedules"><span class="m g">GET</span>/salons/work-schedules</a>
+  <a class="sub" href="#ep-salon-bookings"><span class="m g">GET</span>/salons/bookings</a>
+  <a class="sub" href="#ep-salon-booking-create"><span class="m p">POST</span>/salons/create-bookings</a>
+  <div class="grp">Form</div>
+  <a class="sub" href="#ep-form-responses"><span class="m g">GET</span>/forms/responses</a>
+  <div class="grp">Object</div>
+  <a href="#objects">5. Object dùng chung</a>
+  <a class="sub" href="#obj-action">Action</a>
+  <a class="sub" href="#obj-item-am">ItemActions / ItemMessages</a>
+  <a class="sub" href="#obj-course">Course</a>
+  <a class="sub" href="#obj-booking-form-question">BookingFormQuestion</a>
+  <a class="sub" href="#obj-booking-settings">BookingSettings</a>
+  <a class="sub" href="#obj-booking-form-answer">BookingFormAnswer</a>
+  <div class="grp">Tham chiếu</div>
+  <a href="#enums">6. Bảng giá trị</a>
+  <a href="#diff-mcp">7. Khác với MCP &amp; điểm cần xác nhận</a>
+  <a href="#changelog">8. Lịch sử cập nhật</a>
+ </div></details>
+</nav>
+
+<main>
+<!-- ============================================================ 1 -->
+<section id="overview">
+  <h2>1. Tổng quan</h2>
+  <p class="lead">Bản bổ sung này thêm 11 endpoint cho hệ thống bên ngoài: đọc cấu hình, khung giờ / lịch làm việc và lịch sử đặt lịch của Lesson booking (レッスン予約) và Salon booking (サロン予約), tạo booking thay cho admin (管理者予約), và đọc danh sách câu trả lời của một form (回答フォーム). Tài liệu chỉ mô tả các endpoint mới; phần còn lại xem tài liệu gốc <code>api-detail-spec_vi_new.html</code> (bản 1.3.0).</p>
+  <div class="grid2">
+    <div class="card"><h4>API làm được gì</h4>
+      <ul>
+        <li>Lấy danh sách calendar / salon đặt lịch của bot kèm thống kê (số khoá học, số booking, số huỷ).</li>
+        <li>Đọc cấu hình chi tiết: khoá học / dịch vụ, nhân viên, câu hỏi form khi đặt lịch, cài đặt duyệt / huỷ và action / message tự động theo sự kiện.</li>
+        <li>Đọc lịch sử booking (lọc theo khoảng ngày) kèm trạng thái, thanh toán và câu trả lời form khi đặt lịch.</li>
+        <li>Tạo booking cho friend hoặc khách chưa là friend, với tư cách admin đặt hộ (trạng thái <code>admin_booked</code>), tuỳ chọn chạy action / message tự động.</li>
+        <li>Đọc danh sách câu trả lời của một form (回答フォーム), lọc theo khoảng ngày hoặc theo friend.</li>
+      </ul></div>
+    <div class="card"><h4>Luồng gọi thường dùng</h4>
+      <ol>
+        <li><a href="#ep-lesson-calendars">/lesson-calendars</a> hoặc <a href="#ep-salons">/salons</a> → lấy <code>calendar_id</code>.</li>
+        <li><a href="#ep-lesson-detail">/lesson-calendars/detail</a> / <a href="#ep-salon-detail">/salons/detail</a> → cấu hình (khoá học, nhân viên, form, action).</li>
+        <li><a href="#ep-lesson-receptions">/lesson-calendars/receptions</a> → khung giờ + chỗ trống (<code>reception_id</code>); <a href="#ep-salon-work-schedules">/salons/work-schedules</a> → giờ làm của nhân viên.</li>
+        <li><a href="#ep-lesson-bookings">/lesson-calendars/bookings</a> / <a href="#ep-salon-bookings">/salons/bookings</a> → lịch sử booking; dùng <code>lmessage_friend_id</code> để nối sang <code>/friends/detail</code>, <code>/do_action</code>.</li>
+        <li><code>POST</code> <a href="#ep-lesson-booking-create">/lesson-calendars/create-bookings</a> / <a href="#ep-salon-booking-create">/salons/create-bookings</a> → tạo booking, lấy <code>data.booking.id</code>.</li>
+        <li><a href="#ep-form-responses">/forms/responses</a> với <code>form_id</code> → câu trả lời form.</li>
+      </ol></div>
+  </div>
+  <div class="note"><b class="t">PHẠM VI</b><p>9 endpoint GET gọi được bằng key <code>read</code> hoặc <code>full</code>; 2 endpoint POST tạo booking cần key <code>full</code> (key <code>read</code> → <span class="st s4">403</span>). Mọi ID (<code>calendar_id</code>, <code>form_id</code>, <code>lmessage_friend_id</code>) thuộc bot khác, đã xoá hoặc không tồn tại đều trả <span class="st s4">404</span> <code>not_found</code> — giống tài liệu gốc.</p></div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="common">
+  <h2>2. Quy ước chung</h2>
+
+  <h3 id="common-inherit">2.1 Áp dụng từ tài liệu gốc</h3>
+  <p>Các quy ước dưới đây giữ nguyên như tài liệu gốc, không nhắc lại chi tiết ở từng endpoint.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Hạng mục</th><th>Quy ước</th><th>Tài liệu gốc</th></tr></thead>
+    <tbody>
+      <tr><td class="nw">Base URL</td><td>Production <code>https://api.lmes.jp</code> / Staging <code>https://api-stg.lmes.jp</code>. Mọi endpoint nằm dưới <code>/v1</code>.</td><td class="nw">2.1</td></tr>
+      <tr><td class="nw">Xác thực</td><td>Header <code>X-LME-API-KEY</code> ở mọi request. Bot được suy ra từ API key — <b>không</b> truyền <code>bot_id</code>.</td><td class="nw">2.2</td></tr>
+      <tr><td class="nw">Định dạng response</td><td><code>{success, request_id, data, pagination}</code>; lỗi <code>{success:false, request_id, error:{code, message}}</code>.</td><td class="nw">2.4</td></tr>
+      <tr><td class="nw">Status code &amp; mã lỗi</td><td>Bảng mã lỗi và "Lỗi chung — áp dụng cho mọi endpoint" (401/403/404 endpoint/429/500). Mỗi endpoint ở mục 4 chỉ liệt kê lỗi riêng.</td><td class="nw">2.6</td></tr>
+      <tr><td class="nw">Định dạng request</td><td>POST gửi JSON với <code>Content-Type: application/json</code>; JSON lỗi / field sai kiểu → <span class="st s4">400</span>; field lạ bị bỏ qua.</td><td class="nw">2.3</td></tr>
+      <tr><td class="nw">Rate limit</td><td>GET thuộc nhóm <b>Đọc</b> (300 request / phút / bot), POST thuộc nhóm <b>Ghi</b> (60 request / phút / bot) — dùng chung hạn mức với các endpoint khác của bot.</td><td class="nw">2.7</td></tr>
+      <tr><td class="nw">Idempotency</td><td>Áp dụng thêm cho <code>POST /lesson-calendars/create-bookings</code> và <code>POST /salons/create-bookings</code>: gửi header <code>Idempotency-Key</code> để retry không tạo trùng booking. Khác tài liệu gốc ở 2 điểm, vì POST tạo booking có gửi message không thu hồi được:
+        <ul>
+          <li><b>Lần đầu đang xử lý</b>: trả <span class="st s4">409</span> <code>in_progress</code> cho tới khi lần đầu kết thúc — server <b>không</b> giải phóng key sau 60 giây.</li>
+          <li><b>Lần đầu lỗi 500</b>: booking có thể đã được tạo. Trước khi gửi lại, tìm booking bằng <code>GET /lesson-calendars/bookings</code> / <code>GET /salons/bookings</code> lọc theo ngày của booking, rồi so <code>lmessage_friend_id</code> (hoặc <code>user_name</code> với khách không phải friend) và khung giờ.</li>
+        </ul></td><td class="nw">2.9</td></tr>
+      <tr><td class="nw">Phân trang</td><td><code>page</code> mặc định 1 (bỏ trống, <code>0</code>, âm → 1). <code>limit</code> mặc định 100, 1–500; &gt; 500 kẹp về 500 + <code>data.warnings: ["limit_clamped"]</code>; ≤ 0 → <span class="st s4">400</span>. Endpoint danh sách trong tài liệu này đều trả khối <code>pagination</code> <b>ở cấp gốc</b> — trừ <code>/salons/work-schedules</code> (không phân trang, giới hạn bằng khoảng ngày ≤ 31 ngày) (object <code>Pagination</code>: <code>page</code>, <code>limit</code>, <code>total_items</code>, <code>total_pages</code>, <code>has_next</code>).</td><td class="nw">2.8</td></tr>
+    </tbody></table></div>
+
+  <h3 id="common-format">2.2 Ngày giờ, URL ảnh, enum</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Hạng mục</th><th>Quy ước</th></tr></thead>
+    <tbody>
+      <tr><td class="nw">Ngày (query)</td><td><code>YYYY-MM-DD</code>, theo giờ Nhật. Sai định dạng hoặc ngày không tồn tại → <span class="st s4">422</span> <code>validation_error</code>; <code>from_date</code> &gt; <code>to_date</code> → <span class="st s4">422</span>.</td></tr>
+      <tr><td class="nw">Ngày giờ (response)</td><td><code>created_at</code>, <code>updated_at</code>, <code>answered_at</code>: <code>YYYY-MM-DDTHH:mm:ss+09:00</code>.</td></tr>
+      <tr><td class="nw">Khung giờ booking</td><td><code>booking_date</code>: chuỗi <code>YYYY-MM-DD HH:mm ~ HH:mm</code> (ngày + giờ bắt đầu ~ giờ kết thúc, giờ Nhật).</td></tr>
+      <tr><td class="nw">URL ảnh</td><td><code>image_top</code>, <code>course_image</code>, <code>menu_image</code>, <code>staff_image</code>: URL đầy đủ; <code>null</code> nếu chưa cài.</td></tr>
+      <tr><td class="nw">Enum</td><td><code>status</code>, <code>payment_status</code>, <code>form_type</code>, <code>approve_type</code>, <code>cancel_type</code> trả <code>unknown</code> nếu dữ liệu LME có giá trị ngoài danh sách ở <a href="#enums">mục 6</a>. Client nên xử lý được giá trị mới.</td></tr>
+      <tr><td class="nw">Placeholder</td><td>Nội dung message (<code>messages.*</code>) trả nguyên trạng như cài trên LME, gồm cả placeholder chưa thay (<code>{name}</code>, <code>[LESSON_CALENDAR_date_time]</code>, <code>[SALON_CALENDAR_course]</code>…).</td></tr>
+    </tbody></table></div>
+  <div class="warn"><b class="t">BOOKING KHÔNG LUÔN GẮN VỚI FRIEND</b><p>Booking có thể không gắn với friend — chỉ xảy ra với booking admin đặt hộ cho khách không phải friend (<code>selected_friend_type = guest</code> của POST tạo booking, hoặc mục 「LINE公式アカウントに友だち追加していない」「または、エルメ上に表示されていない」 trên LME). Khi đó <code>lmessage_friend_id</code> và <code>line_friend_id</code> là <code>null</code>, <code>user_name</code> là tên được nhập khi đặt lịch. Luôn kiểm tra <code>null</code> trước khi gọi <code>/friends/detail</code> hay <code>/do_action</code>.</p></div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="index">
+  <h2>3. Danh sách API</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Method</th><th>Path</th><th>Mục đích</th><th>Scope</th><th>Rate limit</th><th>Phân trang</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><span class="mtd get">GET</span></td><td class="nw"><a href="#ep-lesson-calendars"><code>/v1/lesson-calendars</code></a></td><td>Danh sách calendar đặt lịch (Lesson) kèm thống kê</td><td class="nw">read / full</td><td>Đọc</td><td>Có</td></tr>
+      <tr><td class="nw"><span class="mtd get">GET</span></td><td class="nw"><a href="#ep-lesson-detail"><code>/v1/lesson-calendars/detail</code></a></td><td>Cấu hình chi tiết 1 calendar</td><td class="nw">read / full</td><td>Đọc</td><td>Không</td></tr>
+      <tr><td class="nw"><span class="mtd get">GET</span></td><td class="nw"><a href="#ep-lesson-receptions"><code>/v1/lesson-calendars/receptions</code></a></td><td>Khung giờ tiếp nhận + số chỗ còn trống</td><td class="nw">read / full</td><td>Đọc</td><td>Có</td></tr>
+      <tr><td class="nw"><span class="mtd get">GET</span></td><td class="nw"><a href="#ep-lesson-bookings"><code>/v1/lesson-calendars/bookings</code></a></td><td>Lịch sử booking của 1 calendar</td><td class="nw">read / full</td><td>Đọc</td><td>Có</td></tr>
+      <tr><td class="nw"><span class="mtd post">POST</span></td><td class="nw"><a href="#ep-lesson-booking-create"><code>/v1/lesson-calendars/create-bookings</code></a></td><td>Tạo booking vào 1 khung giờ (admin đặt hộ)</td><td class="nw">full</td><td>Ghi · có <code>Idempotency-Key</code></td><td>—</td></tr>
+      <tr><td class="nw"><span class="mtd get">GET</span></td><td class="nw"><a href="#ep-salons"><code>/v1/salons</code></a></td><td>Danh sách salon đặt lịch kèm thống kê</td><td class="nw">read / full</td><td>Đọc</td><td>Có</td></tr>
+      <tr><td class="nw"><span class="mtd get">GET</span></td><td class="nw"><a href="#ep-salon-detail"><code>/v1/salons/detail</code></a></td><td>Cấu hình chi tiết 1 salon</td><td class="nw">read / full</td><td>Đọc</td><td>Không</td></tr>
+      <tr><td class="nw"><span class="mtd get">GET</span></td><td class="nw"><a href="#ep-salon-work-schedules"><code>/v1/salons/work-schedules</code></a></td><td>Giờ làm việc theo ngày của nhân viên</td><td class="nw">read / full</td><td>Đọc</td><td>Không (≤ 31 ngày)</td></tr>
+      <tr><td class="nw"><span class="mtd get">GET</span></td><td class="nw"><a href="#ep-salon-bookings"><code>/v1/salons/bookings</code></a></td><td>Lịch sử booking của 1 salon</td><td class="nw">read / full</td><td>Đọc</td><td>Có</td></tr>
+      <tr><td class="nw"><span class="mtd post">POST</span></td><td class="nw"><a href="#ep-salon-booking-create"><code>/v1/salons/create-bookings</code></a></td><td>Tạo booking theo ngày giờ (admin đặt hộ)</td><td class="nw">full</td><td>Ghi · có <code>Idempotency-Key</code></td><td>—</td></tr>
+      <tr><td class="nw"><span class="mtd get">GET</span></td><td class="nw"><a href="#ep-form-responses"><code>/v1/forms/responses</code></a></td><td>Danh sách câu trả lời của 1 form (回答フォーム)</td><td class="nw">read / full</td><td>Đọc</td><td>Có</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="endpoints">
+  <h2>4. Chi tiết API</h2>
+  <p class="lead">Mỗi endpoint gồm: HTTP request, parameter / body (kèm hành vi khi bỏ trống), response, bảng lỗi riêng và ví dụ. Lỗi chung (401/403/429/500…) xem tài liệu gốc mục 2.6.</p>
+
+<!-- ---------------- GET /lesson-calendars ---------------- -->
+<article class="ep" id="ep-lesson-calendars">
+  <div class="ep-head"><span class="mtd get">GET</span><span class="ep-path">/v1/lesson-calendars</span><h3>Lấy danh sách calendar đặt lịch</h3></div>
+  <div class="ep-body">
+    <div class="meta"><span>Scope: <b>read / full</b></span><span>Rate limit: <b>Đọc (300/phút)</b></span><span>Phân trang: <b>pagination</b></span></div>
+    <p>Lấy danh sách calendar đặt lịch của tính năng レッスン予約 của bot kèm thống kê cơ bản — dùng để xác định <code>calendar_id</code> trước khi gọi <a href="#ep-lesson-detail">/lesson-calendars/detail</a> hoặc <a href="#ep-lesson-bookings">/lesson-calendars/bookings</a>. Trả cả calendar đang tắt (<code>enable_use_calendar = false</code>). Sắp theo <code>calendar_id</code> tăng dần.</p>
+    <h4>HTTP request</h4><pre class="http">GET https://api.lmes.jp/v1/lesson-calendars</pre>
+    <h4>Request header</h4>
+    <div class="tbl"><table><thead><tr><th>Header</th><th></th><th>Mô tả</th></tr></thead><tbody>
+      <tr><td class="nw"><code>X-LME-API-KEY</code></td><td><span class="req y">Bắt buộc</span></td><td>API key (tài liệu gốc 2.2).</td></tr></tbody></table></div>
+    <h4>Query parameter</h4>
+    <div class="tbl"><table><thead><tr><th>Parameter</th><th>Type</th><th></th><th>Mô tả</th><th>Khi bỏ trống</th></tr></thead><tbody>
+      <tr><td class="k nw"><code>page</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Trang cần lấy, từ 1.</td><td>1</td></tr>
+      <tr><td class="k nw"><code>limit</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Số calendar/trang, 1–500. &gt; 500 bị kẹp về 500 + <code>warnings</code>.</td><td>100</td></tr>
+      <tr><td class="k nw"><code>calendar_manager_names</code></td><td class="nw">string, CSV</td><td><span class="req n">Tuỳ chọn</span></td><td>Tìm gần đúng (chứa chuỗi) theo tên quản lý nội bộ <code>calendar_manager_name</code>, không phân biệt hoa/thường. Mỗi giá trị được trim; giá trị rỗng/trùng bị bỏ qua. Nhiều giá trị → OR.</td><td>Không lọc theo tên</td></tr>
+    </tbody></table></div>
+    <h4>Response</h4>
+    <p>HTTP <span class="st s2">200</span></p>
+    <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>data.calendars[]</code></td><td class="nw">array&lt;<a href="#obj-lessoncalendarsummary">LessonCalendarSummary</a>&gt;</td><td class="nw">—</td><td>Calendar của trang hiện tại. Mảng rỗng khi không có kết quả.</td></tr>
+      <tr><td class="nw"><code>data.not_found_calendar_manager_names</code></td><td class="nw">array&lt;string&gt;</td><td class="nw">—</td><td>Chỉ xuất hiện khi truyền <code>calendar_manager_names</code> <b>và</b> có giá trị không khớp calendar nào — liệt kê các giá trị đó.</td></tr>
+      <tr><td class="nw"><code>data.warnings</code></td><td class="nw">array&lt;string&gt;</td><td class="nw">—</td><td>Chỉ xuất hiện khi có cảnh báo. Hiện có: <code>limit_clamped</code>.</td></tr>
+      <tr><td class="nw"><code>pagination</code></td><td class="nw">Pagination</td><td class="nw">—</td><td><code>total_items</code> = số calendar sau khi lọc.</td></tr>
+    </tbody></table></div>
+  <h4 id="obj-lessoncalendarsummary">Object <code>LessonCalendarSummary</code></h4>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>calendar_id</code></td><td class="nw">integer</td><td class="nw">—</td><td>Calendar ID — dùng cho <code>/lesson-calendars/detail</code> và <code>/lesson-calendars/bookings</code>.</td></tr>
+      <tr><td class="nw"><code>calendar_manager_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên quản lý nội bộ trên LME (エルメ上での管理名) — không hiển thị cho end user.</td></tr>
+      <tr><td class="nw"><code>calendar_line_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên hiển thị phía LINE (店舗名) — end user thấy trên màn hình đặt lịch.</td></tr>
+      <tr><td class="nw"><code>enable_use_calendar</code></td><td class="nw">boolean</td><td class="nw">—</td><td><code>true</code> = calendar đang bật.</td></tr>
+      <tr><td class="nw"><code>stats.course_count</code></td><td class="nw">integer</td><td class="nw">—</td><td>Số khoá học của calendar (gồm cả khoá học đang ẩn).</td></tr>
+      <tr><td class="nw"><code>stats.total_bookings</code></td><td class="nw">integer</td><td class="nw">—</td><td>Số booking đang hiệu lực — status <code>approved</code> + <code>admin_booked</code> + <code>request_cancel</code>. Cộng từ bộ đếm của các khung giờ tiếp nhận (chưa xoá).</td></tr>
+      <tr><td class="nw"><code>stats.total_cancels</code></td><td class="nw">integer</td><td class="nw">—</td><td>Số booking đã huỷ — status <code>cancelled</code> + <code>admin_cancelled</code>. Cùng cách tính với <code>total_bookings</code>.</td></tr>
+      <tr><td class="nw"><code>created_at</code></td><td class="nw">datetime</td><td class="nw">—</td><td>Ngày tạo calendar.</td></tr>
+    </tbody></table></div>
+    <div class="note"><b class="t">LƯU Ý</b><p><code>stats.total_bookings</code> / <code>total_cancels</code> chỉ đếm các status nêu trên, còn <code>pagination.total_items</code> của <code>/lesson-calendars/bookings</code> đếm mọi status (gồm <code>request</code>, <code>denied</code>, <code>full_slot</code>…). Hai số khác nhau là bình thường.</p></div>
+    <h4>Lỗi riêng</h4>
+    <div class="tbl"><table><thead><tr><th>HTTP</th><th>code</th><th>message (ví dụ)</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr></thead><tbody>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Parameter 'page' has an invalid format (expected a numeric value).</td><td><code>page</code>/<code>limit</code> không phải số nguyên</td><td>Truyền số nguyên</td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>limit must be a positive integer (1..500), got: 0</td><td><code>limit</code> ≤ 0</td><td>Dùng 1–500</td></tr>
+    </tbody></table></div>
+    <h4>Ví dụ</h4>
+<pre class="http">GET /v1/lesson-calendars?page=1&amp;limit=100&amp;calendar_manager_names=英会話,ピアノ,ヨガ</pre>
+    <div class="codetabs" data-ex="lessonCalendars"><pre class="fallback"><code>curl -sS "https://api.lmes.jp/v1/lesson-calendars?page=1&amp;limit=100&amp;calendar_manager_names=%E8%8B%B1%E4%BC%9A%E8%A9%B1%2C%E3%83%94%E3%82%A2%E3%83%8E%2C%E3%83%A8%E3%82%AC" \
+  -H "X-LME-API-KEY: $LME_API_KEY"</code></pre></div>
+<pre class="code"><code>{
+  "success": true,
+  "request_id": "req_20261204_0b1c2d3e",
+  "data": {
+    "calendars": [
+      {
+        "calendar_id": 142,
+        "calendar_manager_name": "英会話 渋谷",
+        "calendar_line_name": "英会話スクール エルメ 渋谷校",
+        "enable_use_calendar": true,
+        "stats": { "course_count": 2, "total_bookings": 320, "total_cancels": 18 },
+        "created_at": "2025-04-01T09:00:00+09:00"
+      },
+      {
+        "calendar_id": 231,
+        "calendar_manager_name": "ピアノ教室",
+        "calendar_line_name": "ピアノ教室 エルメ",
+        "enable_use_calendar": false,
+        "stats": { "course_count": 1, "total_bookings": 55, "total_cancels": 3 },
+        "created_at": "2025-06-15T10:30:00+09:00"
+      }
+    ],
+    "not_found_calendar_manager_names": ["ヨガ"]
+  },
+  "pagination": { "page": 1, "limit": 100, "total_items": 2, "total_pages": 1, "has_next": false }
+}</code></pre>
+    <p><span class="exlabel">Ví dụ 2</span> Không có calendar nào khớp — vẫn HTTP 200, mọi tên nằm trong <code>not_found_calendar_manager_names</code>:</p>
+<pre class="code"><code>{
+  "success": true,
+  "request_id": "req_20261204_1c2d3e4f",
+  "data": { "calendars": [], "not_found_calendar_manager_names": ["ヨガ"] },
+  "pagination": { "page": 1, "limit": 100, "total_items": 0, "total_pages": 0, "has_next": false }
+}</code></pre>
+  </div>
+</article>
+
+<!-- ---------------- GET /lesson-calendars/detail ---------------- -->
+<article class="ep" id="ep-lesson-detail">
+  <div class="ep-head"><span class="mtd get">GET</span><span class="ep-path">/v1/lesson-calendars/detail</span><h3>Lấy chi tiết cấu hình calendar đặt lịch</h3></div>
+  <div class="ep-body">
+    <div class="meta"><span>Scope: <b>read / full</b></span><span>Rate limit: <b>Đọc</b></span><span>Phân trang: <b>không</b></span></div>
+    <p>Lấy cấu hình đầy đủ của 1 calendar đặt lịch: danh sách khoá học, câu hỏi form khi đặt lịch, cài đặt duyệt / huỷ và action / message tự động theo sự kiện.</p>
+    <h4>HTTP request</h4><pre class="http">GET https://api.lmes.jp/v1/lesson-calendars/detail</pre>
+    <h4>Query parameter</h4>
+    <div class="tbl"><table><thead><tr><th>Parameter</th><th>Type</th><th></th><th>Mô tả</th></tr></thead><tbody>
+      <tr><td class="k nw"><code>calendar_id</code></td><td class="nw">integer</td><td><span class="req y">Bắt buộc</span></td><td>Calendar ID (từ <code>/lesson-calendars</code>). Mỗi request lấy 1 calendar.</td></tr>
+    </tbody></table></div>
+    <h4>Response</h4>
+    <p>HTTP <span class="st s2">200</span></p>
+    <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>data.calendar.calendar_id</code></td><td class="nw">integer</td><td class="nw">—</td><td>Calendar ID.</td></tr>
+      <tr><td class="nw"><code>data.calendar.calendar_manager_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên quản lý nội bộ trên LME (管理名).</td></tr>
+      <tr><td class="nw"><code>data.calendar.calendar_line_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên hiển thị phía LINE (店舗名).</td></tr>
+      <tr><td class="nw"><code>data.calendar.description_top</code></td><td class="nw">string</td><td class="nw">Có</td><td>Mô tả hiển thị đầu màn hình đặt lịch.</td></tr>
+      <tr><td class="nw"><code>data.calendar.image_top</code></td><td class="nw">string</td><td class="nw">Có</td><td>URL ảnh đầu màn hình đặt lịch.</td></tr>
+      <tr><td class="nw"><code>data.calendar.enable_use_calendar</code></td><td class="nw">boolean</td><td class="nw">—</td><td><code>true</code> = calendar đang bật.</td></tr>
+      <tr><td class="nw"><code>data.calendar.courses[]</code></td><td class="nw">array&lt;<a href="#obj-course">Course</a>&gt;</td><td class="nw">—</td><td>Khoá học, sắp theo thứ tự hiển thị.</td></tr>
+      <tr><td class="nw"><code>data.calendar.forms[]</code></td><td class="nw">array&lt;<a href="#obj-booking-form-question">BookingFormQuestion</a>&gt;</td><td class="nw">—</td><td>Câu hỏi form khi đặt lịch.</td></tr>
+      <tr><td class="nw"><code>data.calendar.booking_settings</code></td><td class="nw"><a href="#obj-booking-settings">BookingSettings</a></td><td class="nw">—</td><td>Cài đặt duyệt / huỷ + action / message theo sự kiện (không có <code>limit_per_customer</code>).</td></tr>
+      <tr><td class="nw"><code>data.calendar.created_at</code></td><td class="nw">datetime</td><td class="nw">—</td><td>Ngày tạo.</td></tr>
+      <tr><td class="nw"><code>data.calendar.updated_at</code></td><td class="nw">datetime</td><td class="nw">—</td><td>Ngày cập nhật.</td></tr>
+    </tbody></table></div>
+    <h4>Lỗi riêng</h4>
+    <div class="tbl"><table><thead><tr><th>HTTP</th><th>code</th><th>message (ví dụ)</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr></thead><tbody>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Missing required parameter 'calendar_id'.</td><td>Không truyền param</td><td>Thêm <code>calendar_id</code></td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Parameter 'calendar_id' has an invalid format (expected a numeric value).</td><td>Truyền chuỗi hoặc nhiều ID dạng CSV</td><td>Truyền 1 ID số</td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Lesson calendar not found: 999</td><td>Calendar không tồn tại, đã xoá hoặc thuộc bot khác</td><td>Làm mới danh sách qua <code>/lesson-calendars</code></td></tr>
+    </tbody></table></div>
+    <h4>Ví dụ</h4>
+<pre class="http">GET /v1/lesson-calendars/detail?calendar_id=142</pre>
+    <div class="codetabs" data-ex="lessonDetail"><pre class="fallback"><code>curl -sS "https://api.lmes.jp/v1/lesson-calendars/detail?calendar_id=142" \
+  -H "X-LME-API-KEY: $LME_API_KEY"</code></pre></div>
+<pre class="code"><code>{
+  "success": true,
+  "request_id": "req_20261204_2d3e4f5a",
+  "data": {
+    "calendar": {
+      "calendar_id": 142,
+      "calendar_manager_name": "英会話 渋谷",
+      "calendar_line_name": "英会話スクール エルメ 渋谷校",
+      "description_top": "初心者から上級者まで対応した英会話スクールです",
+      "image_top": "https://example.com/img/english.jpg",
+      "enable_use_calendar": true,
+      "courses": [
+        {
+          "id": 300,
+          "course_name": "朝の英会話（60分）",
+          "system_name": "eng_am",
+          "duration_minutes": 60,
+          "amount": 3000,
+          "course_image": "https://example.com/img/morning.jpg",
+          "course_description": "朝の英会話レッスン（初心者向け）",
+          "visible": true,
+          "actions": {
+            "after_booking": [ { "type": "tag", "action": "add", "tag_ids": [112], "content": "タグ「Morning受講」をつける" } ],
+            "on_approve": [ { "type": "template", "action": "send", "template_id": 7004, "content": "テンプレート「予約確定のご案内」を送信" } ]
+          },
+          "messages": { "after_booking": "{name}様\nレッスンのご予約ありがとうございます。" }
+        },
+        {
+          "id": 301,
+          "course_name": "無料体験レッスン",
+          "system_name": null,
+          "duration_minutes": 30,
+          "amount": 0,
+          "course_image": null,
+          "course_description": null,
+          "visible": true,
+          "actions": null,
+          "messages": null
+        }
+      ],
+      "forms": [
+        { "id": 536, "form_type": "text", "question": "お名前を入力してください", "sub_question": null, "required": true, "options": null },
+        { "id": 537, "form_type": "text", "question": "メールアドレスを入力してください", "sub_question": null, "required": true, "options": null },
+        { "id": 538, "form_type": "textarea", "question": "ご要望があればご記入ください", "sub_question": null, "required": false, "options": null }
+      ],
+      "booking_settings": {
+        "approve_type": "auto",
+        "cancel_type": "admin",
+        "actions": {
+          "on_auto_approve": [ { "type": "tag", "action": "add", "tag_ids": [111], "content": "タグ「予約確定」をつける" } ],
+          "on_request": null,
+          "on_approve": null,
+          "on_reject": null,
+          "on_auto_cancel": null,
+          "on_request_cancel": [ { "type": "tag", "action": "add", "tag_ids": [113], "content": "タグ「キャンセル申請中」をつける" } ],
+          "on_approve_cancel": [
+            { "type": "tag", "action": "remove", "tag_ids": [111, 113], "content": "タグ「予約確定, キャンセル申請中」をはずす" },
+            { "type": "tag", "action": "add", "tag_ids": [114], "content": "タグ「キャンセル済み」をつける" }
+          ],
+          "on_reject_cancel": null
+        },
+        "messages": {
+          "on_auto_approve": "{name}様\n\n下記の通り、予約が完了いたしました。\n\n◇ 予約日時\n[LESSON_CALENDAR_date_time]",
+          "on_request": null,
+          "on_approve": null,
+          "on_reject": null,
+          "on_auto_cancel": null,
+          "on_request_cancel": "{name}様\n\n下記の通り、ご予約のキャンセルリクエストを受付いたしました。",
+          "on_approve_cancel": "{name}様\n\n下記の通り、ご予約のキャンセルリクエストを承認いたしました。",
+          "on_reject_cancel": null
+        }
+      },
+      "created_at": "2024-09-05T16:19:53+09:00",
+      "updated_at": "2026-11-26T19:48:19+09:00"
+    }
+  }
+}</code></pre>
+    <p><span class="exlabel">Ví dụ 2</span> Calendar không tồn tại hoặc thuộc bot khác:</p>
+<pre class="code"><code>HTTP/1.1 404
+{
+  "success": false,
+  "request_id": "req_20261204_3e4f5a6b",
+  "error": { "code": "not_found", "message": "Lesson calendar not found: 999" }
+}</code></pre>
+  </div>
+</article>
+
+<!-- ---------------- GET /lesson-calendars/receptions ---------------- -->
+<article class="ep" id="ep-lesson-receptions">
+  <div class="ep-head"><span class="mtd get">GET</span><span class="ep-path">/v1/lesson-calendars/receptions</span><h3>Lấy danh sách khung giờ tiếp nhận</h3><span class="pill new">MỚI</span></div>
+  <div class="ep-body">
+    <div class="meta"><span>Scope: <b>read / full</b></span><span>Rate limit: <b>Đọc</b></span><span>Phân trang: <b>pagination</b></span></div>
+    <p>Lấy các khung giờ tiếp nhận (受付枠) của 1 calendar trong khoảng ngày, kèm số chỗ, số đã đặt và thời gian nhận đặt lịch — dùng để chọn <code>reception_id</code> cho <a href="#ep-lesson-booking-create">POST /lesson-calendars/create-bookings</a> và kiểm tra chỗ trống trước khi đặt. Cùng dữ liệu với màn hình lịch theo ngày của app quản lý LME. Gồm khung giờ của khoá học đang ẩn; không gồm khung giờ đã xoá. Sắp theo ngày, giờ bắt đầu tăng dần.</p>
+    <h4>HTTP request</h4><pre class="http">GET https://api.lmes.jp/v1/lesson-calendars/receptions</pre>
+    <h4>Query parameter</h4>
+    <div class="tbl"><table><thead><tr><th>Parameter</th><th>Type</th><th></th><th>Mô tả</th><th>Khi bỏ trống</th></tr></thead><tbody>
+      <tr><td class="k nw"><code>calendar_id</code></td><td class="nw">integer</td><td><span class="req y">Bắt buộc</span></td><td>Calendar ID (từ <code>/lesson-calendars</code>).</td><td>—</td></tr>
+      <tr><td class="k nw"><code>from_date</code></td><td class="nw">date</td><td><span class="req n">Tuỳ chọn</span></td><td>Ngày của khung giờ từ (bao gồm), <code>YYYY-MM-DD</code>.</td><td>Hôm nay (giờ Nhật)</td></tr>
+      <tr><td class="k nw"><code>to_date</code></td><td class="nw">date</td><td><span class="req n">Tuỳ chọn</span></td><td>Ngày của khung giờ đến (bao gồm). Phải ≥ <code>from_date</code> và <code>to_date − from_date ≤ 30</code> ngày (tối đa 31 ngày tính cả 2 đầu, ví dụ 2026-12-01 → 2026-12-31).</td><td><code>from_date</code> + 30 ngày</td></tr>
+      <tr><td class="k nw"><code>course_ids</code></td><td class="nw">integer, CSV</td><td><span class="req n">Tuỳ chọn</span></td><td>Chỉ lấy khung giờ của các khoá học này (<code>courses[].id</code> của <code>/lesson-calendars/detail</code>). Nhiều ID → OR.</td><td>Mọi khoá học</td></tr>
+      <tr><td class="k nw"><code>page</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Trang cần lấy, từ 1.</td><td>1</td></tr>
+      <tr><td class="k nw"><code>limit</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Số khung giờ/trang, 1–500.</td><td>100</td></tr>
+    </tbody></table></div>
+    <h4>Response</h4>
+    <p>HTTP <span class="st s2">200</span></p>
+    <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>data.receptions[]</code></td><td class="nw">array&lt;<a href="#obj-reception">Reception</a>&gt;</td><td class="nw">—</td><td>Khung giờ của trang hiện tại. Mảng rỗng khi không có kết quả.</td></tr>
+      <tr><td class="nw"><code>data.warnings</code></td><td class="nw">array&lt;string&gt;</td><td class="nw">—</td><td>Chỉ xuất hiện khi có cảnh báo (<code>limit_clamped</code>).</td></tr>
+      <tr><td class="nw"><code>pagination</code></td><td class="nw">Pagination</td><td class="nw">—</td><td><code>total_items</code> = số khung giờ khớp điều kiện.</td></tr>
+    </tbody></table></div>
+  <h4 id="obj-reception">Object <code>Reception</code></h4>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>reception_id</code></td><td class="nw">integer</td><td class="nw">—</td><td>ID khung giờ — dùng cho <code>POST /lesson-calendars/create-bookings</code>; trùng với <code>reception_id</code> của <code>GET /lesson-calendars/bookings</code>.</td></tr>
+      <tr><td class="nw"><code>course_id</code></td><td class="nw">integer</td><td class="nw">—</td><td>ID khoá học của khung giờ.</td></tr>
+      <tr><td class="nw"><code>course_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên khoá học hiện tại.</td></tr>
+      <tr><td class="nw"><code>date</code></td><td class="nw">date</td><td class="nw">—</td><td>Ngày diễn ra, <code>YYYY-MM-DD</code>.</td></tr>
+      <tr><td class="nw"><code>start_time</code></td><td class="nw">string</td><td class="nw">—</td><td>Giờ bắt đầu <code>HH:mm</code>.</td></tr>
+      <tr><td class="nw"><code>end_time</code></td><td class="nw">string</td><td class="nw">—</td><td>Giờ kết thúc <code>HH:mm</code>.</td></tr>
+      <tr><td class="nw"><code>limit_type</code></td><td class="nw">string</td><td class="nw">—</td><td><code>limited</code> = giới hạn số chỗ theo <code>capacity</code> / <code>unlimited</code> = không giới hạn.</td></tr>
+      <tr><td class="nw"><code>capacity</code></td><td class="nw">integer</td><td class="nw">Có</td><td>Số chỗ tối đa (定員). <code>null</code> khi <code>unlimited</code>.</td></tr>
+      <tr><td class="nw"><code>booked_count</code></td><td class="nw">integer</td><td class="nw">—</td><td>Số chỗ đã dùng — booking <code>approved</code> + <code>admin_booked</code> + <code>request_cancel</code>. Đây là số LME dùng để quyết định khung giờ đã đầy khi khách đặt qua LINE.</td></tr>
+      <tr><td class="nw"><code>remaining</code></td><td class="nw">integer</td><td class="nw">Có</td><td><code>capacity − booked_count</code> (không âm). <code>null</code> khi <code>unlimited</code>. <code>0</code> = đã đầy.</td></tr>
+      <tr><td class="nw"><code>counts.approved</code></td><td class="nw">integer</td><td class="nw">—</td><td>Số booking <code>approved</code> + <code>admin_booked</code>.</td></tr>
+      <tr><td class="nw"><code>counts.request</code></td><td class="nw">integer</td><td class="nw">—</td><td>Số booking <code>request</code> (chờ duyệt — <b>chưa</b> tính vào <code>booked_count</code>).</td></tr>
+      <tr><td class="nw"><code>counts.request_cancel</code></td><td class="nw">integer</td><td class="nw">—</td><td>Số booking <code>request_cancel</code>.</td></tr>
+      <tr><td class="nw"><code>counts.cancelled</code></td><td class="nw">integer</td><td class="nw">—</td><td>Số booking <code>cancelled</code> + <code>admin_cancelled</code>.</td></tr>
+      <tr><td class="nw"><code>counts.full_slot</code></td><td class="nw">integer</td><td class="nw">—</td><td>Số khách đăng ký nhận thông báo khi có chỗ trống (<code>full_slot</code>).</td></tr>
+      <tr><td class="nw"><code>accept_from</code></td><td class="nw">datetime</td><td class="nw">Có</td><td>Thời điểm bắt đầu nhận đặt lịch qua LINE theo cài đặt 受付期限 → 「受付開始」 của calendar (cài ở cấp calendar, mọi khung giờ dùng chung quy tắc). <code>null</code> = không giới hạn thời điểm bắt đầu.</td></tr>
+      <tr><td class="nw"><code>accept_until</code></td><td class="nw">datetime</td><td class="nw">—</td><td>Hạn chót nhận đặt lịch qua LINE theo cài đặt 受付期限 → 「受付終了」 của calendar; không cài thì bằng giờ bắt đầu của khung giờ.</td></tr>
+    </tbody></table></div>
+    <div class="note"><b class="t">KHÁCH ĐẶT QUA LINE vs ADMIN ĐẶT HỘ</b><p><code>remaining</code>, <code>accept_from</code>, <code>accept_until</code> là điều kiện LME áp dụng khi <b>khách</b> tự đặt qua LINE. <code>POST /lesson-calendars/create-bookings</code> (admin đặt hộ) không bị chặn bởi các điều kiện này — hệ thống của bạn nên kiểm tra <code>remaining</code> trước khi gọi POST nếu không muốn đặt vượt số chỗ. Kiểm tra trước <b>không</b> chống được đặt vượt khi có nhiều request cùng lúc (hệ thống khác hoặc khách đặt qua LINE xen giữa lần đọc <code>remaining</code> và lần gọi POST).</p></div>
+    <h4>Lỗi riêng</h4>
+    <div class="tbl"><table><thead><tr><th>HTTP</th><th>code</th><th>message (ví dụ)</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr></thead><tbody>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Missing required parameter 'calendar_id'.</td><td>Không truyền <code>calendar_id</code></td><td>Thêm param</td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Parameter 'calendar_id' has an invalid format (expected a numeric value).</td><td><code>calendar_id</code>/<code>page</code>/<code>limit</code> không phải số nguyên</td><td>Truyền số nguyên</td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>limit must be a positive integer (1..500), got: 0</td><td><code>limit</code> ≤ 0</td><td>Dùng 1–500</td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Lesson calendar not found: 999</td><td>Calendar không tồn tại / đã xoá / thuộc bot khác</td><td>Làm mới qua <code>/lesson-calendars</code></td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>course_ids not found: [999]</td><td>Khoá học không thuộc calendar</td><td>Lấy ID từ <code>/lesson-calendars/detail</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>course_ids must contain positive integer IDs (comma-separated), got: abc</td><td><code>course_ids</code> không phải số</td><td>Truyền ID số</td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>from_date must be in format YYYY-MM-DD</td><td>Sai định dạng ngày (cả <code>to_date</code>)</td><td>Dùng <code>YYYY-MM-DD</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>from_date must be &lt;= to_date</td><td>Khoảng ngày đảo ngược</td><td>Đổi lại thứ tự</td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>Date range must not exceed 31 days</td><td><code>to_date − from_date</code> &gt; 30 ngày</td><td>Chia nhỏ khoảng ngày</td></tr>
+    </tbody></table></div>
+    <h4>Ví dụ</h4>
+<pre class="http">GET /v1/lesson-calendars/receptions?calendar_id=142&amp;from_date=2026-12-12&amp;to_date=2026-12-12</pre>
+    <div class="codetabs" data-ex="lessonReceptions"><pre class="fallback"><code>curl -sS "https://api.lmes.jp/v1/lesson-calendars/receptions?calendar_id=142&amp;from_date=2026-12-12&amp;to_date=2026-12-12" \
+  -H "X-LME-API-KEY: $LME_API_KEY"</code></pre></div>
+<pre class="code"><code>{
+  "success": true,
+  "request_id": "req_20261204_d4e5f6a7",
+  "data": {
+    "receptions": [
+      {
+        "reception_id": 4410,
+        "course_id": 300,
+        "course_name": "朝の英会話（60分）",
+        "date": "2026-12-12",
+        "start_time": "09:00",
+        "end_time": "10:00",
+        "limit_type": "limited",
+        "capacity": 5,
+        "booked_count": 3,
+        "remaining": 2,
+        "counts": { "approved": 3, "request": 1, "request_cancel": 0, "cancelled": 1, "full_slot": 0 },
+        "accept_from": "2026-11-12T09:00:00+09:00",
+        "accept_until": "2026-12-11T18:00:00+09:00"
+      },
+      {
+        "reception_id": 4411,
+        "course_id": 301,
+        "course_name": "無料体験レッスン",
+        "date": "2026-12-12",
+        "start_time": "15:00",
+        "end_time": "15:30",
+        "limit_type": "unlimited",
+        "capacity": null,
+        "booked_count": 4,
+        "remaining": null,
+        "counts": { "approved": 4, "request": 0, "request_cancel": 0, "cancelled": 0, "full_slot": 0 },
+        "accept_from": "2026-11-12T15:00:00+09:00",
+        "accept_until": "2026-12-11T18:00:00+09:00"
+      }
+    ]
+  },
+  "pagination": { "page": 1, "limit": 100, "total_items": 2, "total_pages": 1, "has_next": false }
+}</code></pre>
+  </div>
+</article>
+
+<!-- ---------------- GET /lesson-calendars/bookings ---------------- -->
+<article class="ep" id="ep-lesson-bookings">
+  <div class="ep-head"><span class="mtd get">GET</span><span class="ep-path">/v1/lesson-calendars/bookings</span><h3>Lấy lịch sử booking của calendar</h3></div>
+  <div class="ep-body">
+    <div class="meta"><span>Scope: <b>read / full</b></span><span>Rate limit: <b>Đọc</b></span><span>Phân trang: <b>pagination</b></span></div>
+    <p>Lấy lịch sử booking của 1 calendar đặt lịch, có phân trang và lọc theo khoảng ngày — dùng để phân tích xu hướng đặt lịch, tỷ lệ huỷ và câu trả lời form của khách. Trả <b>mọi trạng thái</b> (gồm cả booking đã huỷ), không gồm booking đã xoá. Sắp theo khung giờ mới nhất trước (ngày giảm dần, giờ bắt đầu giảm dần).</p>
+    <h4>HTTP request</h4><pre class="http">GET https://api.lmes.jp/v1/lesson-calendars/bookings</pre>
+    <h4>Query parameter</h4>
+    <div class="tbl"><table><thead><tr><th>Parameter</th><th>Type</th><th></th><th>Mô tả</th><th>Khi bỏ trống</th></tr></thead><tbody>
+      <tr><td class="k nw"><code>calendar_id</code></td><td class="nw">integer</td><td><span class="req y">Bắt buộc</span></td><td>Calendar ID (từ <code>/lesson-calendars</code>).</td><td>—</td></tr>
+      <tr><td class="k nw"><code>from_date</code></td><td class="nw">date</td><td><span class="req n">Tuỳ chọn</span></td><td>Lọc theo ngày của khung giờ (<code>booking_date</code>) từ ngày này (bao gồm), <code>YYYY-MM-DD</code>.</td><td>Không giới hạn đầu</td></tr>
+      <tr><td class="k nw"><code>to_date</code></td><td class="nw">date</td><td><span class="req n">Tuỳ chọn</span></td><td>Lọc theo ngày của khung giờ đến ngày này (bao gồm), <code>YYYY-MM-DD</code>. Phải ≥ <code>from_date</code>.</td><td>Không giới hạn cuối</td></tr>
+      <tr><td class="k nw"><code>page</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Trang cần lấy, từ 1.</td><td>1</td></tr>
+      <tr><td class="k nw"><code>limit</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Số booking/trang, 1–500.</td><td>100</td></tr>
+    </tbody></table></div>
+    <p><code>from_date</code> / <code>to_date</code> lọc theo <b>ngày diễn ra</b> của khung giờ, không phải ngày khách đặt (<code>created_at</code>).</p>
+    <h4>Response</h4>
+    <p>HTTP <span class="st s2">200</span></p>
+    <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>data.bookings[]</code></td><td class="nw">array&lt;<a href="#obj-lessonbooking">LessonBooking</a>&gt;</td><td class="nw">—</td><td>Booking của trang hiện tại. Mảng rỗng khi không có kết quả.</td></tr>
+      <tr><td class="nw"><code>data.warnings</code></td><td class="nw">array&lt;string&gt;</td><td class="nw">—</td><td>Chỉ xuất hiện khi có cảnh báo (<code>limit_clamped</code>).</td></tr>
+      <tr><td class="nw"><code>pagination</code></td><td class="nw">Pagination</td><td class="nw">—</td><td><code>total_items</code> = số booking khớp điều kiện (mọi status).</td></tr>
+    </tbody></table></div>
+  <h4 id="obj-lessonbooking">Object <code>LessonBooking</code></h4>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>id</code></td><td class="nw">integer</td><td class="nw">—</td><td>Booking ID.</td></tr>
+      <tr><td class="nw"><code>reception_id</code></td><td class="nw">integer</td><td class="nw">—</td><td>ID khung giờ tiếp nhận.</td></tr>
+      <tr><td class="nw"><code>course_id</code></td><td class="nw">integer</td><td class="nw">Có</td><td>ID khoá học.</td></tr>
+      <tr><td class="nw"><code>course_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên khoá học lưu tại thời điểm đặt (snapshot); nếu booking không lưu tên thì lấy tên hiện tại của khoá học; không có khoá học → <code>"指定なし"</code>.</td></tr>
+      <tr><td class="nw"><code>booking_date</code></td><td class="nw">string</td><td class="nw">—</td><td>Ngày + giờ bắt đầu ~ kết thúc của khung giờ, <code>YYYY-MM-DD HH:mm ~ HH:mm</code>.</td></tr>
+      <tr><td class="nw"><code>lmessage_friend_id</code></td><td class="nw">integer</td><td class="nw">Có</td><td>Friend ID của LME. <code>null</code> nếu booking không gắn với friend.</td></tr>
+      <tr><td class="nw"><code>line_friend_id</code></td><td class="nw">string</td><td class="nw">Có</td><td>LINE user ID. <code>null</code> nếu booking không gắn với friend.</td></tr>
+      <tr><td class="nw"><code>user_name</code></td><td class="nw">string</td><td class="nw">Có</td><td>Có gắn friend → tên LINE <b>hiện tại</b> của friend; không gắn friend → tên nhập khi đặt lịch.</td></tr>
+      <tr><td class="nw"><code>status</code></td><td class="nw">string</td><td class="nw">—</td><td>Trạng thái booking — xem <a href="#enum-booking-status">6.1</a>.</td></tr>
+      <tr><td class="nw"><code>payment_status</code></td><td class="nw">string</td><td class="nw">—</td><td>Trạng thái thanh toán — xem <a href="#enum-payment-status">6.2</a>.</td></tr>
+      <tr><td class="nw"><code>payment_amount</code></td><td class="nw">integer</td><td class="nw">Có</td><td>Số tiền của booking (yên). Có giá trị kể cả khi chưa thanh toán — trạng thái xem ở <code>payment_status</code>. <code>0</code> với khoá học miễn phí; <code>null</code> nếu không có dữ liệu.</td></tr>
+      <tr><td class="nw"><code>form_answers[]</code></td><td class="nw">array&lt;<a href="#obj-booking-form-answer">BookingFormAnswer</a>&gt;</td><td class="nw">—</td><td>Câu trả lời form khi đặt lịch. Mảng rỗng nếu không có.</td></tr>
+      <tr><td class="nw"><code>created_at</code></td><td class="nw">datetime</td><td class="nw">—</td><td>Thời điểm tạo booking.</td></tr>
+    </tbody></table></div>
+    <h4>Lỗi riêng</h4>
+    <div class="tbl"><table><thead><tr><th>HTTP</th><th>code</th><th>message (ví dụ)</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr></thead><tbody>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Missing required parameter 'calendar_id'.</td><td>Không truyền <code>calendar_id</code></td><td>Thêm param</td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Parameter 'calendar_id' has an invalid format (expected a numeric value).</td><td><code>calendar_id</code>/<code>page</code>/<code>limit</code> không phải số nguyên</td><td>Truyền số nguyên</td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>limit must be a positive integer (1..500), got: 0</td><td><code>limit</code> ≤ 0</td><td>Dùng 1–500</td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Lesson calendar not found: 999</td><td>Calendar không tồn tại / đã xoá / thuộc bot khác</td><td>Làm mới danh sách qua <code>/lesson-calendars</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>from_date must be in format YYYY-MM-DD</td><td>Sai định dạng ngày (cả <code>to_date</code>)</td><td>Dùng <code>YYYY-MM-DD</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>from_date must be &lt;= to_date</td><td>Khoảng ngày đảo ngược</td><td>Đổi lại thứ tự</td></tr>
+    </tbody></table></div>
+    <h4>Ví dụ</h4>
+<pre class="http">GET /v1/lesson-calendars/bookings?calendar_id=142&amp;from_date=2026-11-01&amp;to_date=2026-11-30&amp;page=1&amp;limit=100</pre>
+    <div class="codetabs" data-ex="lessonBookings"><pre class="fallback"><code>curl -sS "https://api.lmes.jp/v1/lesson-calendars/bookings?calendar_id=142&amp;from_date=2026-11-01&amp;to_date=2026-11-30&amp;page=1&amp;limit=100" \
+  -H "X-LME-API-KEY: $LME_API_KEY"</code></pre></div>
+<pre class="code"><code>{
+  "success": true,
+  "request_id": "req_20261204_4f5a6b7c",
+  "data": {
+    "bookings": [
+      {
+        "id": 3215,
+        "reception_id": 4402,
+        "course_id": 300,
+        "course_name": "朝の英会話（60分）",
+        "booking_date": "2026-11-29 09:00 ~ 10:00",
+        "lmessage_friend_id": null,
+        "line_friend_id": null,
+        "user_name": "鈴木 一郎",
+        "status": "admin_booked",
+        "payment_status": "no_bill",
+        "payment_amount": 3000,
+        "form_answers": [
+          { "question": "お名前を入力してください", "answer": "鈴木 一郎" },
+          { "question": "メールアドレスを入力してください", "answer": "suzuki.ichiro@example.co.jp" },
+          { "question": "ご要望があればご記入ください", "answer": "" }
+        ],
+        "created_at": "2026-11-22T21:04:10+09:00"
+      },
+      {
+        "id": 3209,
+        "reception_id": 4398,
+        "course_id": 300,
+        "course_name": "朝の英会話（60分）",
+        "booking_date": "2026-11-28 09:00 ~ 10:00",
+        "lmessage_friend_id": 12345,
+        "line_friend_id": "U1a2b3c4d5e6f708192a3b4c5d6e7f809",
+        "user_name": "田中太郎",
+        "status": "approved",
+        "payment_status": "paid",
+        "payment_amount": 3000,
+        "form_answers": [
+          { "question": "お名前を入力してください", "answer": "田中 太郎" },
+          { "question": "メールアドレスを入力してください", "answer": "tanaka.taro@example.co.jp" },
+          { "question": "ご要望があればご記入ください", "answer": "" }
+        ],
+        "created_at": "2026-11-20T10:30:00+09:00"
+      },
+      {
+        "id": 3208,
+        "reception_id": 4390,
+        "course_id": 301,
+        "course_name": "無料体験レッスン",
+        "booking_date": "2026-11-27 15:00 ~ 15:30",
+        "lmessage_friend_id": 12346,
+        "line_friend_id": "U2b3c4d5e6f708192a3b4c5d6e7f8091a",
+        "user_name": "佐藤花子",
+        "status": "admin_cancelled",
+        "payment_status": "no_bill",
+        "payment_amount": 0,
+        "form_answers": [
+          { "question": "お名前を入力してください", "answer": "佐藤 花子" },
+          { "question": "メールアドレスを入力してください", "answer": "sato.hanako@example.co.jp" },
+          { "question": "ご要望があればご記入ください", "answer": "初めての受講です" }
+        ],
+        "created_at": "2026-11-19T09:15:00+09:00"
+      }
+    ]
+  },
+  "pagination": { "page": 1, "limit": 100, "total_items": 3, "total_pages": 1, "has_next": false }
+}</code></pre>
+    <p><span class="exlabel">Lưu ý ví dụ</span> Booking <code>3215</code> không gắn với friend — <code>lmessage_friend_id</code> / <code>line_friend_id</code> là <code>null</code>, <code>user_name</code> là tên admin nhập khi đặt hộ (<code>selected_friend_type = guest</code>), nên trạng thái là <code>admin_booked</code> / <code>no_bill</code>.</p>
+  </div>
+</article>
+
+<!-- ---------------- POST /lesson-calendars/create-bookings ---------------- -->
+<article class="ep" id="ep-lesson-booking-create">
+  <div class="ep-head"><span class="mtd post">POST</span><span class="ep-path">/v1/lesson-calendars/create-bookings</span><h3>Tạo booking cho calendar đặt lịch</h3><span class="pill new">MỚI</span></div>
+  <div class="ep-body">
+    <div class="meta"><span>Scope: <b>full</b></span><span>Rate limit: <b>Ghi (60/phút)</b></span><span>Idempotency: <b>hỗ trợ</b></span></div>
+    <p>Tạo 1 booking vào 1 khung giờ tiếp nhận (受付枠) của calendar, với tư cách <b>admin đặt hộ</b> (管理者予約) — cùng hành vi với chức năng 予約を追加 trên app / màn hình quản lý của LME. Booking được tạo ở trạng thái <code>admin_booked</code> (đã xác nhận, không qua bước duyệt), <code>payment_status = no_bill</code>.</p>
+    <div class="warn"><b class="t">CÓ TÁC DỤNG PHỤ</b><p>Khi <code>run_actions = true</code>, LME chạy action và gửi message tự động của khoá học hoặc calendar tới friend ngay lập tức (xem "Action và message tự động" bên dưới) — message đã gửi không thể thu hồi. <b>Kể cả khi <code>run_actions = false</code></b>, action gắn với lựa chọn của friend info vẫn chạy và リマインド vẫn được đăng ký (giống admin đặt hộ trên LME). Luôn dùng <code>Idempotency-Key</code> khi có retry để tránh tạo trùng booking.</p></div>
+    <h4>HTTP request</h4><pre class="http">POST https://api.lmes.jp/v1/lesson-calendars/create-bookings</pre>
+    <h4>Request header</h4>
+    <div class="tbl"><table><thead><tr><th>Header</th><th></th><th>Mô tả</th></tr></thead><tbody>
+      <tr><td class="nw"><code>X-LME-API-KEY</code></td><td><span class="req y">Bắt buộc</span></td><td>Key scope <code>full</code>.</td></tr>
+      <tr><td class="nw"><code>Content-Type</code></td><td><span class="req y">Bắt buộc</span></td><td><code>application/json</code></td></tr>
+      <tr><td class="nw"><code>Idempotency-Key</code></td><td><span class="req c">Khuyến nghị</span></td><td>≤ 100 ký tự (tài liệu gốc 2.9). Bỏ trống → không chống tạo trùng.</td></tr>
+    </tbody></table></div>
+    <h4>Request body</h4>
+    <div class="tbl"><table><thead><tr><th>Field</th><th>Type</th><th></th><th>Mô tả</th><th>Khi bỏ trống</th></tr></thead><tbody>
+      <tr><td class="k nw"><code>calendar_id</code></td><td class="nw">integer</td><td><span class="req y">Bắt buộc</span></td><td>Calendar ID (từ <code>/lesson-calendars</code>).</td><td>400</td></tr>
+      <tr><td class="k nw"><code>reception_id</code></td><td class="nw">integer</td><td><span class="req y">Bắt buộc</span></td><td>ID khung giờ tiếp nhận (受付枠) — lấy từ <a href="#ep-lesson-receptions">/lesson-calendars/receptions</a>. Khoá học và ngày giờ của booking lấy theo khung giờ này.</td><td>400</td></tr>
+      <tr><td class="k nw"><code>selected_friend_type</code></td><td class="nw">string</td><td><span class="req y">Bắt buộc</span></td><td>Cách chỉ định khách đặt lịch (<a href="#enum-selected-friend-type">6.6</a>): <code>friend</code> → khách là friend của bot, chỉ định bằng <code>lmessage_friend_id</code>; <code>guest</code> → khách <b>không</b> phải friend, chỉ nhập tên bằng <code>user_name</code> (booking không gắn friend). Tương ứng mục 「追加するお客様」 khi admin đặt hộ trên LME: <code>friend</code> = 「エルメ上に表示されている」, <code>guest</code> = 「LINE公式アカウントに友だち追加していない」「または、エルメ上に表示されていない」.</td><td>400</td></tr>
+      <tr><td class="k nw"><code>lmessage_friend_id</code></td><td class="nw">integer</td><td><span class="req c">Có điều kiện</span></td><td>Friend được đặt lịch. <b>Bắt buộc</b> khi <code>selected_friend_type = friend</code>; <b>không gửi</b> khi <code>guest</code>.</td><td><code>friend</code> → 400</td></tr>
+      <tr><td class="k nw"><code>user_name</code></td><td class="nw">string</td><td><span class="req c">Có điều kiện</span></td><td>Tên khách, tối đa 255 ký tự (vượt → 422). <b>Bắt buộc</b> khi <code>selected_friend_type = guest</code>; <b>không gửi</b> khi <code>friend</code> (tên lấy theo tên LINE của friend).</td><td><code>guest</code> → 400</td></tr>
+      <tr><td class="k nw"><code>form_answers</code></td><td class="nw">array&lt;<a href="#obj-booking-form-answer-input">BookingFormAnswerInput</a>&gt;</td><td><span class="req n">Tuỳ chọn</span></td><td>Câu trả lời cho câu hỏi form khi đặt lịch (<code>forms[]</code> của <code>/lesson-calendars/detail</code>). Câu hỏi <code>required = true</code> phải có câu trả lời.</td><td>Không lưu câu trả lời (lỗi 422 nếu calendar có câu hỏi bắt buộc)</td></tr>
+      <tr><td class="k nw"><code>run_actions</code></td><td class="nw">boolean</td><td><span class="req n">Tuỳ chọn</span></td><td><code>true</code> → chạy action và gửi message tự động như khi admin đặt hộ với tuỳ chọn 「アクションを実行する」 — chạy những gì xem ở "Cách hoạt động". Chỉ có tác dụng khi <code>selected_friend_type = friend</code> (bỏ qua với <code>guest</code>).</td><td><code>false</code></td></tr>
+    </tbody></table></div>
+    <div class="note"><b class="t">QUY TẮC CHỈ ĐỊNH KHÁCH</b><p>Gửi <code>selected_friend_type</code> trước, rồi đúng <b>một</b> field tương ứng: <code>friend</code> + <code>lmessage_friend_id</code>, hoặc <code>guest</code> + <code>user_name</code>. Thiếu field tương ứng → <span class="st s4">400</span> (thiếu field bắt buộc, theo tài liệu gốc 2.6); gửi kèm field của loại còn lại → <span class="st s4">422</span>. Chi tiết: <a href="#enum-selected-friend-type">6.6</a>. Dùng chung cho <code>POST /salons/create-bookings</code>.</p></div>
+  <h4 id="obj-booking-form-answer-input">Object <code>BookingFormAnswerInput</code></h4>
+  <p>Dùng chung cho <code>POST /lesson-calendars/create-bookings</code> và <code>POST /salons/create-bookings</code>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th></th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="k nw"><code>form_id</code></td><td class="nw">integer</td><td><span class="req y">Bắt buộc</span></td><td>ID câu hỏi — <code>forms[].id</code> của endpoint detail tương ứng. ID không thuộc calendar / salon → 422.</td></tr>
+      <tr><td class="k nw"><code>answer</code></td><td class="nw">string | array&lt;string&gt;</td><td><span class="req y">Bắt buộc</span></td><td>Câu trả lời, theo <code>form_type</code> của câu hỏi:
+        <ul>
+          <li><code>text</code> / <code>textarea</code> → string.</li>
+          <li><code>radio</code> → string, phải là 1 trong các lựa chọn của <code>options</code>.</li>
+          <li><code>checkbox</code> → mảng string, mỗi phần tử phải thuộc <code>options</code>.</li>
+          <li><code>datetime</code> → <code>YYYY-MM-DD</code> (câu chỉ hỏi ngày) hoặc <code>YYYY-MM-DD HH:mm</code> (câu có ghi giờ).</li>
+        </ul>
+        Sai kiểu (vd gửi string cho <code>checkbox</code>) → <span class="st s4">400</span>; giá trị không thuộc <code>options</code> hoặc sai định dạng ngày giờ → <span class="st s4">422</span>.</td></tr>
+    </tbody></table></div>
+  <p>Mỗi <code>form_id</code> chỉ được gửi 1 lần — gửi trùng → <span class="st s4">422</span>. Câu không gửi được lưu với câu trả lời rỗng.</p>
+    <h4>Cách hoạt động</h4>
+    <ul>
+      <li><b>Trạng thái</b>: <code>status = admin_booked</code>, <code>payment_status = no_bill</code>, <code>payment_amount</code> = giá khoá học của khung giờ (<code>amount</code>).</li>
+      <li><b>Câu trả lời form</b>: lưu kèm booking dạng snapshot (đọc lại ở <code>form_answers[]</code> của <code>GET /lesson-calendars/bookings</code>).</li>
+      <li><b>Action và message tự động</b> (chỉ khi <code>run_actions = true</code> và khách là friend) — khoá học <b>thay thế</b> calendar, không chạy cả hai:
+        <ul>
+          <li>Khoá học của khung giờ có cài <code>actions.after_booking</code> và / hoặc <code>messages.after_booking</code> (<a href="#obj-item-am">ItemActions / ItemMessages</a>) → chạy phần đã cài của khoá học; <b>không</b> chạy cài đặt của calendar.</li>
+          <li>Khoá học không cài gì → chạy cài đặt của calendar (<code>booking_settings</code>): <code>approve_type = auto</code> → action + message <code>on_auto_approve</code>; <code>approve_type = admin</code> → action + message <code>on_approve</code>.</li>
+          <li><code>actions.on_approve</code> / <code>messages.on_approve</code> của khoá học không chạy khi admin đặt hộ.</li>
+        </ul></li>
+      <li><b>Hạn mức gửi</b>: message do <code>run_actions</code> gửi tính vào hạn mức gửi của gói Free (tài liệu gốc mục "Cách tính hạn mức gửi tin"). Khác <code>/messages/*</code>, POST tạo booking <b>không</b> trả <span class="st s4">403</span> <code>quota_exceeded</code>: bot Free đã hết hạn mức → booking vẫn được tạo (<span class="st s2">200</span>), message không được gửi; <b>action vẫn chạy</b> (gắn tag, scenario…).</li>
+      <li><b>Friend info</b>: chỉ với booking có friend (<code>selected_friend_type = friend</code>). Câu trả lời của câu hỏi có liên kết friend info (友だち情報) được ghi vào friend info của friend, <b>trừ</b>: câu trả lời rỗng, câu <code>checkbox</code>, câu không liên kết friend info, câu <code>datetime</code> có ghi giờ. Action gắn với lựa chọn của friend info được chạy khi giá trị khớp lựa chọn — <b>không phụ thuộc</b> <code>run_actions</code>. Giống khi admin đặt hộ trên LME.</li>
+      <li><b>Friend đã đăng ký nhận thông báo</b>: nếu friend đã có booking <code>full_slot</code> (通知受取希望) ở cùng khung giờ, bản ghi đó được chuyển thành booking mới thay vì tạo thêm — <code>data.booking.id</code> là ID của bản ghi cũ.</li>
+      <li><b>Nhắc lịch</b>: với booking có friend, リマインド của calendar (lọc theo khoá học) được đăng ký như booking thường — <b>không phụ thuộc</b> <code>run_actions</code>.</li>
+      <li><b>Friend đã chặn</b>: friend đã chặn LINE Official Account hoặc bị chặn trên LME vẫn đặt được booking (không kiểm tra trạng thái chặn — giống admin đặt hộ trên LME). Message vẫn được gửi thử; LINE từ chối thì friend không nhận được. Friend đã xoá khỏi bot → <span class="st s4">404</span> <code>Friend not found</code>.</li>
+      <li><b>Khác</b>: ghi lịch sử booking (管理者予約), đồng bộ Google スプレッドシート nếu calendar có cài, tạo thông báo trên app LME.</li>
+      <li><b>Không kiểm tra số chỗ còn trống</b> của khung giờ — giống admin đặt hộ trên LME. Kiểm tra <code>remaining</code> của <a href="#ep-lesson-receptions">/lesson-calendars/receptions</a> trước khi gọi nếu không muốn đặt vượt số chỗ — lưu ý cách này không chống được đặt vượt khi có nhiều request cùng lúc (xem <a href="#diff-confirm">7.4</a>).</li>
+    </ul>
+    <h4>Response</h4>
+    <p>HTTP <span class="st s2">200</span> — khác các POST của tài liệu gốc, endpoint này trả <code>data.booking</code> để client lưu Booking ID.</p>
+    <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>data.booking</code></td><td class="nw"><a href="#obj-lessonbooking">LessonBooking</a></td><td class="nw">—</td><td>Booking vừa tạo — cùng cấu trúc với phần tử của <code>GET /lesson-calendars/bookings</code>.</td></tr>
+    </tbody></table></div>
+    <h4>Lỗi riêng</h4>
+    <div class="tbl"><table><thead><tr><th>HTTP</th><th>code</th><th>message (ví dụ)</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr></thead><tbody>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>calendar_id is required.</td><td>Thiếu <code>calendar_id</code> / <code>reception_id</code> / <code>selected_friend_type</code></td><td>Thêm field</td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>lmessage_friend_id is required when selected_friend_type is friend.</td><td><code>friend</code> nhưng thiếu <code>lmessage_friend_id</code></td><td>Thêm <code>lmessage_friend_id</code></td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>user_name is required when selected_friend_type is guest.</td><td><code>guest</code> nhưng thiếu / rỗng <code>user_name</code></td><td>Thêm <code>user_name</code></td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Lesson calendar not found: 999</td><td>Calendar không tồn tại / đã xoá / thuộc bot khác</td><td>Làm mới qua <code>/lesson-calendars</code></td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Reception not found: 9999</td><td>Khung giờ không tồn tại, đã xoá hoặc thuộc calendar khác</td><td>Kiểm tra <code>reception_id</code></td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Friend not found</td><td><code>lmessage_friend_id</code> không tồn tại hoặc thuộc bot khác</td><td>Kiểm tra lại qua <code>/friends</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>selected_friend_type must be one of: friend, guest</td><td>Giá trị <code>selected_friend_type</code> không hợp lệ</td><td>Dùng <code>friend</code> hoặc <code>guest</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>user_name must not be specified when selected_friend_type is friend.</td><td>Gửi kèm field của loại còn lại (<code>user_name</code> với <code>friend</code>, <code>lmessage_friend_id</code> với <code>guest</code>)</td><td>Bỏ field thừa</td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>form_answers[0].form_id 999 does not belong to this calendar.</td><td>Câu hỏi không thuộc calendar</td><td>Lấy ID từ <code>/lesson-calendars/detail</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>Required question is not answered: form_id 536</td><td>Thiếu câu trả lời cho câu hỏi bắt buộc</td><td>Bổ sung <code>form_answers</code></td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>form_answers[0].answer must be an array for checkbox question.</td><td><code>answer</code> sai kiểu so với <code>form_type</code></td><td>Xem <a href="#obj-booking-form-answer-input">BookingFormAnswerInput</a></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>form_answers[0].answer is not a valid option: form_id 540</td><td>Giá trị <code>radio</code> / <code>checkbox</code> không thuộc <code>options</code>; hoặc <code>datetime</code> sai định dạng</td><td>Lấy lựa chọn từ <code>forms[].options</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>Duplicate form_id in form_answers: 536</td><td>1 <code>form_id</code> gửi nhiều lần</td><td>Gộp về 1 phần tử</td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>user_name must not exceed 255 characters.</td><td><code>user_name</code> quá 255 ký tự</td><td>Rút gọn tên</td></tr>
+    </tbody></table></div>
+    <h4>Ví dụ</h4>
+<pre class="http">POST /v1/lesson-calendars/create-bookings
+Idempotency-Key: lesson-142-4410-12345</pre>
+    <div class="codetabs" data-ex="lessonBookingCreate"><pre class="fallback"><code>curl -sS -X POST "https://api.lmes.jp/v1/lesson-calendars/create-bookings" \
+  -H "X-LME-API-KEY: $LME_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: lesson-142-4410-12345" \
+  -d '{"calendar_id":142,"reception_id":4410,"selected_friend_type":"friend","lmessage_friend_id":12345,"form_answers":[{"form_id":536,"answer":"田中 太郎"},{"form_id":537,"answer":"tanaka.taro@example.co.jp"}],"run_actions":true}'</code></pre></div>
+<pre class="code"><code>{
+  "success": true,
+  "request_id": "req_20261204_a1b2c3d4",
+  "data": {
+    "booking": {
+      "id": 3221,
+      "reception_id": 4410,
+      "course_id": 300,
+      "course_name": "朝の英会話（60分）",
+      "booking_date": "2026-12-12 09:00 ~ 10:00",
+      "lmessage_friend_id": 12345,
+      "line_friend_id": "U1a2b3c4d5e6f708192a3b4c5d6e7f809",
+      "user_name": "田中太郎",
+      "status": "admin_booked",
+      "payment_status": "no_bill",
+      "payment_amount": 3000,
+      "form_answers": [
+        { "question": "お名前を入力してください", "answer": "田中 太郎" },
+        { "question": "メールアドレスを入力してください", "answer": "tanaka.taro@example.co.jp" },
+        { "question": "ご要望があればご記入ください", "answer": "" }
+      ],
+      "created_at": "2026-12-04T15:20:31+09:00"
+    }
+  }
+}</code></pre>
+    <p><span class="exlabel">Ví dụ 2</span> Khách không phải friend — <code>selected_friend_type = guest</code> + <code>user_name</code>, không chạy action:</p>
+<pre class="code"><code>{
+  "calendar_id": 142,
+  "reception_id": 4410,
+  "selected_friend_type": "guest",
+  "user_name": "鈴木 一郎",
+  "form_answers": [
+    { "form_id": 536, "answer": "鈴木 一郎" },
+    { "form_id": 537, "answer": "suzuki.ichiro@example.co.jp" }
+  ]
+}</code></pre>
+  </div>
+</article>
+
+<!-- ---------------- GET /salons ---------------- -->
+<article class="ep" id="ep-salons">
+  <div class="ep-head"><span class="mtd get">GET</span><span class="ep-path">/v1/salons</span><h3>Lấy danh sách salon đặt lịch</h3></div>
+  <div class="ep-body">
+    <div class="meta"><span>Scope: <b>read / full</b></span><span>Rate limit: <b>Đọc (300/phút)</b></span><span>Phân trang: <b>pagination</b></span></div>
+    <p>Lấy danh sách salon đặt lịch (サロン予約) của bot kèm thống kê cơ bản — dùng để xác định <code>calendar_id</code> trước khi gọi <a href="#ep-salon-detail">/salons/detail</a> hoặc <a href="#ep-salon-bookings">/salons/bookings</a>. Trả cả salon đang tắt (<code>enable_use_calendar = false</code>). Sắp theo <code>calendar_id</code> tăng dần.</p>
+    <h4>HTTP request</h4><pre class="http">GET https://api.lmes.jp/v1/salons</pre>
+    <h4>Query parameter</h4>
+    <div class="tbl"><table><thead><tr><th>Parameter</th><th>Type</th><th></th><th>Mô tả</th><th>Khi bỏ trống</th></tr></thead><tbody>
+      <tr><td class="k nw"><code>page</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Trang cần lấy, từ 1.</td><td>1</td></tr>
+      <tr><td class="k nw"><code>limit</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Số salon/trang, 1–500.</td><td>100</td></tr>
+      <tr><td class="k nw"><code>calendar_manager_names</code></td><td class="nw">string, CSV</td><td><span class="req n">Tuỳ chọn</span></td><td>Tìm gần đúng (chứa chuỗi) theo <code>calendar_manager_name</code>, không phân biệt hoa/thường. Mỗi giá trị được trim; giá trị rỗng/trùng bị bỏ qua. Nhiều giá trị → OR.</td><td>Không lọc theo tên</td></tr>
+    </tbody></table></div>
+    <h4>Response</h4>
+    <p>HTTP <span class="st s2">200</span></p>
+    <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>data.salons[]</code></td><td class="nw">array&lt;<a href="#obj-salonsummary">SalonSummary</a>&gt;</td><td class="nw">—</td><td>Salon của trang hiện tại. Mảng rỗng khi không có kết quả.</td></tr>
+      <tr><td class="nw"><code>data.not_found_calendar_manager_names</code></td><td class="nw">array&lt;string&gt;</td><td class="nw">—</td><td>Chỉ xuất hiện khi truyền <code>calendar_manager_names</code> <b>và</b> có giá trị không khớp salon nào.</td></tr>
+      <tr><td class="nw"><code>data.warnings</code></td><td class="nw">array&lt;string&gt;</td><td class="nw">—</td><td>Chỉ xuất hiện khi có cảnh báo (<code>limit_clamped</code>).</td></tr>
+      <tr><td class="nw"><code>pagination</code></td><td class="nw">Pagination</td><td class="nw">—</td><td><code>total_items</code> = số salon sau khi lọc.</td></tr>
+    </tbody></table></div>
+  <h4 id="obj-salonsummary">Object <code>SalonSummary</code></h4>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>calendar_id</code></td><td class="nw">integer</td><td class="nw">—</td><td>Salon ID — dùng cho <code>/salons/detail</code> và <code>/salons/bookings</code>.</td></tr>
+      <tr><td class="nw"><code>calendar_manager_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên quản lý nội bộ trên LME (エルメ上での管理名, tối đa 10 ký tự) — không hiển thị cho end user.</td></tr>
+      <tr><td class="nw"><code>calendar_line_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên hiển thị phía LINE (店舗名, tối đa 30 ký tự).</td></tr>
+      <tr><td class="nw"><code>enable_use_calendar</code></td><td class="nw">boolean</td><td class="nw">—</td><td><code>true</code> = salon đang bật.</td></tr>
+      <tr><td class="nw"><code>use_course</code></td><td class="nw">boolean</td><td class="nw">—</td><td><code>true</code> = bật chức năng chọn dịch vụ (course).</td></tr>
+      <tr><td class="nw"><code>use_staff</code></td><td class="nw">boolean</td><td class="nw">—</td><td><code>true</code> = bật chức năng chọn nhân viên (staff).</td></tr>
+      <tr><td class="nw"><code>stats.course_count</code></td><td class="nw">integer</td><td class="nw">—</td><td>Số dịch vụ (chưa xoá, gồm cả dịch vụ đang ẩn).</td></tr>
+      <tr><td class="nw"><code>stats.staff_count</code></td><td class="nw">integer</td><td class="nw">—</td><td>Số nhân viên đang hiển thị trên trang đặt lịch (= số phần tử <code>staff[]</code> của <code>/salons/detail</code>).</td></tr>
+      <tr><td class="nw"><code>stats.total_bookings</code></td><td class="nw">integer</td><td class="nw">—</td><td>Số booking đang hiệu lực (chưa xoá) — status <code>approved</code> + <code>admin_booked</code> + <code>request_cancel</code>. Cùng định nghĩa với <code>/lesson-calendars</code>.</td></tr>
+      <tr><td class="nw"><code>stats.total_cancels</code></td><td class="nw">integer</td><td class="nw">—</td><td>Số booking đã huỷ (chưa xoá) — status <code>cancelled</code> + <code>admin_cancelled</code>.</td></tr>
+      <tr><td class="nw"><code>created_at</code></td><td class="nw">datetime</td><td class="nw">—</td><td>Ngày tạo salon.</td></tr>
+    </tbody></table></div>
+    <h4>Lỗi riêng</h4>
+    <div class="tbl"><table><thead><tr><th>HTTP</th><th>code</th><th>message (ví dụ)</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr></thead><tbody>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Parameter 'page' has an invalid format (expected a numeric value).</td><td><code>page</code>/<code>limit</code> không phải số nguyên</td><td>Truyền số nguyên</td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>limit must be a positive integer (1..500), got: 0</td><td><code>limit</code> ≤ 0</td><td>Dùng 1–500</td></tr>
+    </tbody></table></div>
+    <h4>Ví dụ</h4>
+<pre class="http">GET /v1/salons?page=1&amp;limit=100&amp;calendar_manager_names=渋谷,ネイル,エステ</pre>
+    <div class="codetabs" data-ex="salons"><pre class="fallback"><code>curl -sS "https://api.lmes.jp/v1/salons?page=1&amp;limit=100&amp;calendar_manager_names=%E6%B8%8B%E8%B0%B7%2C%E3%83%8D%E3%82%A4%E3%83%AB%2C%E3%82%A8%E3%82%B9%E3%83%86" \
+  -H "X-LME-API-KEY: $LME_API_KEY"</code></pre></div>
+<pre class="code"><code>{
+  "success": true,
+  "request_id": "req_20261204_5a6b7c8d",
+  "data": {
+    "salons": [
+      {
+        "calendar_id": 278,
+        "calendar_manager_name": "渋谷店",
+        "calendar_line_name": "ヘアサロンABC 渋谷店",
+        "enable_use_calendar": true,
+        "use_course": true,
+        "use_staff": true,
+        "stats": { "course_count": 2, "staff_count": 2, "total_bookings": 240, "total_cancels": 12 },
+        "created_at": "2025-03-01T09:00:00+09:00"
+      },
+      {
+        "calendar_id": 533,
+        "calendar_manager_name": "ネイル本店",
+        "calendar_line_name": "ネイルサロンXYZ",
+        "enable_use_calendar": true,
+        "use_course": true,
+        "use_staff": false,
+        "stats": { "course_count": 8, "staff_count": 1, "total_bookings": 180, "total_cancels": 9 },
+        "created_at": "2025-08-10T14:00:00+09:00"
+      }
+    ],
+    "not_found_calendar_manager_names": ["エステ"]
+  },
+  "pagination": { "page": 1, "limit": 100, "total_items": 2, "total_pages": 1, "has_next": false }
+}</code></pre>
+  </div>
+</article>
+
+<!-- ---------------- GET /salons/detail ---------------- -->
+<article class="ep" id="ep-salon-detail">
+  <div class="ep-head"><span class="mtd get">GET</span><span class="ep-path">/v1/salons/detail</span><h3>Lấy chi tiết cấu hình salon đặt lịch</h3></div>
+  <div class="ep-body">
+    <div class="meta"><span>Scope: <b>read / full</b></span><span>Rate limit: <b>Đọc</b></span><span>Phân trang: <b>không</b></span></div>
+    <p>Lấy cấu hình đầy đủ của 1 salon: nhóm dịch vụ (menu), nhân viên (staff), câu hỏi form khi đặt lịch, cài đặt duyệt / huỷ + action / message tự động theo sự kiện, buffer time và cài đặt theo mùa.</p>
+    <h4>HTTP request</h4><pre class="http">GET https://api.lmes.jp/v1/salons/detail</pre>
+    <h4>Query parameter</h4>
+    <div class="tbl"><table><thead><tr><th>Parameter</th><th>Type</th><th></th><th>Mô tả</th></tr></thead><tbody>
+      <tr><td class="k nw"><code>calendar_id</code></td><td class="nw">integer</td><td><span class="req y">Bắt buộc</span></td><td>Salon ID (từ <code>/salons</code>). Mỗi request lấy 1 salon.</td></tr>
+    </tbody></table></div>
+    <h4>Response</h4>
+    <p>HTTP <span class="st s2">200</span></p>
+    <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>data.salon.calendar_id</code></td><td class="nw">integer</td><td class="nw">—</td><td>Salon ID.</td></tr>
+      <tr><td class="nw"><code>data.salon.calendar_manager_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên quản lý nội bộ trên LME (管理名).</td></tr>
+      <tr><td class="nw"><code>data.salon.calendar_line_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên hiển thị phía LINE (店舗名).</td></tr>
+      <tr><td class="nw"><code>data.salon.enable_use_calendar</code></td><td class="nw">boolean</td><td class="nw">—</td><td><code>true</code> = salon đang bật.</td></tr>
+      <tr><td class="nw"><code>data.salon.use_course</code></td><td class="nw">boolean</td><td class="nw">—</td><td><code>true</code> = bật chức năng chọn dịch vụ.</td></tr>
+      <tr><td class="nw"><code>data.salon.use_staff</code></td><td class="nw">boolean</td><td class="nw">—</td><td><code>true</code> = bật chức năng chọn nhân viên (cùng giá trị với <code>/salons</code>).</td></tr>
+      <tr><td class="nw"><code>data.salon.setting_time_unit</code></td><td class="nw">integer</td><td class="nw">—</td><td>Đơn vị thời gian (phút) của slot đặt lịch (mặc định 30).</td></tr>
+      <tr><td class="nw"><code>data.salon.description_top</code></td><td class="nw">string</td><td class="nw">Có</td><td>Mô tả hiển thị đầu màn hình đặt lịch.</td></tr>
+      <tr><td class="nw"><code>data.salon.image_top</code></td><td class="nw">string</td><td class="nw">Có</td><td>URL ảnh đầu màn hình đặt lịch.</td></tr>
+      <tr><td class="nw"><code>data.salon.menus[]</code></td><td class="nw">array&lt;<a href="#obj-menugroup">MenuGroup</a>&gt;</td><td class="nw">—</td><td>Nhóm dịch vụ.</td></tr>
+      <tr><td class="nw"><code>data.salon.staff[]</code></td><td class="nw">array&lt;<a href="#obj-staff">Staff</a>&gt;</td><td class="nw">—</td><td>Nhân viên đang hiển thị trên trang đặt lịch.</td></tr>
+      <tr><td class="nw"><code>data.salon.forms[]</code></td><td class="nw">array&lt;<a href="#obj-booking-form-question">BookingFormQuestion</a>&gt;</td><td class="nw">—</td><td>Câu hỏi form khi đặt lịch.</td></tr>
+      <tr><td class="nw"><code>data.salon.booking_settings</code></td><td class="nw"><a href="#obj-booking-settings">BookingSettings</a></td><td class="nw">—</td><td>Cài đặt duyệt / huỷ + <code>limit_per_customer</code> + action / message theo sự kiện.</td></tr>
+      <tr><td class="nw"><code>data.salon.time_free.before_minutes</code></td><td class="nw">integer</td><td class="nw">—</td><td>Buffer trước booking (phút). <code>0</code> = không có.</td></tr>
+      <tr><td class="nw"><code>data.salon.time_free.after_minutes</code></td><td class="nw">integer</td><td class="nw">—</td><td>Buffer sau booking (phút). <code>0</code> = không có.</td></tr>
+      <tr><td class="nw"><code>data.salon.seasonal[]</code></td><td class="nw">array&lt;object&gt;</td><td class="nw">—</td><td>Khoảng ngày áp dụng cài đặt theo mùa — mỗi phần tử <code>{date_start, date_end}</code> (<code>YYYY-MM-DD</code>). Mảng rỗng nếu không dùng.</td></tr>
+      <tr><td class="nw"><code>data.salon.created_at</code></td><td class="nw">datetime</td><td class="nw">—</td><td>Ngày tạo.</td></tr>
+      <tr><td class="nw"><code>data.salon.updated_at</code></td><td class="nw">datetime</td><td class="nw">—</td><td>Ngày cập nhật.</td></tr>
+    </tbody></table></div>
+  <h4 id="obj-menugroup">Object <code>MenuGroup</code></h4>
+  <p>Sắp theo thứ tự nhóm. Dịch vụ không thuộc nhóm nào được gom vào <b>một nhóm cuối</b> có <code>menu_name = null</code>, <code>menu_image = null</code>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>menu_name</code></td><td class="nw">string</td><td class="nw">Có</td><td>Tên nhóm dịch vụ. <code>null</code> với nhóm dịch vụ chưa phân nhóm.</td></tr>
+      <tr><td class="nw"><code>menu_image</code></td><td class="nw">string</td><td class="nw">Có</td><td>URL ảnh nhóm dịch vụ.</td></tr>
+      <tr><td class="nw"><code>courses[]</code></td><td class="nw">array&lt;<a href="#obj-course">Course</a>&gt;</td><td class="nw">—</td><td>Dịch vụ trong nhóm (chưa xoá, gồm cả dịch vụ đang ẩn), sắp theo thứ tự trong nhóm.</td></tr>
+    </tbody></table></div>
+  <h4 id="obj-staff">Object <code>Staff</code></h4>
+  <p>Chỉ gồm nhân viên chưa xoá và đang hiển thị trên trang đặt lịch, sắp theo thứ tự cài đặt.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>id</code></td><td class="nw">integer</td><td class="nw">—</td><td>Staff ID.</td></tr>
+      <tr><td class="nw"><code>staff_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên nhân viên.</td></tr>
+      <tr><td class="nw"><code>staff_image</code></td><td class="nw">string</td><td class="nw">Có</td><td>URL ảnh nhân viên.</td></tr>
+      <tr><td class="nw"><code>staff_description</code></td><td class="nw">string</td><td class="nw">Có</td><td>Mô tả nhân viên.</td></tr>
+      <tr><td class="nw"><code>staff_bill</code></td><td class="nw">integer</td><td class="nw">—</td><td>Phụ thu chỉ định nhân viên (yên); <code>0</code> = không phụ thu.</td></tr>
+      <tr><td class="nw"><code>is_all_course</code></td><td class="nw">boolean</td><td class="nw">—</td><td><code>true</code> = phụ trách tất cả dịch vụ.</td></tr>
+      <tr><td class="nw"><code>course_ids</code></td><td class="nw">string</td><td class="nw">Có</td><td>ID dịch vụ phụ trách, nối bằng dấu phẩy (ví dụ <code>"349,538"</code>). Khi <code>is_all_course = true</code> field này vẫn có thể có giá trị — dùng <code>is_all_course</code> để xác định phạm vi.</td></tr>
+      <tr><td class="nw"><code>actions</code></td><td class="nw"><a href="#obj-item-am">ItemActions</a></td><td class="nw">Có</td><td>Action chạy khi khách chọn nhân viên này.</td></tr>
+      <tr><td class="nw"><code>messages</code></td><td class="nw"><a href="#obj-item-am">ItemMessages</a></td><td class="nw">Có</td><td>Message gửi khi khách chọn nhân viên này.</td></tr>
+    </tbody></table></div>
+    <h4>Lỗi riêng</h4>
+    <div class="tbl"><table><thead><tr><th>HTTP</th><th>code</th><th>message (ví dụ)</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr></thead><tbody>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Missing required parameter 'calendar_id'.</td><td>Không truyền param</td><td>Thêm <code>calendar_id</code></td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Parameter 'calendar_id' has an invalid format (expected a numeric value).</td><td>Truyền chuỗi hoặc nhiều ID dạng CSV</td><td>Truyền 1 ID số</td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Salon not found: 999</td><td>Salon không tồn tại, đã xoá hoặc thuộc bot khác</td><td>Làm mới danh sách qua <code>/salons</code></td></tr>
+    </tbody></table></div>
+    <h4>Ví dụ</h4>
+<pre class="http">GET /v1/salons/detail?calendar_id=278</pre>
+    <div class="codetabs" data-ex="salonDetail"><pre class="fallback"><code>curl -sS "https://api.lmes.jp/v1/salons/detail?calendar_id=278" \
+  -H "X-LME-API-KEY: $LME_API_KEY"</code></pre></div>
+<pre class="code"><code>{
+  "success": true,
+  "request_id": "req_20261204_6b7c8d9e",
+  "data": {
+    "salon": {
+      "calendar_id": 278,
+      "calendar_manager_name": "渋谷店",
+      "calendar_line_name": "ヘアサロンABC 渋谷店",
+      "enable_use_calendar": true,
+      "use_course": true,
+      "use_staff": true,
+      "setting_time_unit": 30,
+      "description_top": "トータルビューティーサロンです。お気軽にご予約ください。",
+      "image_top": "https://example.com/img/salon-top.jpg",
+      "menus": [
+        {
+          "menu_name": "カット",
+          "menu_image": "https://example.com/img/cut-menu.jpg",
+          "courses": [
+            {
+              "id": 349,
+              "course_name": "カット",
+              "system_name": "cut_basic",
+              "duration_minutes": 60,
+              "amount": 5000,
+              "course_image": "https://example.com/img/cut.jpg",
+              "course_description": "シャンプー・ブロー込み",
+              "visible": true,
+              "actions": {
+                "after_booking": [ { "type": "tag", "action": "add", "tag_ids": [201], "content": "タグ「カット予約」をつける" } ]
+              },
+              "messages": null
+            }
+          ]
+        },
+        {
+          "menu_name": null,
+          "menu_image": null,
+          "courses": [
+            {
+              "id": 538,
+              "course_name": "ヘッドスパ（無料体験）",
+              "system_name": "headspa_trial",
+              "duration_minutes": 30,
+              "amount": 0,
+              "course_image": null,
+              "course_description": null,
+              "visible": false,
+              "actions": null,
+              "messages": null
+            }
+          ]
+        }
+      ],
+      "staff": [
+        {
+          "id": 453,
+          "staff_name": "高橋",
+          "staff_image": "https://example.com/img/takahashi.jpg",
+          "staff_description": "10年の経験を持つスタイリスト",
+          "staff_bill": 1000,
+          "is_all_course": true,
+          "course_ids": "349,538",
+          "actions": {
+            "after_booking": [ { "type": "tag", "action": "add", "tag_ids": [202], "content": "タグ「指名:高橋」をつける" } ]
+          },
+          "messages": { "on_approve": "高橋が担当いたします。当日お待ちしております。" }
+        },
+        {
+          "id": 454,
+          "staff_name": "鈴木",
+          "staff_image": null,
+          "staff_description": null,
+          "staff_bill": 0,
+          "is_all_course": false,
+          "course_ids": "349",
+          "actions": null,
+          "messages": null
+        }
+      ],
+      "forms": [
+        { "id": 483, "form_type": "text", "question": "お名前を入力してください", "sub_question": null, "required": true, "options": null },
+        { "id": 913, "form_type": "textarea", "question": "ご要望・ご質問", "sub_question": null, "required": false, "options": null }
+      ],
+      "booking_settings": {
+        "approve_type": "admin",
+        "cancel_type": "auto",
+        "limit_per_customer": 1,
+        "actions": {
+          "on_auto_approve": null,
+          "on_request": [ { "type": "tag", "action": "add", "tag_ids": [203], "content": "タグ「予約申請中」をつける" } ],
+          "on_approve": [
+            { "type": "tag", "action": "remove", "tag_ids": [203], "content": "タグ「予約申請中」をはずす" },
+            { "type": "tag", "action": "add", "tag_ids": [204], "content": "タグ「予約確定」をつける" }
+          ],
+          "on_reject": null,
+          "on_auto_cancel": [ { "type": "tag", "action": "remove", "tag_ids": [204], "content": "タグ「予約確定」をはずす" } ],
+          "on_request_cancel": null,
+          "on_approve_cancel": null,
+          "on_reject_cancel": null
+        },
+        "messages": {
+          "on_auto_approve": null,
+          "on_request": "{name}様\n\n下記の通り、予約リクエストを受付いたしました。\n\n◇ 予約日時\n[SALON_CALENDAR_date_time]",
+          "on_approve": "{name}様\n\n下記の通り、予約リクエストを承認いたしました。\n\n◇ 予約日時\n[SALON_CALENDAR_date_time]",
+          "on_reject": "{name}様\n\n申し訳ございませんが、リクエストいただいた予約を受け付けることができませんでした。",
+          "on_auto_cancel": "{name}様\n\n下記の通り、キャンセルが完了いたしました。",
+          "on_request_cancel": null,
+          "on_approve_cancel": null,
+          "on_reject_cancel": null
+        }
+      },
+      "time_free": { "before_minutes": 10, "after_minutes": 0 },
+      "seasonal": [],
+      "created_at": "2025-03-01T09:00:00+09:00",
+      "updated_at": "2026-11-10T15:36:07+09:00"
+    }
+  }
+}</code></pre>
+  </div>
+</article>
+
+<!-- ---------------- GET /salons/work-schedules ---------------- -->
+<article class="ep" id="ep-salon-work-schedules">
+  <div class="ep-head"><span class="mtd get">GET</span><span class="ep-path">/v1/salons/work-schedules</span><h3>Lấy lịch làm việc của nhân viên</h3><span class="pill new">MỚI</span></div>
+  <div class="ep-body">
+    <div class="meta"><span>Scope: <b>read / full</b></span><span>Rate limit: <b>Đọc</b></span><span>Phân trang: <b>không</b> (tối đa 31 ngày / request)</span></div>
+    <p>Lấy giờ làm việc (勤務時間) theo ngày của nhân viên salon trong khoảng ngày — cùng dữ liệu với màn hình lịch làm việc nhân viên của app quản lý LME. Dùng kết hợp với <a href="#ep-salon-bookings">GET /salons/bookings</a> để xác định giờ còn trống trước khi gọi <a href="#ep-salon-booking-create">POST /salons/create-bookings</a>. Chỉ gồm nhân viên đang hiển thị trên trang đặt lịch. Sắp theo ngày, rồi theo nhân viên.</p>
+    <h4>HTTP request</h4><pre class="http">GET https://api.lmes.jp/v1/salons/work-schedules</pre>
+    <h4>Query parameter</h4>
+    <div class="tbl"><table><thead><tr><th>Parameter</th><th>Type</th><th></th><th>Mô tả</th><th>Khi bỏ trống</th></tr></thead><tbody>
+      <tr><td class="k nw"><code>calendar_id</code></td><td class="nw">integer</td><td><span class="req y">Bắt buộc</span></td><td>Salon ID (từ <code>/salons</code>).</td><td>—</td></tr>
+      <tr><td class="k nw"><code>from_date</code></td><td class="nw">date</td><td><span class="req n">Tuỳ chọn</span></td><td>Từ ngày (bao gồm), <code>YYYY-MM-DD</code>.</td><td>Hôm nay (giờ Nhật)</td></tr>
+      <tr><td class="k nw"><code>to_date</code></td><td class="nw">date</td><td><span class="req n">Tuỳ chọn</span></td><td>Đến ngày (bao gồm). Phải ≥ <code>from_date</code> và <code>to_date − from_date ≤ 30</code> ngày (tối đa 31 ngày tính cả 2 đầu).</td><td><code>from_date</code> + 30 ngày</td></tr>
+      <tr><td class="k nw"><code>staff_id</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Chỉ lấy lịch của nhân viên này (<code>staff[].id</code> của <code>/salons/detail</code>).</td><td>Mọi nhân viên</td></tr>
+    </tbody></table></div>
+    <h4>Response</h4>
+    <p>HTTP <span class="st s2">200</span></p>
+    <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>data.schedules[]</code></td><td class="nw">array&lt;<a href="#obj-workschedule">WorkSchedule</a>&gt;</td><td class="nw">—</td><td>Mỗi phần tử = 1 nhân viên × 1 ngày có giờ làm. Mảng rỗng khi không có.</td></tr>
+    </tbody></table></div>
+  <h4 id="obj-workschedule">Object <code>WorkSchedule</code></h4>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>date</code></td><td class="nw">date</td><td class="nw">—</td><td>Ngày, <code>YYYY-MM-DD</code>.</td></tr>
+      <tr><td class="nw"><code>staff_id</code></td><td class="nw">integer</td><td class="nw">—</td><td>Staff ID — dùng làm <code>staff_id</code> của <code>POST /salons/create-bookings</code>.</td></tr>
+      <tr><td class="nw"><code>staff_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên nhân viên. Salon loại 個人 (「1人で運営している（個人タイプ）」) có đúng 1 nhân viên do LME tự tạo, tên <code>"運営者"</code> (giống app).</td></tr>
+      <tr><td class="nw"><code>outside_season</code></td><td class="nw">boolean</td><td class="nw">—</td><td><code>true</code> = ngày nằm ngoài khoảng cài đặt theo mùa (<code>seasonal</code> của <code>/salons/detail</code>) khi salon dùng chức năng này.</td></tr>
+      <tr><td class="nw"><code>times[]</code></td><td class="nw">array&lt;object&gt;</td><td class="nw">—</td><td>Các khoảng giờ làm trong ngày, mỗi phần tử <code>{start_time, end_time}</code> (<code>HH:mm</code>), sắp theo giờ bắt đầu.</td></tr>
+    </tbody></table></div>
+    <h4>Cách tính giờ còn trống (phía client)</h4>
+    <ol>
+      <li>Lấy <code>times[]</code> của nhân viên trong ngày từ endpoint này. Ngày nghỉ (休業日) và ngày chưa cài giờ làm <b>không xuất hiện</b> — không đặt lịch vào các ngày này (POST trả 422 với ngày nghỉ).</li>
+      <li>Trừ các booking đang hiệu lực của nhân viên trong ngày (<code>GET /salons/bookings</code>, status <code>approved</code> / <code>admin_booked</code> / <code>request_cancel</code> — booking <code>request</code> chờ duyệt <b>không</b> chiếm giờ, giống cách LME tính giờ trống cho khách đặt qua LINE), mỗi booking cộng thêm buffer <code>time_free.before_minutes</code> / <code>after_minutes</code> của <code>/salons/detail</code>.</li>
+      <li>Độ dài khoảng cần đặt = <code>duration_minutes</code> của dịch vụ, làm tròn theo <code>setting_time_unit</code>.</li>
+    </ol>
+    <div class="warn"><b class="t">GIỚI HẠN</b><p>API không trả thời gian bị chặn từ Google カレンダー của nhân viên — khoảng giờ có vẻ trống vẫn có thể bị POST từ chối (422 「指定の時間帯はブロックされています」). App quản lý LME cũng không tính sẵn giờ trống; admin tự chọn giờ.</p></div>
+    <h4>Lỗi riêng</h4>
+    <div class="tbl"><table><thead><tr><th>HTTP</th><th>code</th><th>message (ví dụ)</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr></thead><tbody>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Missing required parameter 'calendar_id'.</td><td>Không truyền <code>calendar_id</code></td><td>Thêm param</td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Parameter 'staff_id' has an invalid format (expected a numeric value).</td><td><code>calendar_id</code>/<code>staff_id</code> không phải số nguyên</td><td>Truyền số nguyên</td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Salon not found: 999</td><td>Salon không tồn tại / đã xoá / thuộc bot khác</td><td>Làm mới qua <code>/salons</code></td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Staff not found: 999</td><td>Nhân viên không thuộc salon</td><td>Lấy ID từ <code>/salons/detail</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>from_date must be in format YYYY-MM-DD</td><td>Sai định dạng ngày (cả <code>to_date</code>)</td><td>Dùng <code>YYYY-MM-DD</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>from_date must be &lt;= to_date</td><td>Khoảng ngày đảo ngược</td><td>Đổi lại thứ tự</td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>Date range must not exceed 31 days</td><td><code>to_date − from_date</code> &gt; 30 ngày</td><td>Chia nhỏ khoảng ngày</td></tr>
+    </tbody></table></div>
+    <h4>Ví dụ</h4>
+<pre class="http">GET /v1/salons/work-schedules?calendar_id=278&amp;from_date=2026-12-12&amp;to_date=2026-12-13</pre>
+    <div class="codetabs" data-ex="salonWorkSchedules"><pre class="fallback"><code>curl -sS "https://api.lmes.jp/v1/salons/work-schedules?calendar_id=278&amp;from_date=2026-12-12&amp;to_date=2026-12-13" \
+  -H "X-LME-API-KEY: $LME_API_KEY"</code></pre></div>
+<pre class="code"><code>{
+  "success": true,
+  "request_id": "req_20261204_e5f6a7b8",
+  "data": {
+    "schedules": [
+      {
+        "date": "2026-12-12",
+        "staff_id": 453,
+        "staff_name": "高橋",
+        "outside_season": false,
+        "times": [ { "start_time": "10:00", "end_time": "14:00" }, { "start_time": "15:00", "end_time": "19:00" } ]
+      },
+      {
+        "date": "2026-12-12",
+        "staff_id": 454,
+        "staff_name": "鈴木",
+        "outside_season": false,
+        "times": [ { "start_time": "12:00", "end_time": "20:00" } ]
+      },
+      {
+        "date": "2026-12-13",
+        "staff_id": 454,
+        "staff_name": "鈴木",
+        "outside_season": false,
+        "times": [ { "start_time": "10:00", "end_time": "18:00" } ]
+      }
+    ]
+  }
+}</code></pre>
+    <p>Ngày 13/12 không có phần tử của 高橋 (staff 453) — nhân viên này nghỉ hoặc chưa cài giờ làm ngày đó.</p>
+  </div>
+</article>
+
+<!-- ---------------- GET /salons/bookings ---------------- -->
+<article class="ep" id="ep-salon-bookings">
+  <div class="ep-head"><span class="mtd get">GET</span><span class="ep-path">/v1/salons/bookings</span><h3>Lấy lịch sử booking của salon</h3></div>
+  <div class="ep-body">
+    <div class="meta"><span>Scope: <b>read / full</b></span><span>Rate limit: <b>Đọc</b></span><span>Phân trang: <b>pagination</b></span></div>
+    <p>Lấy lịch sử booking của 1 salon, có phân trang và lọc theo khoảng ngày — gồm dịch vụ, nhân viên, câu trả lời form và trạng thái thanh toán. Trả <b>mọi trạng thái</b> (gồm cả booking đã huỷ), không gồm booking đã xoá. Sắp theo ngày đặt lịch giảm dần, giờ bắt đầu giảm dần.</p>
+    <h4>HTTP request</h4><pre class="http">GET https://api.lmes.jp/v1/salons/bookings</pre>
+    <h4>Query parameter</h4>
+    <div class="tbl"><table><thead><tr><th>Parameter</th><th>Type</th><th></th><th>Mô tả</th><th>Khi bỏ trống</th></tr></thead><tbody>
+      <tr><td class="k nw"><code>calendar_id</code></td><td class="nw">integer</td><td><span class="req y">Bắt buộc</span></td><td>Salon ID (từ <code>/salons</code>).</td><td>—</td></tr>
+      <tr><td class="k nw"><code>from_date</code></td><td class="nw">date</td><td><span class="req n">Tuỳ chọn</span></td><td>Lọc theo ngày diễn ra của booking (<code>booking_date</code>) từ ngày này (bao gồm), <code>YYYY-MM-DD</code>.</td><td>Không giới hạn đầu</td></tr>
+      <tr><td class="k nw"><code>to_date</code></td><td class="nw">date</td><td><span class="req n">Tuỳ chọn</span></td><td>Lọc theo ngày diễn ra của booking đến ngày này (bao gồm), <code>YYYY-MM-DD</code>. Phải ≥ <code>from_date</code>.</td><td>Không giới hạn cuối</td></tr>
+      <tr><td class="k nw"><code>page</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Trang cần lấy, từ 1.</td><td>1</td></tr>
+      <tr><td class="k nw"><code>limit</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Số booking/trang, 1–500.</td><td>100</td></tr>
+    </tbody></table></div>
+    <p><code>from_date</code> / <code>to_date</code> lọc theo <b>ngày diễn ra</b> của booking, không phải ngày khách đặt (<code>created_at</code>). Booking qua nửa đêm được lọc theo <b>ngày bắt đầu</b> — ví dụ booking <code>2026-12-12 22:00 ~ 翌01:00</code> không xuất hiện khi <code>from_date = 2026-12-13</code>.</p>
+    <h4>Response</h4>
+    <p>HTTP <span class="st s2">200</span></p>
+    <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>data.bookings[]</code></td><td class="nw">array&lt;<a href="#obj-salonbooking">SalonBooking</a>&gt;</td><td class="nw">—</td><td>Booking của trang hiện tại. Mảng rỗng khi không có kết quả.</td></tr>
+      <tr><td class="nw"><code>data.warnings</code></td><td class="nw">array&lt;string&gt;</td><td class="nw">—</td><td>Chỉ xuất hiện khi có cảnh báo (<code>limit_clamped</code>).</td></tr>
+      <tr><td class="nw"><code>pagination</code></td><td class="nw">Pagination</td><td class="nw">—</td><td><code>total_items</code> = số booking khớp điều kiện (mọi status).</td></tr>
+    </tbody></table></div>
+  <h4 id="obj-salonbooking">Object <code>SalonBooking</code></h4>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>id</code></td><td class="nw">integer</td><td class="nw">—</td><td>Booking ID.</td></tr>
+      <tr><td class="nw"><code>course_id</code></td><td class="nw">integer</td><td class="nw">Có</td><td>ID dịch vụ. <code>null</code> nếu không chỉ định dịch vụ (LME lưu <code>0</code> hoặc trống đều trả <code>null</code>).</td></tr>
+      <tr><td class="nw"><code>course_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên <b>hiện tại</b> của dịch vụ. Không chỉ định dịch vụ → <code>"指定なし"</code>. Khi dịch vụ bị xoá, LME xoá luôn mọi booking của dịch vụ đó nên booking này không còn được trả về.</td></tr>
+      <tr><td class="nw"><code>staff_id</code></td><td class="nw">integer</td><td class="nw">Có</td><td>ID nhân viên. <code>null</code> nếu không chỉ định nhân viên (LME lưu <code>0</code> hoặc trống đều trả <code>null</code>).</td></tr>
+      <tr><td class="nw"><code>staff_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên <b>hiện tại</b> của nhân viên. Không chỉ định nhân viên → <code>"指定なし"</code>; salon loại 個人 → <code>"運営者"</code>. Khi nhân viên bị xoá, LME xoá luôn mọi booking của nhân viên đó nên booking này không còn được trả về.</td></tr>
+      <tr><td class="nw"><code>booking_date</code></td><td class="nw">string</td><td class="nw">—</td><td>Ngày + giờ bắt đầu ~ kết thúc, <code>YYYY-MM-DD HH:mm ~ HH:mm</code>. Booking qua nửa đêm ghi <code>翌</code> trước giờ kết thúc, giống LME: <code>2026-12-12 22:00 ~ 翌01:00</code>. Ngày trong chuỗi là ngày bắt đầu.</td></tr>
+      <tr><td class="nw"><code>lmessage_friend_id</code></td><td class="nw">integer</td><td class="nw">Có</td><td>Friend ID của LME. <code>null</code> nếu booking không gắn với friend.</td></tr>
+      <tr><td class="nw"><code>line_friend_id</code></td><td class="nw">string</td><td class="nw">Có</td><td>LINE user ID. <code>null</code> nếu booking không gắn với friend.</td></tr>
+      <tr><td class="nw"><code>user_name</code></td><td class="nw">string</td><td class="nw">Có</td><td>Có gắn friend → tên LINE <b>hiện tại</b> của friend; không gắn friend → tên nhập khi đặt lịch.</td></tr>
+      <tr><td class="nw"><code>status</code></td><td class="nw">string</td><td class="nw">—</td><td>Trạng thái booking — xem <a href="#enum-booking-status">6.1</a>.</td></tr>
+      <tr><td class="nw"><code>payment_status</code></td><td class="nw">string</td><td class="nw">—</td><td>Trạng thái thanh toán — xem <a href="#enum-payment-status">6.2</a>.</td></tr>
+      <tr><td class="nw"><code>payment_method</code></td><td class="nw">string</td><td class="nw">—</td><td>Cách thanh toán khách chọn: <code>prepaid</code> = 事前決済 (thanh toán trước online) / <code>on_site</code> = 現地決済 (thanh toán tại salon). Booking <code>on_site</code> + <code>payment_status = unpaid</code> là trạng thái bình thường (LME hiển thị 「現地決済」), không phải khách chưa trả online. Booking admin đặt hộ luôn là <code>prepaid</code> + <code>no_bill</code>.</td></tr>
+      <tr><td class="nw"><code>payment_amount</code></td><td class="nw">integer</td><td class="nw">Có</td><td>Tổng tiền của booking (yên) = giá dịch vụ + phụ thu nhân viên (<code>staff_bill</code>) — phụ thu chỉ cộng khi nhân viên được chỉ định lúc đặt; booking do hệ thống tự phân công nhân viên <b>không</b> cộng <code>staff_bill</code>. Có giá trị kể cả khi chưa thanh toán. <code>null</code> nếu không có dữ liệu.</td></tr>
+      <tr><td class="nw"><code>form_answers[]</code></td><td class="nw">array&lt;<a href="#obj-booking-form-answer">BookingFormAnswer</a>&gt;</td><td class="nw">—</td><td>Câu trả lời form khi đặt lịch. Mảng rỗng nếu không có.</td></tr>
+      <tr><td class="nw"><code>created_at</code></td><td class="nw">datetime</td><td class="nw">—</td><td>Thời điểm tạo booking.</td></tr>
+    </tbody></table></div>
+    <h4>Lỗi riêng</h4>
+    <div class="tbl"><table><thead><tr><th>HTTP</th><th>code</th><th>message (ví dụ)</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr></thead><tbody>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Missing required parameter 'calendar_id'.</td><td>Không truyền <code>calendar_id</code></td><td>Thêm param</td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Parameter 'calendar_id' has an invalid format (expected a numeric value).</td><td><code>calendar_id</code>/<code>page</code>/<code>limit</code> không phải số nguyên</td><td>Truyền số nguyên</td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>limit must be a positive integer (1..500), got: 0</td><td><code>limit</code> ≤ 0</td><td>Dùng 1–500</td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Salon not found: 999</td><td>Salon không tồn tại / đã xoá / thuộc bot khác</td><td>Làm mới danh sách qua <code>/salons</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>from_date must be in format YYYY-MM-DD</td><td>Sai định dạng ngày (cả <code>to_date</code>)</td><td>Dùng <code>YYYY-MM-DD</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>from_date must be &lt;= to_date</td><td>Khoảng ngày đảo ngược</td><td>Đổi lại thứ tự</td></tr>
+    </tbody></table></div>
+    <h4>Ví dụ</h4>
+<pre class="http">GET /v1/salons/bookings?calendar_id=278&amp;from_date=2026-11-01&amp;to_date=2026-11-30&amp;page=1&amp;limit=100</pre>
+    <div class="codetabs" data-ex="salonBookings"><pre class="fallback"><code>curl -sS "https://api.lmes.jp/v1/salons/bookings?calendar_id=278&amp;from_date=2026-11-01&amp;to_date=2026-11-30&amp;page=1&amp;limit=100" \
+  -H "X-LME-API-KEY: $LME_API_KEY"</code></pre></div>
+<pre class="code"><code>{
+  "success": true,
+  "request_id": "req_20261204_7c8d9e0f",
+  "data": {
+    "bookings": [
+      {
+        "id": 8846,
+        "course_id": 349,
+        "course_name": "カット",
+        "staff_id": null,
+        "staff_name": "指定なし",
+        "booking_date": "2026-11-28 12:30 ~ 13:30",
+        "lmessage_friend_id": 12345,
+        "line_friend_id": "U1a2b3c4d5e6f708192a3b4c5d6e7f809",
+        "user_name": "田中太郎",
+        "status": "approved",
+        "payment_status": "paid",
+        "payment_method": "prepaid",
+        "payment_amount": 5000,
+        "form_answers": [
+          { "question": "お名前を入力してください", "answer": "田中 太郎" },
+          { "question": "ご要望・ご質問", "answer": "" }
+        ],
+        "created_at": "2026-11-26T19:27:22+09:00"
+      },
+      {
+        "id": 8845,
+        "course_id": 349,
+        "course_name": "カット",
+        "staff_id": 453,
+        "staff_name": "高橋",
+        "booking_date": "2026-11-27 10:00 ~ 11:00",
+        "lmessage_friend_id": 12346,
+        "line_friend_id": "U2b3c4d5e6f708192a3b4c5d6e7f8091a",
+        "user_name": "佐藤花子",
+        "status": "request",
+        "payment_status": "unpaid",
+        "payment_method": "on_site",
+        "payment_amount": 6000,
+        "form_answers": [
+          { "question": "お名前を入力してください", "answer": "佐藤 花子" },
+          { "question": "ご要望・ご質問", "answer": "前髪は短めでお願いします" }
+        ],
+        "created_at": "2026-11-26T19:26:59+09:00"
+      }
+    ]
+  },
+  "pagination": { "page": 1, "limit": 100, "total_items": 2, "total_pages": 1, "has_next": false }
+}</code></pre>
+    <p>Booking <code>8845</code> có <code>payment_amount = 6000</code> = giá dịch vụ カット 5000 + phụ thu chỉ định nhân viên 高橋 (<code>staff_bill</code> 1000).</p>
+  </div>
+</article>
+
+<!-- ---------------- POST /salons/create-bookings ---------------- -->
+<article class="ep" id="ep-salon-booking-create">
+  <div class="ep-head"><span class="mtd post">POST</span><span class="ep-path">/v1/salons/create-bookings</span><h3>Tạo booking cho salon</h3><span class="pill new">MỚI</span></div>
+  <div class="ep-body">
+    <div class="meta"><span>Scope: <b>full</b></span><span>Rate limit: <b>Ghi (60/phút)</b></span><span>Idempotency: <b>hỗ trợ</b></span></div>
+    <p>Tạo 1 booking cho salon theo ngày + giờ bắt đầu / kết thúc, với tư cách <b>admin đặt hộ</b> (管理者予約) — cùng hành vi với chức năng 予約を追加 trên app / màn hình quản lý của LME. Booking được tạo ở trạng thái <code>admin_booked</code>, <code>payment_status = no_bill</code>.</p>
+    <div class="warn"><b class="t">CÓ TÁC DỤNG PHỤ</b><p>Khi <code>run_actions = true</code>, LME chạy action và gửi message tự động của dịch vụ / nhân viên hoặc salon tới friend (xem "Cách hoạt động" bên dưới) — message đã gửi không thể thu hồi. <b>Kể cả khi <code>run_actions = false</code></b>, action gắn với lựa chọn của friend info vẫn chạy và リマインド vẫn được đăng ký (giống admin đặt hộ trên LME). Luôn dùng <code>Idempotency-Key</code> khi có retry.</p></div>
+    <h4>HTTP request</h4><pre class="http">POST https://api.lmes.jp/v1/salons/create-bookings</pre>
+    <h4>Request header</h4>
+    <div class="tbl"><table><thead><tr><th>Header</th><th></th><th>Mô tả</th></tr></thead><tbody>
+      <tr><td class="nw"><code>X-LME-API-KEY</code></td><td><span class="req y">Bắt buộc</span></td><td>Key scope <code>full</code>.</td></tr>
+      <tr><td class="nw"><code>Content-Type</code></td><td><span class="req y">Bắt buộc</span></td><td><code>application/json</code></td></tr>
+      <tr><td class="nw"><code>Idempotency-Key</code></td><td><span class="req c">Khuyến nghị</span></td><td>≤ 100 ký tự (tài liệu gốc 2.9). Bỏ trống → không chống tạo trùng.</td></tr>
+    </tbody></table></div>
+    <h4>Request body</h4>
+    <div class="tbl"><table><thead><tr><th>Field</th><th>Type</th><th></th><th>Mô tả</th><th>Khi bỏ trống</th></tr></thead><tbody>
+      <tr><td class="k nw"><code>calendar_id</code></td><td class="nw">integer</td><td><span class="req y">Bắt buộc</span></td><td>Salon ID (từ <code>/salons</code>).</td><td>400</td></tr>
+      <tr><td class="k nw"><code>booking_date</code></td><td class="nw">date</td><td><span class="req y">Bắt buộc</span></td><td>Ngày đặt lịch, <code>YYYY-MM-DD</code>, giờ Nhật.</td><td>400</td></tr>
+      <tr><td class="k nw"><code>start_time</code></td><td class="nw">string</td><td><span class="req y">Bắt buộc</span></td><td>Giờ bắt đầu <code>HH:mm</code> (<code>00:00</code>–<code>23:59</code>; <code>24:00</code> → 422). Không bắt buộc theo bước <code>setting_time_unit</code> — giống admin đặt hộ trên LME.</td><td>400</td></tr>
+      <tr><td class="k nw"><code>end_time</code></td><td class="nw">string</td><td><span class="req y">Bắt buộc</span></td><td>Giờ kết thúc <code>HH:mm</code>. <code>end_time</code> &lt; <code>start_time</code> → booking kết thúc vào <b>ngày hôm sau</b> (ví dụ <code>22:00</code> ~ <code>01:00</code>), giống admin đặt hộ trên LME. <code>end_time</code> = <code>start_time</code> → <span class="st s4">422</span> (LME sẽ hiểu thành booking 24 giờ; API chặn để tránh gửi nhầm).</td><td>400</td></tr>
+      <tr><td class="k nw"><code>course_id</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Dịch vụ (<code>menus[].courses[].id</code> của <code>/salons/detail</code>).</td><td>Không chỉ định dịch vụ (<code>course_name = "指定なし"</code>)</td></tr>
+      <tr><td class="k nw"><code>staff_id</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Nhân viên (<code>staff[].id</code> của <code>/salons/detail</code>). Nhận cả nhân viên đang ẩn trên trang đặt lịch (giống admin đặt hộ trên LME). Salon loại 個人 → luôn gán nhân viên 「運営者」 và <b>bỏ qua</b> giá trị gửi lên (kể cả ID không tồn tại — không trả 404).</td><td>Không chỉ định nhân viên (response <code>staff_id = null</code>)</td></tr>
+      <tr><td class="k nw"><code>selected_friend_type</code></td><td class="nw">string</td><td><span class="req y">Bắt buộc</span></td><td><code>friend</code> → chỉ định friend bằng <code>lmessage_friend_id</code>; <code>guest</code> → khách không phải friend, nhập tên bằng <code>user_name</code>. Quy tắc giống <a href="#ep-lesson-booking-create">POST /lesson-calendars/create-bookings</a> (<a href="#enum-selected-friend-type">6.6</a>).</td><td>400</td></tr>
+      <tr><td class="k nw"><code>lmessage_friend_id</code></td><td class="nw">integer</td><td><span class="req c">Có điều kiện</span></td><td>Friend được đặt lịch. <b>Bắt buộc</b> khi <code>selected_friend_type = friend</code>; <b>không gửi</b> khi <code>guest</code>.</td><td><code>friend</code> → 400</td></tr>
+      <tr><td class="k nw"><code>user_name</code></td><td class="nw">string</td><td><span class="req c">Có điều kiện</span></td><td>Tên khách, tối đa 255 ký tự (vượt → 422). <b>Bắt buộc</b> khi <code>selected_friend_type = guest</code>; <b>không gửi</b> khi <code>friend</code>.</td><td><code>guest</code> → 400</td></tr>
+      <tr><td class="k nw"><code>form_answers</code></td><td class="nw">array&lt;<a href="#obj-booking-form-answer-input">BookingFormAnswerInput</a>&gt;</td><td><span class="req n">Tuỳ chọn</span></td><td>Câu trả lời cho <code>forms[]</code> của <code>/salons/detail</code>. Câu hỏi bắt buộc phải có câu trả lời.</td><td>Không lưu câu trả lời</td></tr>
+      <tr><td class="k nw"><code>run_actions</code></td><td class="nw">boolean</td><td><span class="req n">Tuỳ chọn</span></td><td><code>true</code> → chạy action và gửi message tự động như khi admin đặt hộ với 「アクションを実行する」. Chỉ có tác dụng khi <code>selected_friend_type = friend</code> (bỏ qua với <code>guest</code>).</td><td><code>false</code></td></tr>
+    </tbody></table></div>
+    <h4>Cách hoạt động</h4>
+    <ul>
+      <li><b>Trạng thái</b>: <code>status = admin_booked</code>, <code>payment_status = no_bill</code>, <code>payment_method = prepaid</code>, <code>payment_amount</code> = giá dịch vụ + phụ thu của nhân viên <b>được chỉ định trong request</b> (<code>staff_bill</code>). Nhân viên do hệ thống tự phân công không cộng phụ thu.</li>
+      <li><b>Kiểm tra lịch</b>: từ chối nếu nhân viên được chỉ định có ngày nghỉ (休業日) vào ngày đặt (hoặc ngày hôm sau với booking qua nửa đêm), hoặc khung giờ — tính cả buffer time — trùng thời gian bị chặn từ Google カレンダー của nhân viên. Không chỉ định nhân viên thì bỏ qua bước kiểm tra ngày nghỉ.</li>
+      <li><b>Thứ tự kiểm tra</b>: field bắt buộc / kiểu dữ liệu (400) → salon / dịch vụ / nhân viên / friend thuộc bot (404) → giá trị input, gồm <code>form_answers</code> (422) → ngày nghỉ (422) → thời gian bị chặn từ Google (422). Gặp lỗi đầu tiên thì trả lỗi đó; booking chỉ được tạo khi qua hết.</li>
+      <li><b>Không kiểm tra</b> giờ làm việc của nhân viên, trùng với booking LME khác, và <code>limit_per_customer</code> — giống admin đặt hộ trên LME (màn hình LME ghi rõ admin 「本来予約ができない日時やコースの組み合わせでも強制的に予約が可能」). Booking tạo qua API vẫn được tính vào <code>limit_per_customer</code> khi khách tự đặt qua LINE sau đó. Xác định giờ trống trước bằng <a href="#ep-salon-work-schedules">/salons/work-schedules</a> + <a href="#ep-salon-bookings">GET /salons/bookings</a> — cách này không chống được đặt trùng khi có nhiều request cùng lúc (xem <a href="#diff-confirm">7.4</a>).</li>
+      <li><b>Action và message tự động</b> (chỉ khi <code>run_actions = true</code> và khách là friend):
+        <ul>
+          <li>Chạy <b>cả</b> <code>after_booking</code> của dịch vụ <b>và</b> của nhân viên (<a href="#obj-item-am">ItemActions / ItemMessages</a>) nếu có cài — cộng dồn, không cái nào đè cái nào.</li>
+          <li>Chỉ khi cả dịch vụ lẫn nhân viên đều không cài gì → chạy cài đặt của salon (<code>booking_settings</code>): <code>approve_type = auto</code> → <code>on_auto_approve</code>; <code>approve_type = admin</code> → <code>on_approve</code>.</li>
+          <li>Hạn mức gửi gói Free: giống <a href="#ep-lesson-booking-create">POST Lesson</a> — hết hạn mức thì booking vẫn tạo, message không gửi, action vẫn chạy.</li>
+        </ul></li>
+      <li><b>Tự phân công nhân viên</b>: salon có cài phân công khi khách không chỉ định (ngẫu nhiên hoặc theo thứ tự cài đặt) mà request không có <code>staff_id</code> → booking được tạo với <code>staff_id = null</code>, response trả ngay. Hệ thống phân công <b>sau</b> (job chạy nền qua hàng đợi, không có thời gian cố định): chọn nhân viên đang hiển thị trên trang đặt lịch và còn trống giờ. Sau khi phân công xong mới chạy action / message (nếu <code>run_actions = true</code>), リマインド, đồng bộ Google カレンダー / スプレッドシート. Không có nhân viên phù hợp → <code>staff_id</code> giữ <code>null</code>, action / message vẫn được gửi. Đọc lại <code>GET /salons/bookings</code> để biết nhân viên được phân công.</li>
+      <li><b>Friend info</b>: giống <a href="#ep-lesson-booking-create">POST /lesson-calendars/create-bookings</a> — cùng điều kiện ghi / bỏ qua, và action gắn với lựa chọn friend info chạy không phụ thuộc <code>run_actions</code>.</li>
+      <li><b>Nhắc lịch</b>: với booking có friend, リマインド của salon được đăng ký — không phụ thuộc <code>run_actions</code>.</li>
+      <li><b>Friend đã chặn</b>: giống <a href="#ep-lesson-booking-create">POST Lesson</a> — vẫn tạo được booking.</li>
+      <li><b>Khác</b>: ghi lịch sử booking (管理者予約), đồng bộ Google カレンダー / スプレッドシート nếu salon có cài, tạo thông báo trên app LME.</li>
+    </ul>
+    <h4>Response</h4>
+    <p>HTTP <span class="st s2">200</span> — trả <code>data.booking</code>.</p>
+    <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>data.booking</code></td><td class="nw"><a href="#obj-salonbooking">SalonBooking</a></td><td class="nw">—</td><td>Booking vừa tạo — cùng cấu trúc với phần tử của <code>GET /salons/bookings</code>.</td></tr>
+    </tbody></table></div>
+    <h4>Lỗi riêng</h4>
+    <div class="tbl"><table><thead><tr><th>HTTP</th><th>code</th><th>message (ví dụ)</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr></thead><tbody>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>booking_date is required.</td><td>Thiếu <code>calendar_id</code> / <code>booking_date</code> / <code>start_time</code> / <code>end_time</code> / <code>selected_friend_type</code>; hoặc thiếu <code>lmessage_friend_id</code> / <code>user_name</code> theo <code>selected_friend_type</code> (cùng message với POST Lesson)</td><td>Thêm field</td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Salon not found: 999</td><td>Salon không tồn tại / đã xoá / thuộc bot khác</td><td>Làm mới qua <code>/salons</code></td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Course not found: 999</td><td>Dịch vụ không thuộc salon hoặc đã xoá</td><td>Lấy ID từ <code>/salons/detail</code></td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Staff not found: 999</td><td>Nhân viên không thuộc salon hoặc đã xoá</td><td>Lấy ID từ <code>/salons/detail</code></td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Friend not found</td><td><code>lmessage_friend_id</code> không tồn tại hoặc thuộc bot khác</td><td>Kiểm tra lại qua <code>/friends</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>booking_date must be in format YYYY-MM-DD</td><td>Sai định dạng ngày; <code>start_time</code>/<code>end_time</code> không phải <code>HH:mm</code> hợp lệ (gồm <code>24:00</code>)</td><td>Sửa định dạng</td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>end_time must be different from start_time.</td><td><code>end_time</code> = <code>start_time</code></td><td>Sửa giờ kết thúc</td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>selected_friend_type must be one of: friend, guest</td><td><code>selected_friend_type</code> sai giá trị hoặc gửi kèm field của loại còn lại — cùng các lỗi 422 của <a href="#ep-lesson-booking-create">POST /lesson-calendars/create-bookings</a></td><td>Xem <a href="#enum-selected-friend-type">6.6</a></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>指定された日時には休業日が設定されています。休業日に予約を追加することはできませんので、休業日設定を削除してください。</td><td>Nhân viên được chỉ định nghỉ vào ngày đặt (hoặc ngày hôm sau với booking qua nửa đêm)</td><td>Đổi ngày / nhân viên</td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>指定の時間帯はブロックされています。予約時間を変更してください。</td><td>Trùng thời gian bị chặn từ Google カレンダー (tính cả buffer time)</td><td>Đổi giờ</td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>form_answers[0].form_id 999 does not belong to this salon.</td><td>Câu hỏi không thuộc salon</td><td>Lấy ID từ <code>/salons/detail</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>Required question is not answered: form_id 483</td><td>Thiếu câu trả lời cho câu hỏi bắt buộc</td><td>Bổ sung <code>form_answers</code></td></tr>
+      <tr><td class="nw">400 / 422</td><td class="nw">—</td><td>(cùng message với POST Lesson)</td><td><code>answer</code> sai kiểu (400) / không thuộc <code>options</code>, <code>form_id</code> trùng, <code>user_name</code> quá 255 ký tự (422)</td><td>Xem <a href="#ep-lesson-booking-create">POST Lesson</a></td></tr>
+    </tbody></table></div>
+    <h4>Ví dụ</h4>
+<pre class="http">POST /v1/salons/create-bookings
+Idempotency-Key: salon-278-20261212-1030-12346</pre>
+    <div class="codetabs" data-ex="salonBookingCreate"><pre class="fallback"><code>curl -sS -X POST "https://api.lmes.jp/v1/salons/create-bookings" \
+  -H "X-LME-API-KEY: $LME_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: salon-278-20261212-1030-12346" \
+  -d '{"calendar_id":278,"booking_date":"2026-12-12","start_time":"10:30","end_time":"11:30","course_id":349,"staff_id":453,"selected_friend_type":"friend","lmessage_friend_id":12346,"form_answers":[{"form_id":483,"answer":"佐藤 花子"}],"run_actions":true}'</code></pre></div>
+<pre class="code"><code>{
+  "success": true,
+  "request_id": "req_20261204_b2c3d4e5",
+  "data": {
+    "booking": {
+      "id": 8861,
+      "course_id": 349,
+      "course_name": "カット",
+      "staff_id": 453,
+      "staff_name": "高橋",
+      "booking_date": "2026-12-12 10:30 ~ 11:30",
+      "lmessage_friend_id": 12346,
+      "line_friend_id": "U2b3c4d5e6f708192a3b4c5d6e7f8091a",
+      "user_name": "佐藤花子",
+      "status": "admin_booked",
+      "payment_status": "no_bill",
+      "payment_method": "prepaid",
+      "payment_amount": 6000,
+      "form_answers": [
+        { "question": "お名前を入力してください", "answer": "佐藤 花子" },
+        { "question": "ご要望・ご質問", "answer": "" }
+      ],
+      "created_at": "2026-12-04T15:24:10+09:00"
+    }
+  }
+}</code></pre>
+    <p><span class="exlabel">Ví dụ 2</span> Trùng thời gian bị chặn:</p>
+<pre class="code"><code>HTTP/1.1 422
+{
+  "success": false,
+  "request_id": "req_20261204_c3d4e5f6",
+  "error": { "code": "validation_error", "message": "指定の時間帯はブロックされています。予約時間を変更してください。" }
+}</code></pre>
+  </div>
+</article>
+
+<!-- ---------------- GET /forms/responses ---------------- -->
+<article class="ep" id="ep-form-responses">
+  <div class="ep-head"><span class="mtd get">GET</span><span class="ep-path">/v1/forms/responses</span><h3>Lấy danh sách câu trả lời form</h3><span class="pill new">MỚI</span></div>
+  <div class="ep-body">
+    <div class="meta"><span>Scope: <b>read / full</b></span><span>Rate limit: <b>Đọc (300/phút)</b></span><span>Phân trang: <b>pagination</b></span></div>
+    <p>Lấy danh sách câu trả lời (回答) của 1 form (回答フォーム), có phân trang — dùng để đồng bộ dữ liệu khảo sát / đăng ký sang CRM, hoặc tra câu trả lời của 1 friend. Không gồm câu trả lời đã xoá. Sắp theo thời điểm trả lời <b>mới nhất trước</b> (cùng thời điểm thì ID giảm dần).</p>
+    <h4>HTTP request</h4><pre class="http">GET https://api.lmes.jp/v1/forms/responses</pre>
+    <h4>Query parameter</h4>
+    <div class="tbl"><table><thead><tr><th>Parameter</th><th>Type</th><th></th><th>Mô tả</th><th>Khi bỏ trống</th></tr></thead><tbody>
+      <tr><td class="k nw"><code>form_id</code></td><td class="nw">integer</td><td><span class="req y">Bắt buộc</span></td><td>ID form (回答フォーム). Mỗi request lấy câu trả lời của 1 form.</td><td>—</td></tr>
+      <tr><td class="k nw"><code>lmessage_friend_id</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Chỉ lấy câu trả lời của friend này. Friend không tồn tại / thuộc bot khác → 404.</td><td>Mọi friend</td></tr>
+      <tr><td class="k nw"><code>from_date</code></td><td class="nw">date</td><td><span class="req n">Tuỳ chọn</span></td><td>Lọc theo ngày trả lời (<code>answered_at</code>) từ ngày này (bao gồm), <code>YYYY-MM-DD</code>, giờ Nhật.</td><td>Không giới hạn đầu</td></tr>
+      <tr><td class="k nw"><code>to_date</code></td><td class="nw">date</td><td><span class="req n">Tuỳ chọn</span></td><td>Lọc theo ngày trả lời đến ngày này (bao gồm). Phải ≥ <code>from_date</code>.</td><td>Không giới hạn cuối</td></tr>
+      <tr><td class="k nw"><code>page</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Trang cần lấy, từ 1.</td><td>1</td></tr>
+      <tr><td class="k nw"><code>limit</code></td><td class="nw">integer</td><td><span class="req n">Tuỳ chọn</span></td><td>Số câu trả lời/trang, 1–500.</td><td>100</td></tr>
+    </tbody></table></div>
+    <p>Các filter khác nhau kết hợp <b>AND</b>. Mỗi lần friend gửi form là 1 câu trả lời riêng — form cho phép trả lời nhiều lần thì 1 friend có thể có nhiều phần tử.</p>
+    <h4>Response</h4>
+    <p>HTTP <span class="st s2">200</span></p>
+    <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>data.form_id</code></td><td class="nw">integer</td><td class="nw">—</td><td>ID form.</td></tr>
+      <tr><td class="nw"><code>data.form_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên quản lý của form trên LME (フォーム名).</td></tr>
+      <tr><td class="nw"><code>data.responses[]</code></td><td class="nw">array&lt;<a href="#obj-formresponse">FormResponse</a>&gt;</td><td class="nw">—</td><td>Câu trả lời của trang hiện tại. Mảng rỗng khi không có kết quả.</td></tr>
+      <tr><td class="nw"><code>data.warnings</code></td><td class="nw">array&lt;string&gt;</td><td class="nw">—</td><td>Chỉ xuất hiện khi có cảnh báo (<code>limit_clamped</code>).</td></tr>
+      <tr><td class="nw"><code>pagination</code></td><td class="nw">Pagination</td><td class="nw">—</td><td><code>total_items</code> = tổng số câu trả lời khớp điều kiện (không phải số phần tử của trang hiện tại).</td></tr>
+    </tbody></table></div>
+  <h4 id="obj-formresponse">Object <code>FormResponse</code></h4>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>id</code></td><td class="nw">integer</td><td class="nw">—</td><td>ID câu trả lời (回答ID).</td></tr>
+      <tr><td class="nw"><code>lmessage_friend_id</code></td><td class="nw">integer</td><td class="nw">—</td><td>Friend ID của LME của người trả lời.</td></tr>
+      <tr><td class="nw"><code>line_friend_id</code></td><td class="nw">string</td><td class="nw">Có</td><td>LINE user ID. <code>null</code> nếu không còn dữ liệu friend.</td></tr>
+      <tr><td class="nw"><code>line_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên LINE <b>hiện tại</b> của friend. Chuỗi rỗng <code>""</code> nếu không lấy được.</td></tr>
+      <tr><td class="nw"><code>answers[]</code></td><td class="nw">array&lt;<a href="#obj-formansweritem">FormAnswerItem</a>&gt;</td><td class="nw">—</td><td>Câu trả lời từng câu hỏi, theo thứ tự lưu tại thời điểm trả lời (snapshot). Mảng rỗng nếu không có dữ liệu.</td></tr>
+      <tr><td class="nw"><code>duration_seconds</code></td><td class="nw">integer</td><td class="nw">Có</td><td>Thời gian friend dùng để trả lời (giây), tính từ lúc mở form đến lúc gửi. <code>null</code> nếu không ghi nhận được.</td></tr>
+      <tr><td class="nw"><code>answered_at</code></td><td class="nw">datetime</td><td class="nw">—</td><td>Thời điểm gửi câu trả lời.</td></tr>
+    </tbody></table></div>
+  <h4 id="obj-formansweritem">Object <code>FormAnswerItem</code></h4>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>question</code></td><td class="nw">string</td><td class="nw">—</td><td>Tiêu đề câu hỏi tại thời điểm trả lời — trùng với tên cột khi tải CSV câu trả lời trên LME. Không đổi khi câu hỏi được sửa sau đó.</td></tr>
+      <tr><td class="nw"><code>field_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên hệ thống của câu hỏi trong form (ví dụ <code>text_1</code>, <code>select_3</code>, <code>date_time</code>). Dùng để phân biệt 2 câu hỏi trùng tiêu đề; không phải giá trị hiển thị.</td></tr>
+      <tr><td class="nw"><code>value</code></td><td class="nw">string | array&lt;string&gt; | object</td><td class="nw">Có</td><td>Giá trị trả lời, nguyên trạng như LME lưu: câu hỏi nhập chữ → string; chọn nhiều → array&lt;string&gt;; ngày giờ → object. <code>null</code> hoặc <code>""</code> nếu bỏ trống câu không bắt buộc.</td></tr>
+    </tbody></table></div>
+    <div class="warn"><b class="t">LƯU Ý KHI ĐỌC <code>value</code></b><p>Kiểu của <code>value</code> phụ thuộc loại câu hỏi và có thể khác nhau giữa các câu trả lời cùng form (ví dụ form đã sửa câu hỏi). Hãy kiểm tra kiểu trước khi xử lý (string / mảng / object) và bỏ qua phần tử không nhận dạng được thay vì báo lỗi.</p></div>
+    <div class="prop"><b class="t">CẦN WSSJ XÁC NHẬN TRƯỚC KHI GỬI</b><p>Đối chiếu dữ liệu thật của <code>form_answer_result.data</code> cho các điểm: ① câu hỏi chọn (<code>select_*</code>) lưu <b>nhãn</b> hay <b>value</b> của lựa chọn — file CSV của LME đổi value → nhãn, API có nên làm giống không; ② dạng object của câu hỏi ngày giờ (<code>date_time</code>); ③ câu hỏi upload file / ảnh (<code>friend_info_file</code>) lưu đường dẫn tương đối — API có trả URL đầy đủ không; ④ câu hỏi chọn lịch sự kiện (<code>event_*</code>) lưu ID — có đổi sang tên sự kiện như màn hình thông báo của app LME không. Xem <a href="#diff-confirm">7.3</a>.</p></div>
+    <h4>Lỗi riêng</h4>
+    <div class="tbl"><table><thead><tr><th>HTTP</th><th>code</th><th>message (ví dụ)</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr></thead><tbody>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Missing required parameter 'form_id'.</td><td>Không truyền <code>form_id</code></td><td>Thêm param</td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>Parameter 'form_id' has an invalid format (expected a numeric value).</td><td><code>form_id</code>/<code>lmessage_friend_id</code>/<code>page</code>/<code>limit</code> không phải số nguyên</td><td>Truyền số nguyên</td></tr>
+      <tr><td class="nw">400</td><td class="nw"><code>invalid_request</code></td><td>limit must be a positive integer (1..500), got: 0</td><td><code>limit</code> ≤ 0</td><td>Dùng 1–500</td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Form not found: 999</td><td>Form không tồn tại, đã xoá hoặc thuộc bot khác</td><td>Kiểm tra lại <code>form_id</code></td></tr>
+      <tr><td class="nw">404</td><td class="nw"><code>not_found</code></td><td>Friend not found</td><td><code>lmessage_friend_id</code> không tồn tại hoặc thuộc bot khác</td><td>Kiểm tra lại ID qua <code>/friends</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>from_date must be in format YYYY-MM-DD</td><td>Sai định dạng ngày (cả <code>to_date</code>)</td><td>Dùng <code>YYYY-MM-DD</code></td></tr>
+      <tr><td class="nw">422</td><td class="nw"><code>validation_error</code></td><td>from_date must be &lt;= to_date</td><td>Khoảng ngày đảo ngược</td><td>Đổi lại thứ tự</td></tr>
+    </tbody></table></div>
+    <h4>Ví dụ</h4>
+<pre class="http">GET /v1/forms/responses?form_id=3101&amp;from_date=2026-11-01&amp;to_date=2026-11-30&amp;page=1&amp;limit=100</pre>
+    <div class="codetabs" data-ex="formResponses"><pre class="fallback"><code>curl -sS "https://api.lmes.jp/v1/forms/responses?form_id=3101&amp;from_date=2026-11-01&amp;to_date=2026-11-30&amp;page=1&amp;limit=100" \
+  -H "X-LME-API-KEY: $LME_API_KEY"</code></pre></div>
+<pre class="code"><code>{
+  "success": true,
+  "request_id": "req_20261204_8d9e0f1a",
+  "data": {
+    "form_id": 3101,
+    "form_name": "セミナー申込フォーム",
+    "responses": [
+      {
+        "id": 90012,
+        "lmessage_friend_id": 12345,
+        "line_friend_id": "U1a2b3c4d5e6f708192a3b4c5d6e7f809",
+        "line_name": "田中太郎",
+        "answers": [
+          { "question": "お名前", "field_name": "text_1", "value": "田中 太郎" },
+          { "question": "メールアドレス", "field_name": "text_2", "value": "tanaka.taro@example.co.jp" },
+          { "question": "参加希望の回", "field_name": "select_3", "value": "12月10日（水）19:00〜" },
+          { "question": "興味のあるテーマ", "field_name": "select_4", "value": ["集客", "LINE広告"] },
+          { "question": "ご質問があればご記入ください", "field_name": "textarea_5", "value": "" }
+        ],
+        "duration_seconds": 125,
+        "answered_at": "2026-11-21T20:14:03+09:00"
+      },
+      {
+        "id": 90007,
+        "lmessage_friend_id": 12346,
+        "line_friend_id": "U2b3c4d5e6f708192a3b4c5d6e7f8091a",
+        "line_name": "佐藤花子",
+        "answers": [
+          { "question": "お名前", "field_name": "text_1", "value": "佐藤 花子" },
+          { "question": "メールアドレス", "field_name": "text_2", "value": "sato.hanako@example.co.jp" },
+          { "question": "参加希望の回", "field_name": "select_3", "value": "12月12日（金）13:00〜" },
+          { "question": "興味のあるテーマ", "field_name": "select_4", "value": ["リピート施策"] },
+          { "question": "ご質問があればご記入ください", "field_name": "textarea_5", "value": "録画視聴は可能ですか？" }
+        ],
+        "duration_seconds": 98,
+        "answered_at": "2026-11-18T09:02:47+09:00"
+      }
+    ]
+  },
+  "pagination": { "page": 1, "limit": 100, "total_items": 2, "total_pages": 1, "has_next": false }
+}</code></pre>
+    <p><span class="exlabel">Ví dụ 2</span> Câu trả lời của 1 friend — dùng khi CRM cần xem friend 12345 đã gửi form này những lần nào:</p>
+<pre class="http">GET /v1/forms/responses?form_id=3101&amp;lmessage_friend_id=12345</pre>
+    <p><span class="exlabel">Ví dụ 3</span> Form không tồn tại hoặc thuộc bot khác:</p>
+<pre class="code"><code>HTTP/1.1 404
+{
+  "success": false,
+  "request_id": "req_20261204_9e0f1a2b",
+  "error": { "code": "not_found", "message": "Form not found: 999" }
+}</code></pre>
+  </div>
+</article>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="objects">
+  <h2>5. Object dùng chung</h2>
+  <p class="lead">Các object dưới đây xuất hiện ở cả Lesson và Salon với cùng cấu trúc. Các endpoint ở mục 4 tham chiếu về đây.</p>
+
+  <h3 id="obj-action">5.1 <code>Action</code> — action tự động</h3>
+  <p>Một action LME được chạy tự động (gắn tag, gửi template, bắt đầu scenario…). <code>type</code> + <code>action</code> cho biết <b>làm gì</b>; các field ID (<code>tag_ids</code>, <code>scenario_id</code>…) cho biết <b>đối tượng</b>. Tên field và giá trị dùng chung từ vựng với request <code>POST /v1/do_action</code> (tài liệu gốc mục 6) — action đọc được ở đây có thể gửi lại nguyên dạng cho <code>/do_action</code> với các type mà <code>/do_action</code> hỗ trợ. <code>content</code> là câu mô tả tiếng Nhật để hiển thị — không parse <code>content</code> để lấy dữ liệu.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>type</code></td><td class="nw">string</td><td class="nw">—</td><td>Loại action — xem bảng giá trị bên dưới.</td></tr>
+      <tr><td class="nw"><code>action</code></td><td class="nw">string</td><td class="nw">Có</td><td>Thao tác — giá trị theo từng <code>type</code>.</td></tr>
+      <tr><td class="nw"><code>tag_ids</code></td><td class="nw">array&lt;integer&gt;</td><td class="nw">—</td><td><code>tag</code>: ID các tag được gắn / gỡ.</td></tr>
+      <tr><td class="nw"><code>scenario_id</code></td><td class="nw">integer</td><td class="nw">—</td><td><code>scenario</code> (<code>start</code> / <code>resume</code>): ID scenario.</td></tr>
+      <tr><td class="nw"><code>start_from</code></td><td class="nw">integer</td><td class="nw">—</td><td><code>scenario</code> (<code>resume</code>): chạy lại từ ngày thứ N.</td></tr>
+      <tr><td class="nw"><code>handling_status_id</code></td><td class="nw">integer</td><td class="nw">—</td><td><code>handling_status</code> (<code>attach</code>): ID trạng thái xử lý.</td></tr>
+      <tr><td class="nw"><code>field_id</code></td><td class="nw">integer</td><td class="nw">—</td><td><code>friend_info</code>: ID friend info field (số âm = field built-in).</td></tr>
+      <tr><td class="nw"><code>value</code></td><td class="nw">string</td><td class="nw">—</td><td><code>friend_info</code> (<code>set</code> / <code>point_replace</code> / <code>point_plus</code> / <code>point_minus</code>): giá trị ghi vào — field SELECT là nhãn lựa chọn, field POINT là số điểm. Không có khi cài điểm ngẫu nhiên (khoảng điểm xem ở <code>content</code>).</td></tr>
+      <tr><td class="nw"><code>template_id</code></td><td class="nw">integer</td><td class="nw">—</td><td><code>template</code>: ID template được gửi.</td></tr>
+      <tr><td class="nw"><code>richmenu_id</code></td><td class="nw">integer</td><td class="nw">—</td><td><code>richmenu</code> (<code>show</code>): ID rich menu được hiển thị.</td></tr>
+      <tr><td class="nw"><code>content</code></td><td class="nw">string</td><td class="nw">—</td><td>Mô tả nội dung action (tên tag / template / scenario… đã được resolve).</td></tr>
+    </tbody></table></div>
+  <p>Field ID chỉ xuất hiện khi áp dụng cho <code>type</code> / <code>action</code> tương ứng (giống request <code>/do_action</code>). Type ngoài bảng dưới (nếu có) trả nguyên tên type của LME, <code>action = null</code>.</p>
+  <div class="tbl"><table><thead><tr><th><code>type</code></th><th><code>action</code></th><th>Field kèm theo</th><th>Mẫu <code>content</code></th></tr></thead><tbody>
+    <tr><td class="nw"><code>tag</code></td><td><code>add</code> / <code>remove</code></td><td><code>tag_ids</code></td><td><code>タグ「予約確定」をつける</code> / <code>タグ「予約確定」をはずす</code> (nhiều tag nối bằng <code>, </code>)</td></tr>
+    <tr><td class="nw"><code>scenario</code></td><td><code>start</code> / <code>stop</code> / <code>resume</code></td><td><code>scenario_id</code> (start, resume); <code>start_from</code> (resume)</td><td><code>ステップ「新規登録フォロー」を開始</code> / <code>ステップ停止</code> / <code>ステップ「新規登録フォロー」を3日目から再開</code></td></tr>
+    <tr><td class="nw"><code>friend_info</code></td><td><code>set</code> / <code>clear</code> / <code>today</code> / <code>point_replace</code> / <code>point_plus</code> / <code>point_minus</code> / <code>point_clear</code></td><td><code>field_id</code>; <code>value</code> (set, point_replace/plus/minus)</td><td><code>友だち情報「来店回数」に「1」を登録</code> / <code>友だち情報「来店回数」に1をプラス</code> / <code>友だち情報「来店回数」の登録情報を削除</code></td></tr>
+    <tr><td class="nw"><code>handling_status</code></td><td><code>attach</code> / <code>detach</code></td><td><code>handling_status_id</code> (attach)</td><td><code>対応ステータス「対応中」をつける</code> / <code>対応ステータス外す</code></td></tr>
+    <tr><td class="nw"><code>block</code></td><td><code>block</code> / <code>unblock</code> / <code>hide</code> / <code>show</code></td><td>—</td><td><code>ブロックする</code> / <code>ブロック解除</code> / <code>非表示にする</code> / <code>再表示する</code></td></tr>
+    <tr><td class="nw"><code>favorite</code></td><td><code>add</code> / <code>remove</code></td><td>—</td><td><code>ブックマークつける</code> / <code>ブックマーク外す</code></td></tr>
+    <tr><td class="nw"><code>template</code></td><td><code>send</code></td><td><code>template_id</code></td><td><code>テンプレート「予約確定のご案内」を送信</code></td></tr>
+    <tr><td class="nw"><code>text</code></td><td><code>send</code></td><td>—</td><td><code>テキスト「ご予約ありがとうございます」を送信</code> (cắt 50 ký tự + <code>...</code>)</td></tr>
+    <tr><td class="nw"><code>richmenu</code></td><td><code>show</code> / <code>hide</code></td><td><code>richmenu_id</code> (show)</td><td><code>リッチメニュー「会員メニュー」を表示</code> / <code>リッチメニュー表示を停止</code></td></tr>
+    <tr><td class="nw"><code>remind</code></td><td><code>start</code> / <code>stop</code></td><td>—</td><td><code>リマインド「前日通知」を開始</code> / <code>リマインド「前日通知」を停止</code></td></tr>
+  </tbody></table></div>
+  <div class="note"><b class="t">CHỈ Ở CHIỀU ĐỌC</b><p><code>template</code>, <code>text</code>, <code>richmenu</code>, <code>remind</code> chỉ xuất hiện khi đọc — <code>/do_action</code> hiện không nhận các type này.</p></div>
+<pre class="code"><code>[
+  { "type": "tag", "action": "add", "tag_ids": [111], "content": "タグ「予約確定」をつける" },
+  { "type": "tag", "action": "remove", "tag_ids": [111, 113], "content": "タグ「予約確定, キャンセル申請中」をはずす" },
+  { "type": "scenario", "action": "resume", "scenario_id": 12812, "start_from": 3, "content": "ステップ「新規登録フォロー」を3日目から再開" },
+  { "type": "friend_info", "action": "point_plus", "field_id": 5010, "value": "1", "content": "友だち情報「来店回数」に1をプラス" },
+  { "type": "template", "action": "send", "template_id": 7004, "content": "テンプレート「予約確定のご案内」を送信" }
+]</code></pre>
+
+  <h3 id="obj-item-am">5.2 <code>ItemActions</code> / <code>ItemMessages</code> — action và message theo khoá học / nhân viên</h3>
+  <p>Field <code>actions</code> và <code>messages</code> của <a href="#obj-course">Course</a> và <a href="#obj-staff">Staff</a>. Chia theo 2 thời điểm: sau khi đặt lịch xong và khi booking được duyệt. Key nào chưa cài thì <b>không xuất hiện</b>; nếu cả 2 key đều chưa cài thì field là <code>null</code>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>actions.after_booking</code></td><td class="nw">array&lt;<a href="#obj-action">Action</a>&gt;</td><td class="nw">—</td><td>Chạy sau khi khách đặt lịch xong. Vắng nếu chưa cài.</td></tr>
+      <tr><td class="nw"><code>actions.on_approve</code></td><td class="nw">array&lt;<a href="#obj-action">Action</a>&gt;</td><td class="nw">—</td><td>Chạy khi booking được duyệt. Vắng nếu chưa cài.</td></tr>
+      <tr><td class="nw"><code>messages.after_booking</code></td><td class="nw">string</td><td class="nw">—</td><td>Message gửi sau khi khách đặt lịch xong. Vắng nếu chưa cài.</td></tr>
+      <tr><td class="nw"><code>messages.on_approve</code></td><td class="nw">string</td><td class="nw">—</td><td>Message gửi khi booking được duyệt. Vắng nếu chưa cài.</td></tr>
+    </tbody></table></div>
+<pre class="code"><code>"actions": {
+  "after_booking": [ { "type": "tag", "action": "add", "tag_ids": [112], "content": "タグ「Morning受講」をつける" } ]
+},
+"messages": {
+  "after_booking": "{name}様\nレッスンのご予約ありがとうございます。"
+}</code></pre>
+
+  <h3 id="obj-course">5.3 <code>Course</code> — khoá học (Lesson) / dịch vụ (Salon)</h3>
+  <p>Dùng trong <code>data.calendar.courses[]</code> (Lesson) và <code>data.salon.menus[].courses[]</code> (Salon). Trả cả course đang ẩn trên trang đặt lịch (xem <code>visible</code>).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>id</code></td><td class="nw">integer</td><td class="nw">—</td><td>Course ID.</td></tr>
+      <tr><td class="nw"><code>course_name</code></td><td class="nw">string</td><td class="nw">—</td><td>Tên hiển thị cho end user.</td></tr>
+      <tr><td class="nw"><code>system_name</code></td><td class="nw">string</td><td class="nw">Có</td><td>Tên quản lý nội bộ.</td></tr>
+      <tr><td class="nw"><code>duration_minutes</code></td><td class="nw">integer</td><td class="nw">—</td><td>Thời lượng (phút).</td></tr>
+      <tr><td class="nw"><code>amount</code></td><td class="nw">integer</td><td class="nw">Có</td><td>Giá (yên). <code>0</code> = miễn phí; <code>null</code> = chưa cài giá.</td></tr>
+      <tr><td class="nw"><code>course_image</code></td><td class="nw">string</td><td class="nw">Có</td><td>URL ảnh.</td></tr>
+      <tr><td class="nw"><code>course_description</code></td><td class="nw">string</td><td class="nw">Có</td><td>Mô tả.</td></tr>
+      <tr><td class="nw"><code>visible</code></td><td class="nw">boolean</td><td class="nw">—</td><td><code>true</code> = hiển thị trên trang đặt lịch.</td></tr>
+      <tr><td class="nw"><code>actions</code></td><td class="nw"><a href="#obj-item-am">ItemActions</a></td><td class="nw">Có</td><td>Action chạy khi khách chọn khoá học / dịch vụ này.</td></tr>
+      <tr><td class="nw"><code>messages</code></td><td class="nw"><a href="#obj-item-am">ItemMessages</a></td><td class="nw">Có</td><td>Message gửi khi khách chọn khoá học / dịch vụ này.</td></tr>
+    </tbody></table></div>
+
+  <h3 id="obj-booking-form-question">5.4 <code>BookingFormQuestion</code> — câu hỏi form khi đặt lịch</h3>
+  <p>Dùng trong <code>data.calendar.forms[]</code> và <code>data.salon.forms[]</code>. Sắp theo thứ tự hiển thị; không gồm câu hỏi đã xoá. Đây là form gắn với màn hình đặt lịch — khác với form 回答フォーム của <a href="#ep-form-responses">/forms/responses</a>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>id</code></td><td class="nw">integer</td><td class="nw">—</td><td>ID câu hỏi.</td></tr>
+      <tr><td class="nw"><code>form_type</code></td><td class="nw">string</td><td class="nw">—</td><td>Loại câu hỏi — xem <a href="#enum-form-type">6.3</a>.</td></tr>
+      <tr><td class="nw"><code>question</code></td><td class="nw">string</td><td class="nw">—</td><td>Nội dung câu hỏi.</td></tr>
+      <tr><td class="nw"><code>sub_question</code></td><td class="nw">string</td><td class="nw">Có</td><td>Câu hỏi phụ / ghi chú.</td></tr>
+      <tr><td class="nw"><code>required</code></td><td class="nw">boolean</td><td class="nw">—</td><td><code>true</code> = bắt buộc trả lời.</td></tr>
+      <tr><td class="nw"><code>options</code></td><td class="nw">string</td><td class="nw">Có</td><td>Lựa chọn của <code>radio</code> / <code>checkbox</code>, trả nguyên trạng chuỗi lưu trong LME. <code>null</code> với <code>text</code> / <code>textarea</code> / <code>datetime</code>.</td></tr>
+    </tbody></table></div>
+
+  <h3 id="obj-booking-settings">5.5 <code>BookingSettings</code> — cài đặt duyệt / huỷ và action / message theo sự kiện</h3>
+  <p>Dùng trong <code>data.calendar.booking_settings</code> và <code>data.salon.booking_settings</code>. Field <code>limit_per_customer</code> chỉ có ở Salon.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>approve_type</code></td><td class="nw">string</td><td class="nw">Có</td><td>Cách xác nhận booking — xem <a href="#enum-approve-cancel">6.4</a>. <code>null</code> nếu chưa có cài đặt.</td></tr>
+      <tr><td class="nw"><code>cancel_type</code></td><td class="nw">string</td><td class="nw">Có</td><td>Cách xử lý huỷ — xem <a href="#enum-approve-cancel">6.4</a>. <code>null</code> nếu chưa có cài đặt.</td></tr>
+      <tr><td class="nw"><code>limit_per_customer</code></td><td class="nw">integer</td><td class="nw">—</td><td><b>Chỉ Salon.</b> Số booking tối đa mỗi khách; <code>0</code> = không giới hạn. Chỉ áp dụng khi khách tự đặt qua LINE (đếm booking sắp tới có status <code>approved</code> / <code>admin_booked</code> / <code>request_cancel</code>, gồm cả booking admin đặt hộ). <code>POST /salons/create-bookings</code> không bị chặn bởi giới hạn này.</td></tr>
+      <tr><td class="nw"><code>actions</code></td><td class="nw">object</td><td class="nw">—</td><td>Luôn đủ 8 key sự kiện (<a href="#enum-booking-event">6.5</a>). Mỗi value là array&lt;<a href="#obj-action">Action</a>&gt;, hoặc <code>null</code> nếu chưa cài.</td></tr>
+      <tr><td class="nw"><code>messages</code></td><td class="nw">object</td><td class="nw">—</td><td>Cùng 8 key với <code>actions</code>. Mỗi value là message text (nguyên trạng, gồm placeholder), hoặc <code>null</code> nếu chưa cài.</td></tr>
+    </tbody></table></div>
+
+  <h3 id="obj-booking-form-answer">5.6 <code>BookingFormAnswer</code> — câu trả lời form khi đặt lịch</h3>
+  <p>Dùng trong <code>bookings[].form_answers[]</code> của cả Lesson và Salon. Câu trả lời được lưu kèm booking tại thời điểm đặt (snapshot) — không đổi khi câu hỏi được sửa sau đó.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Có thể null</th><th>Mô tả</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>question</code></td><td class="nw">string</td><td class="nw">—</td><td>Nội dung câu hỏi tại thời điểm đặt lịch.</td></tr>
+      <tr><td class="nw"><code>answer</code></td><td class="nw">string</td><td class="nw">—</td><td>Câu trả lời. Chuỗi rỗng <code>""</code> nếu khách bỏ trống câu không bắt buộc — kể cả với booking tạo qua POST: câu không gửi trong <code>form_answers</code> vẫn có mặt với <code>answer = ""</code>, nên response của POST và GET giống nhau.</td></tr>
+    </tbody></table></div>
+  <p>Booking không có dữ liệu form → <code>form_answers</code> là mảng rỗng <code>[]</code>.</p>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="enums">
+  <h2>6. Bảng giá trị</h2>
+
+  <h3 id="enum-booking-status">6.1 <code>status</code> của booking</h3>
+  <div class="tbl"><table><thead><tr><th>Giá trị</th><th>Ý nghĩa</th><th>Tính vào <code>stats</code></th></tr></thead><tbody>
+    <tr><td class="nw"><code>request</code></td><td>Đang chờ admin duyệt.</td><td>—</td></tr>
+    <tr><td class="nw"><code>approved</code></td><td>Đã xác nhận (gồm cả booking được xác nhận tự động).</td><td><code>total_bookings</code></td></tr>
+    <tr><td class="nw"><code>admin_booked</code></td><td>Admin đặt hộ từ màn hình quản lý.</td><td><code>total_bookings</code></td></tr>
+    <tr><td class="nw"><code>request_cancel</code></td><td>Khách đang yêu cầu huỷ.</td><td><code>total_bookings</code></td></tr>
+    <tr><td class="nw"><code>full_slot</code></td><td><b>Chỉ có ở Lesson.</b> Khung giờ đã đầy — khách đăng ký nhận thông báo khi có chỗ trống (通知受取希望). <b>Không</b> phải booking đã xác nhận. Salon không có chức năng này nên <code>/salons/bookings</code> không trả giá trị này.</td><td>—</td></tr>
+    <tr><td class="nw"><code>cancelled</code></td><td>Khách đã huỷ.</td><td><code>total_cancels</code></td></tr>
+    <tr><td class="nw"><code>admin_cancelled</code></td><td>Admin huỷ.</td><td><code>total_cancels</code></td></tr>
+    <tr><td class="nw"><code>denied</code></td><td>Admin từ chối.</td><td>—</td></tr>
+    <tr><td class="nw"><code>unknown</code></td><td>Giá trị LME ngoài danh sách trên.</td><td>—</td></tr>
+  </tbody></table></div>
+
+  <h3 id="enum-payment-status">6.2 <code>payment_status</code></h3>
+  <div class="tbl"><table><thead><tr><th>Giá trị</th><th>Ý nghĩa</th></tr></thead><tbody>
+    <tr><td class="nw"><code>unpaid</code></td><td>Chưa thanh toán.</td></tr>
+    <tr><td class="nw"><code>paid</code></td><td>Đã thanh toán.</td></tr>
+    <tr><td class="nw"><code>no_bill</code></td><td>Không tính tiền.</td></tr>
+    <tr><td class="nw"><code>refunded</code></td><td>Đã hoàn tiền.</td></tr>
+    <tr><td class="nw"><code>unknown</code></td><td>Giá trị LME ngoài danh sách trên.</td></tr>
+  </tbody></table></div>
+  <p>Salon: đọc kèm <code>payment_method</code> của <a href="#obj-salonbooking">SalonBooking</a>. Khách chọn 現地決済 (<code>payment_method = on_site</code>) có <code>payment_status = unpaid</code> cho tới khi salon ghi nhận đã thu tiền — không phải khách chưa thanh toán online.</p>
+
+  <h3 id="enum-form-type">6.3 <code>form_type</code> (<code>BookingFormQuestion</code>)</h3>
+  <div class="tbl"><table><thead><tr><th>Giá trị</th><th>Ý nghĩa</th><th><code>options</code></th></tr></thead><tbody>
+    <tr><td class="nw"><code>text</code></td><td>Nhập 1 dòng</td><td><code>null</code></td></tr>
+    <tr><td class="nw"><code>textarea</code></td><td>Nhập nhiều dòng</td><td><code>null</code></td></tr>
+    <tr><td class="nw"><code>radio</code></td><td>Chọn 1</td><td>chuỗi lựa chọn</td></tr>
+    <tr><td class="nw"><code>checkbox</code></td><td>Chọn nhiều</td><td>chuỗi lựa chọn</td></tr>
+    <tr><td class="nw"><code>datetime</code></td><td>Ngày giờ</td><td><code>null</code></td></tr>
+    <tr><td class="nw"><code>unknown</code></td><td>Giá trị LME ngoài danh sách trên</td><td>nguyên trạng</td></tr>
+  </tbody></table></div>
+
+  <h3 id="enum-approve-cancel">6.4 <code>approve_type</code> / <code>cancel_type</code></h3>
+  <div class="tbl"><table><thead><tr><th>Field</th><th>Giá trị</th><th>Ý nghĩa</th></tr></thead><tbody>
+    <tr><td class="nw" rowspan="2"><code>approve_type</code></td><td class="nw"><code>auto</code></td><td>Tự động xác nhận.</td></tr>
+    <tr><td class="nw"><code>admin</code></td><td>Cần admin duyệt.</td></tr>
+    <tr><td class="nw" rowspan="3"><code>cancel_type</code></td><td class="nw"><code>auto</code></td><td>Huỷ ngay khi khách yêu cầu.</td></tr>
+    <tr><td class="nw"><code>admin</code></td><td>Cần admin duyệt huỷ.</td></tr>
+    <tr><td class="nw"><code>no_cancel</code></td><td>Khách không tự huỷ được.</td></tr>
+  </tbody></table></div>
+
+  <h3 id="enum-booking-event">6.5 Key sự kiện của <code>BookingSettings</code></h3>
+  <div class="tbl"><table><thead><tr><th>Key</th><th>Thời điểm</th></tr></thead><tbody>
+    <tr><td class="nw"><code>on_auto_approve</code></td><td>Booking được xác nhận tự động (<code>approve_type = auto</code>).</td></tr>
+    <tr><td class="nw"><code>on_request</code></td><td>Khách gửi yêu cầu đặt lịch (<code>approve_type = admin</code>).</td></tr>
+    <tr><td class="nw"><code>on_approve</code></td><td>Admin duyệt yêu cầu đặt lịch.</td></tr>
+    <tr><td class="nw"><code>on_reject</code></td><td>Admin từ chối yêu cầu đặt lịch.</td></tr>
+    <tr><td class="nw"><code>on_auto_cancel</code></td><td>Booking bị huỷ ngay (<code>cancel_type = auto</code>).</td></tr>
+    <tr><td class="nw"><code>on_request_cancel</code></td><td>Khách gửi yêu cầu huỷ (<code>cancel_type = admin</code>).</td></tr>
+    <tr><td class="nw"><code>on_approve_cancel</code></td><td>Admin duyệt yêu cầu huỷ.</td></tr>
+    <tr><td class="nw"><code>on_reject_cancel</code></td><td>Admin từ chối yêu cầu huỷ.</td></tr>
+  </tbody></table></div>
+
+  <h3 id="enum-selected-friend-type">6.6 <code>selected_friend_type</code> (POST tạo booking)</h3>
+  <p>Dùng cho <a href="#ep-lesson-booking-create">POST /lesson-calendars/create-bookings</a> và <a href="#ep-salon-booking-create">POST /salons/create-bookings</a>. Tương ứng mục 「追加するお客様」 (Lesson) / 「予約を追加するお客様」 (Salon) khi admin đặt hộ trên LME.</p>
+  <div class="tbl"><table><thead><tr><th>Giá trị</th><th>Ý nghĩa</th><th><code>lmessage_friend_id</code></th><th><code>user_name</code></th><th><code>run_actions</code></th></tr></thead><tbody>
+    <tr><td class="nw"><code>friend</code></td><td>Khách là friend của bot (LME: 「エルメ上に表示されている」). Booking gắn với friend; <code>user_name</code> của response = tên LINE của friend.</td><td><span class="req y">Bắt buộc</span></td><td>Không gửi (→ 422)</td><td>Có tác dụng</td></tr>
+    <tr><td class="nw"><code>guest</code></td><td>Khách không phải friend (LME: 「LINE公式アカウントに友だち追加していない」「または、エルメ上に表示されていない」 — admin nhập tên khách). Booking không gắn friend — <code>lmessage_friend_id</code> / <code>line_friend_id</code> của response là <code>null</code>.</td><td>Không gửi (→ 422)</td><td><span class="req y">Bắt buộc</span></td><td>Bỏ qua</td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="diff-mcp">
+  <h2>7. Khác với MCP &amp; điểm cần xác nhận</h2>
+  <p class="lead">7 endpoint GET có MCP tool tương ứng và dùng chung logic; <code>/lesson-calendars/receptions</code>, <code>/salons/work-schedules</code> và 2 endpoint POST dựa theo API của app quản lý LME (mục 7.3). Tên field, cấu trúc object, giá trị enum và cách tính thống kê giữ nguyên như MCP, trừ các điểm dưới đây. Mục này dành cho WSSJ khi triển khai — có thể bỏ khi gửi bản cuối cho Missiona.</p>
+  <div class="tbl"><table><thead><tr><th>Endpoint</th><th>MCP tool tương ứng</th></tr></thead><tbody>
+    <tr><td class="nw"><code>/lesson-calendars</code> / <code>/lesson-calendars/detail</code> / <code>/lesson-calendars/bookings</code></td><td><code>list_lesson_calendars</code> / <code>get_lesson_calendar_detail</code> / <code>get_lesson_calendar_bookings</code></td></tr>
+    <tr><td class="nw"><code>/salons</code> / <code>/salons/detail</code> / <code>/salons/bookings</code></td><td><code>list_salons</code> / <code>get_salon_detail</code> / <code>get_salon_bookings</code></td></tr>
+    <tr><td class="nw"><code>/forms/responses</code></td><td><code>get_form_responses</code></td></tr>
+  </tbody></table></div>
+
+  <h3 id="diff-booking">7.1 Lesson &amp; Salon booking</h3>
+  <ol>
+    <li>Bỏ param <code>bot_id</code> (suy từ API key).</li>
+    <li>Đổi <code>id</code> cấp calendar / salon → <code>calendar_id</code>, dùng chung tên cho cả Lesson và Salon — cả output lẫn param input (MCP salon dùng <code>salon_ids</code> / <code>salon_id</code>).</li>
+    <li>Endpoint detail nhận <b>1 ID</b> và trả object đơn <code>data.calendar</code> / <code>data.salon</code> (MCP nhận CSV nhiều ID, trả mảng).</li>
+    <li>Filter <code>calendar_manager_names</code> truyền dạng CSV (MCP: <code>calendar_names</code> dạng array); key kết quả không khớp đổi thành <code>not_found_calendar_manager_names</code>.</li>
+    <li>Thống nhất tên field giữa Lesson và Salon: tên quản lý nội bộ → <code>calendar_manager_name</code> (MCP: Lesson <code>calendar_name</code> / Salon <code>manager_name</code>); tên hiển thị phía LINE → <code>calendar_line_name</code> (MCP: Lesson <code>line_name</code> / Salon <code>calendar_name</code>).</li>
+    <li>API list có phân trang <code>page</code> / <code>limit</code> (MCP trả toàn bộ).</li>
+    <li>API bookings dùng khối <code>pagination</code> chuẩn (MCP trả <code>total</code> / <code>page</code> / <code>limit</code> / <code>total_pages</code> phẳng).</li>
+    <li>Object Action trả <code>action</code> + ID đích theo cùng từ vựng với <code>POST /v1/do_action</code> (MCP trả <code>id</code>, <code>action_id</code>, <code>data</code> mã hoá nội bộ); type <code>bookmark</code> của MCP trả là <code>favorite</code>.</li>
+    <li>Salon <code>stats</code>: <code>total_bookings</code> chỉ đếm booking đang hiệu lực (MCP đếm mọi status) và thêm <code>total_cancels</code> (MCP không có) — để cùng định nghĩa với Lesson.</li>
+    <li>Salon booking: field <code>date_booking</code> của MCP đổi tên thành <code>booking_date</code> cho thống nhất với Lesson; booking qua nửa đêm ghi <code>翌</code> trước giờ kết thúc (dùng cột <code>end_date_booking</code>).</li>
+    <li>Salon booking: <code>course_id</code> / <code>staff_id</code> "không chỉ định" luôn trả <code>null</code> (DB lưu <code>0</code>); thêm field <code>payment_method</code> (<code>prepaid</code> / <code>on_site</code>, từ cột <code>payment_time</code> 1 / 2) — MCP chưa có.</li>
+    <li><code>created_at</code> / <code>updated_at</code> đổi sang ISO <code>+09:00</code> (MCP trả <code>YYYY-MM-DD HH:mm:ss</code>).</li>
+    <li>Sai định dạng <code>from_date</code> / <code>to_date</code> trả <span class="st s4">422</span> <code>validation_error</code> — thống nhất với filter ngày của <code>/friends</code> ở tài liệu gốc (bản bổ sung 06/10/2026 ghi 400).</li>
+  </ol>
+
+  <h3 id="diff-form">7.2 <code>/forms/responses</code></h3>
+  <ol>
+    <li>Bỏ param <code>bot_id</code> (suy từ API key).</li>
+    <li><code>pagination</code> chuẩn với <code>total_items</code> = <b>tổng</b> số câu trả lời khớp điều kiện. MCP trả <code>pagination.total</code> = số phần tử của trang hiện tại (không biết được tổng số trang).</li>
+    <li>Thêm filter <code>lmessage_friend_id</code> (tham khảo API app quản lý <code>get-list-form-result-by-line-user</code>) và <code>from_date</code> / <code>to_date</code> theo ngày trả lời (tham khảo bộ lọc ngày khi tải CSV câu trả lời trên LME). MCP không có filter.</li>
+    <li><code>limit</code> tối đa 500 theo quy ước chung (MCP mô tả tối đa 100).</li>
+    <li><code>answers[]</code> đổi tên field: MCP <code>name</code> → <code>question</code>, MCP <code>type</code> → <code>field_name</code>. Lý do: trong dữ liệu LME, <code>name</code> chứa <b>tiêu đề câu hỏi</b> và <code>type</code> chứa <b>tên hệ thống của câu hỏi</b> (<code>form_answer_details.name</code>) — tài liệu MCP <code>docs/04-form-survey.md</code> đang mô tả ngược ("name = system name, type = loại field").</li>
+    <li><code>duration</code> (string) → <code>duration_seconds</code> (integer, <code>null</code> nếu trống / không phải số).</li>
+    <li><code>answered_at</code> đổi sang ISO <code>+09:00</code> (MCP trả <code>YYYY-MM-DD HH:mm:ss</code>).</li>
+    <li><code>line_friend_id</code> trả <code>null</code> khi không resolve được (MCP để vắng giá trị).</li>
+  </ol>
+
+  <h3 id="diff-admin">7.3 Khung giờ / lịch làm / POST tạo booking — so với API app quản lý LME</h3>
+  <div class="tbl"><table><thead><tr><th>Endpoint</th><th>API app quản lý (PHP <code>routes/api.php</code>)</th></tr></thead><tbody>
+    <tr><td class="nw"><code>POST /lesson-calendars/create-bookings</code></td><td><code>calendar-lesson/add-booking</code> → <code>CalendarLessonController@addNewBooking</code></td></tr>
+    <tr><td class="nw"><code>POST /salons/create-bookings</code></td><td><code>calendar-salon/create-booking</code> → <code>CalendarSalonController@createBooking</code></td></tr>
+    <tr><td class="nw"><code>GET /lesson-calendars/receptions</code></td><td><code>calendar-lesson/get-detail-list-calendar-month-day</code> (<code>displayMode=day</code>) → <code>CalendarLessonController@getDetailListCalendarMonthOrDay</code></td></tr>
+    <tr><td class="nw"><code>GET /salons/work-schedules</code></td><td><code>calendar-salon/get-staff-working</code> → <code>CalendarSalonController@getWorkingStaffDataCustom</code></td></tr>
+  </tbody></table></div>
+  <ol>
+    <li>Giữ nguyên hành vi nghiệp vụ: <code>status = admin_booked</code>, <code>payment_status = no_bill</code>, cách tính <code>payment_amount</code>, ghi friend info từ câu trả lời, chuyển booking <code>full_slot</code> cùng khung giờ (Lesson), kiểm tra ngày nghỉ / thời gian bị chặn từ Google (Salon), lịch sử 管理者予約, đồng bộ Google, thông báo app, nhắc lịch.</li>
+    <li>Đổi tên input: <code>calendarId</code> → <code>calendar_id</code>; <code>receptionId</code> → <code>reception_id</code>; <code>showSelectUser</code> (1 = friend / 2 = nhập tên) → <code>selected_friend_type</code> (<code>friend</code> / <code>guest</code>); <code>lineUserId</code> / <code>lineUserName</code> → <code>lmessage_friend_id</code> / <code>user_name</code>; <code>doAction</code> (0/1) → <code>run_actions</code> (boolean); <code>date_booking</code> → <code>booking_date</code>.</li>
+    <li><code>formQuestion</code> (app gửi nguyên object cài đặt câu hỏi kèm <code>value</code>) → <code>form_answers[{form_id, answer}]</code>; server tự lấy nội dung câu hỏi và liên kết friend info từ cài đặt để dựng dữ liệu lưu giống app.</li>
+    <li>Thêm kiểm tra mà server của app quản lý không có: calendar / khung giờ / dịch vụ / friend thuộc đúng bot (404), câu hỏi bắt buộc phải có câu trả lời (422), <code>lmessage_friend_id</code> / <code>user_name</code> phải khớp <code>selected_friend_type</code>, kiểu / giá trị <code>answer</code> theo <code>form_type</code> và <code>options</code>, <code>form_id</code> trùng, độ dài <code>user_name</code>. Server của app hiện không kiểm tra câu trả lời form (chỉ kiểm ở JS phía màn hình) và không dùng transaction — booking đã insert vẫn còn nếu bước sau lỗi. Public API cần kiểm tra <b>toàn bộ</b> input trước khi tạo booking.</li>
+    <li>Lỗi trả theo format chung (HTTP 4xx + <code>error.code</code>) thay vì <code>result: "error"</code> HTTP 200 của app; message lỗi lịch của Salon giữ tiếng Nhật như app.</li>
+    <li>Response trả <code>data.booking</code> (app trả <code>data: null</code>).</li>
+    <li>Không đưa vào: <code>name</code> / <code>email</code> riêng của Lesson (app gửi kèm) — thông tin này đi qua câu hỏi form.</li>
+    <li><code>/lesson-calendars/receptions</code>: app trả theo 1 ngày (<code>displayMode=day</code>) hoặc tổng hợp theo tháng; API trả danh sách phẳng theo khoảng ngày (≤ 31 ngày) có phân trang, không kèm danh sách người đặt (<code>users</code>) — xem qua <code>GET /lesson-calendars/bookings</code>. <code>maxBook</code>/<code>typeLimit</code>/<code>totalBook</code> → <code>capacity</code>/<code>limit_type</code>/<code>counts.approved</code>; thêm <code>booked_count</code> (= <code>total_booking</code>, số LME dùng để xét đầy) và <code>remaining</code>; <code>timeBookingFrom</code>/<code>timeBookingTo</code> (chuỗi hiển thị <code>Y.m.d (曜) H:i</code>) → <code>accept_from</code>/<code>accept_until</code> ISO.</li>
+    <li><code>/salons/work-schedules</code>: giữ điều kiện của app (chỉ nhân viên đang hiển thị, bỏ ngày nghỉ, nhóm theo ngày × nhân viên, cờ <code>outsideSeason</code>); bỏ ảnh nhân viên và chuỗi hiển thị ngày.</li>
+  </ol>
+
+  <h3 id="diff-confirm">7.4 Điểm cần WSSJ xác nhận</h3>
+  <div class="prop"><b class="t">CẦN QUYẾT ĐỊNH TRƯỚC KHI GỬI MISSIONA</b>
+    <ol>
+      <li><b>Bản số</b>: bản bổ sung 06/10/2026 ghi "thuộc bản 1.3.0", nhưng tài liệu gốc 1.3.0 (21/11/2026) không có các endpoint này. Tài liệu này tạm ghi <b>1.4.0 (bản nháp)</b>.</li>
+      <li><b>Lấy <code>form_id</code></b>: chưa có API danh sách form (<code>GET /forms</code>). Client cần lấy <code>form_id</code> từ màn hình LME — xác nhận màn hình 回答フォーム có hiển thị ID cho người dùng không; nếu không, cân nhắc thêm <code>GET /forms</code> (MCP <code>list_forms</code>).</li>
+      <li><b><code>answers[].value</code></b>: 4 điểm ở mục <a href="#ep-form-responses">/forms/responses</a> (nhãn vs value của câu hỏi chọn, dạng object của <code>date_time</code>, URL file, ID sự kiện) — cần đối chiếu dữ liệu thật trên staging trước khi chốt mô tả và ví dụ.</li>
+      <li><b>Câu trả lời của friend đã xoá</b>: có trả không (hiện MCP vẫn trả, <code>line_name = ""</code>).</li>
+      <li><b>Giờ trống Salon</b>: <code>/salons/work-schedules</code> chỉ trả giờ làm; client tự trừ booking + buffer, và không thấy được thời gian bị chặn từ Google. Có cần thêm API tính sẵn giờ trống (theo logic trang đặt lịch LINE) không.</li>
+      <li><b>Giờ làm 24h / lịch theo thứ trong tuần</b>: bảng giờ làm có cờ <code>is_24h_working</code> và dòng theo <code>weekday</code>; app (và API này) chỉ đọc dòng theo ngày cụ thể (<code>date_setting</code>). Cần xác nhận ngày không có dòng nào thì salon có giờ làm mặc định không.</li>
+      <li><b>Kiểm tra quá tải</b>: app quản lý cho phép admin đặt vượt số chỗ (Lesson) và trùng booking khác (Salon). Tài liệu mô tả theo app (POST không chặn) và hướng dẫn client kiểm tra trước bằng <code>remaining</code> / lịch làm. Có nên chặn luôn ở Public API (422) không.</li>
+      <li><b>Mặc định <code>run_actions</code></b>: tài liệu để <code>false</code> (không tự gửi message). Xác nhận đúng mong muốn của Missiona.</li>
+      <li><b>Booking ngày đã qua / calendar đang tắt</b>: app cho phép; Public API có chặn không.</li>
+      <li><b>POST trả <code>data</code></b>: khác quy ước "POST không trả data" của tài liệu gốc 2.4 — nếu chốt cần ghi thêm ngoại lệ ở tài liệu gốc.</li>
+    </ol></div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="changelog">
+  <h2>8. Lịch sử cập nhật</h2>
+  <p class="lead">Bản mới nhất ở trên cùng. Khi trao đổi về tài liệu, vui lòng nêu số bản.</p>
+  <div class="tbl"><table>
+    <thead><tr><th style="width:9%">Bản</th><th style="width:13%">Ngày</th><th>Nội dung thay đổi</th></tr></thead>
+    <tbody>
+      <tr><td><b>1.4.0</b> (nháp)</td><td>04/12/2026</td><td>
+        ① Chuyển bản bổ sung Lesson / Salon booking (06/10/2026) sang bố cục của tài liệu gốc 1.3.0: request header, cột "Khi bỏ trống" / "Có thể null", bảng lỗi riêng, ví dụ curl / Python / Node.js / Ruby; ví dụ dùng chung friend mẫu với tài liệu gốc (<code>lmessage_friend_id</code> 12345, 12346) — tag, template, calendar, salon trong ví dụ booking là dữ liệu mẫu riêng của tài liệu này.<br>
+        ② Thêm <code>GET /v1/forms/responses</code> — danh sách câu trả lời form (回答フォーム).<br>
+        ③ Sai định dạng <code>from_date</code> / <code>to_date</code> của <code>/lesson-calendars/bookings</code>, <code>/salons/bookings</code>: 400 → <span class="st s4">422</span> <code>validation_error</code>; thêm lỗi <code>from_date</code> &gt; <code>to_date</code>.<br>
+        ④ Đổi tên object câu hỏi / câu trả lời form khi đặt lịch thành <code>BookingFormQuestion</code> / <code>BookingFormAnswer</code> để không nhầm với form 回答フォーム.<br>
+        ⑤ Thêm <code>POST /v1/lesson-calendars/create-bookings</code> và <code>POST /v1/salons/create-bookings</code> — tạo booking với tư cách admin đặt hộ, dựa theo API tạo booking của app quản lý LME.<br>
+        ⑥ Thêm <code>GET /v1/lesson-calendars/receptions</code> (khung giờ + chỗ trống) và <code>GET /v1/salons/work-schedules</code> (giờ làm nhân viên) để chọn khung giờ trước khi tạo booking, dựa theo API màn hình lịch của app quản lý LME.<br>
+        ⑦ (09/12/2026) Đổi path POST tạo booking để tách khỏi GET cùng tên: <code>/lesson-calendars/bookings</code> → <code>/lesson-calendars/create-bookings</code>, <code>/salons/bookings</code> → <code>/salons/create-bookings</code>.<br>
+        ⑧ (09/12/2026) POST tạo booking: thêm field bắt buộc <code>selected_friend_type</code> (<code>friend</code> / <code>guest</code>) quyết định bắt nhập <code>lmessage_friend_id</code> hay <code>user_name</code> (<a href="#enum-selected-friend-type">6.6</a>); thay lỗi "Either lmessage_friend_id or user_name is required." bằng các lỗi theo từng loại.<br>
+        ⑨ (11/12/2026) Sửa theo review nội bộ (Lesson + Salon), đối chiếu hành vi admin đặt hộ trong code LME:
+        <ul>
+          <li>Đổi tên tính năng Lesson thành レッスン予約; nhãn <code>selected_friend_type</code> theo màn hình LME (「エルメ上に表示されている」 / 「LINE公式アカウントに友だち追加していない」「または、エルメ上に表示されていない」).</li>
+          <li>POST tạo booking: thiếu <code>lmessage_friend_id</code> / <code>user_name</code> theo <code>selected_friend_type</code> 422 → <span class="st s4">400</span>; thêm quy tắc kiểm tra <code>answer</code> theo <code>form_type</code> / <code>options</code>, <code>form_id</code> trùng, <code>user_name</code> ≤ 255 ký tự; mô tả rõ action / message nào chạy (khoá học thay thế calendar ở Lesson; dịch vụ + nhân viên cộng dồn ở Salon), action friend info và リマインド không phụ thuộc <code>run_actions</code>, hạn mức gói Free, friend đã chặn; Idempotency không giải phóng key sau 60 giây, hướng dẫn kiểm tra sau lỗi 500.</li>
+          <li>POST Salon: <code>end_time</code> = <code>start_time</code> → 422; salon loại 個人 bỏ qua <code>staff_id</code>; nhận nhân viên đang ẩn; không chặn bởi <code>limit_per_customer</code>; mô tả tự phân công nhân viên (job nền, không cộng <code>staff_bill</code>); thứ tự kiểm tra lỗi.</li>
+          <li><code>/salons/work-schedules</code>: booking <code>request</code> không chiếm giờ. <code>SalonBooking</code>: thêm <code>payment_method</code>; <code>course_id</code> / <code>staff_id</code> không chỉ định luôn <code>null</code>; booking qua nửa đêm ghi <code>翌</code>.</li>
+          <li>Khoảng ngày của receptions / work-schedules thống nhất <code>to_date − from_date ≤ 30</code>; tách lỗi <code>from_date</code> &gt; <code>to_date</code>; sửa dữ liệu mẫu cho khớp nhau.</li>
+        </ul></td></tr>
+      <tr><td><b>bổ sung</b></td><td>06/10/2026</td><td>Bản bổ sung đầu tiên: 6 API GET nhóm Lesson booking &amp; Salon booking.</td></tr>
+    </tbody></table></div>
+</section>
+
+<footer><p>LME Public API v1 — Đặc tả bổ sung Booking &amp; Form response, bản 1.4.0 (nháp, cập nhật 11/12/2026). Quy ước chung tham chiếu tài liệu gốc "Đặc tả chi tiết LME Public API v1" bản 1.3.0. Tài liệu bản tiếng Việt do WSSJ biên soạn cho Công ty Missiona.</p></footer>
+</main>
+</div>
+
+<script>
+(function(){
+  var BASE = "https://api.lmes.jp";
+  var EX = {
+    lessonCalendars: {m:"GET", p:"/v1/lesson-calendars", q:{page:1, limit:100, calendar_manager_names:"英会話,ピアノ,ヨガ"}},
+    lessonDetail:    {m:"GET", p:"/v1/lesson-calendars/detail", q:{calendar_id:142}},
+    lessonBookings:  {m:"GET", p:"/v1/lesson-calendars/bookings", q:{calendar_id:142, from_date:"2026-11-01", to_date:"2026-11-30", page:1, limit:100}},
+    salons:          {m:"GET", p:"/v1/salons", q:{page:1, limit:100, calendar_manager_names:"渋谷,ネイル,エステ"}},
+    salonDetail:     {m:"GET", p:"/v1/salons/detail", q:{calendar_id:278}},
+    salonBookings:   {m:"GET", p:"/v1/salons/bookings", q:{calendar_id:278, from_date:"2026-11-01", to_date:"2026-11-30", page:1, limit:100}},
+    formResponses:   {m:"GET", p:"/v1/forms/responses", q:{form_id:3101, from_date:"2026-11-01", to_date:"2026-11-30", page:1, limit:100}},
+    lessonReceptions: {m:"GET", p:"/v1/lesson-calendars/receptions", q:{calendar_id:142, from_date:"2026-12-12", to_date:"2026-12-12"}},
+    salonWorkSchedules: {m:"GET", p:"/v1/salons/work-schedules", q:{calendar_id:278, from_date:"2026-12-12", to_date:"2026-12-13"}},
+    lessonBookingCreate: {m:"POST", p:"/v1/lesson-calendars/create-bookings", idem:"lesson-142-4410-12345", b:{
+      calendar_id:142, reception_id:4410, selected_friend_type:"friend", lmessage_friend_id:12345,
+      form_answers:[{form_id:536, answer:"田中 太郎"},{form_id:537, answer:"tanaka.taro@example.co.jp"}],
+      run_actions:true}},
+    salonBookingCreate: {m:"POST", p:"/v1/salons/create-bookings", idem:"salon-278-20261212-1030-12346", b:{
+      calendar_id:278, booking_date:"2026-12-12", start_time:"10:30", end_time:"11:30",
+      course_id:349, staff_id:453, selected_friend_type:"friend", lmessage_friend_id:12346,
+      form_answers:[{form_id:483, answer:"佐藤 花子"}],
+      run_actions:true}}
+  };
+
+  function qs(q){ return Object.keys(q).map(function(k){return encodeURIComponent(k)+"="+encodeURIComponent(q[k]);}).join("&"); }
+  function url(e){ var s = qs(e.q||{}); return BASE + e.p + (s ? "?"+s : ""); }
+  function ind(n){ return new Array(n+1).join(" "); }
+
+  function py(v, d){
+    d = d||0;
+    if (v === null) return "None";
+    if (v === true) return "True";
+    if (v === false) return "False";
+    if (typeof v === "number") return String(v);
+    if (typeof v === "string") return JSON.stringify(v);
+    if (Array.isArray(v)) {
+      if (!v.length) return "[]";
+      return "[\n" + v.map(function(x){return ind(d+4)+py(x,d+4);}).join(",\n") + ",\n" + ind(d) + "]";
+    }
+    var ks = Object.keys(v); if (!ks.length) return "{}";
+    return "{\n" + ks.map(function(k){return ind(d+4)+JSON.stringify(k)+": "+py(v[k],d+4);}).join(",\n") + ",\n" + ind(d) + "}";
+  }
+  function rb(v, d){
+    d = d||0;
+    if (v === null) return "nil";
+    if (typeof v === "boolean" || typeof v === "number") return String(v);
+    if (typeof v === "string") return JSON.stringify(v);
+    if (Array.isArray(v)) {
+      if (!v.length) return "[]";
+      return "[\n" + v.map(function(x){return ind(d+2)+rb(x,d+2);}).join(",\n") + "\n" + ind(d) + "]";
+    }
+    var ks = Object.keys(v); if (!ks.length) return "{}";
+    return "{\n" + ks.map(function(k){return ind(d+2)+JSON.stringify(k)+" => "+rb(v[k],d+2);}).join(",\n") + "\n" + ind(d) + "}";
+  }
+  function js(v){ return JSON.stringify(v, null, 2).replace(/\n/g, "\n  "); }
+
+  function curl(e){
+    var post = e.m === "POST";
+    var s = "curl -sS" + (post ? " -X POST" : "") + " \"" + url(e) + "\" \\\n  -H \"X-LME-API-KEY: $LME_API_KEY\"";
+    if (post) {
+      s += " \\\n  -H \"Content-Type: application/json\"";
+      if (e.idem) s += " \\\n  -H \"Idempotency-Key: " + e.idem + "\"";
+      s += " \\\n  -d '" + JSON.stringify(e.b, null, 2) + "'";
+    }
+    return s;
+  }
+  function python(e){
+    var post = e.m === "POST";
+    var h = "{\"X-LME-API-KEY\": os.environ[\"LME_API_KEY\"]" + (post && e.idem ? ", \"Idempotency-Key\": \"" + e.idem + "\"" : "") + "}";
+    var s = "import os\nimport requests\n\n";
+    if (post) {
+      s += "payload = " + py(e.b) + "\n\n";
+      s += "resp = requests.post(\n    \"" + BASE + e.p + "\",\n    headers=" + h + ",\n    json=payload,  # tự đặt Content-Type: application/json\n    timeout=60,\n)\n";
+    } else {
+      s += "resp = requests.get(\n    \"" + BASE + e.p + "\",\n    headers=" + h + ",\n";
+      if (Object.keys(e.q||{}).length) s += "    params=" + py(e.q, 4) + ",\n";
+      s += "    timeout=30,\n)\n";
+    }
+    s += "print(resp.status_code, resp.headers.get(\"X-Request-Id\"))\nprint(resp.json())";
+    return s;
+  }
+  function node(e){
+    var post = e.m === "POST";
+    var s = "// Node.js 18+ (fetch có sẵn)\n(async () => {\n";
+    s += "  const res = await fetch(\"" + url(e) + "\", {\n    method: \"" + e.m + "\",\n    headers: {\n      \"X-LME-API-KEY\": process.env.LME_API_KEY,\n";
+    if (post) {
+      s += "      \"Content-Type\": \"application/json\",\n";
+      if (e.idem) s += "      \"Idempotency-Key\": \"" + e.idem + "\",\n";
+    }
+    s += "    },\n";
+    if (post) s += "    body: JSON.stringify(" + js(e.b).replace(/\n/g, "\n  ") + "),\n";
+    s += "  });\n  console.log(res.status, res.headers.get(\"x-request-id\"));\n  console.log(await res.json());\n})();";
+    return s;
+  }
+  function ruby(e){
+    var post = e.m === "POST";
+    var s = "require \"net/http\"\nrequire \"json\"\nrequire \"uri\"\n\n";
+    s += "uri = URI(\"" + BASE + e.p + "\")\n";
+    if (!post && Object.keys(e.q||{}).length) s += "uri.query = URI.encode_www_form(" + rb(e.q) + ")\n";
+    s += "req = Net::HTTP::" + (post ? "Post" : "Get") + ".new(uri)\n";
+    s += "req[\"X-LME-API-KEY\"] = ENV.fetch(\"LME_API_KEY\")\n";
+    if (post) {
+      s += "req[\"Content-Type\"] = \"application/json\"\n";
+      if (e.idem) s += "req[\"Idempotency-Key\"] = \"" + e.idem + "\"\n";
+      s += "req.body = JSON.generate(" + rb(e.b) + ")\n";
+    }
+    s += "\nres = Net::HTTP.start(uri.host, uri.port, use_ssl: true, read_timeout: 60) { |http| http.request(req) }\n";
+    s += "puts res.code, res[\"X-Request-Id\"]\nputs JSON.parse(res.body)";
+    return s;
+  }
+
+  var LANGS = [["curl","curl",curl],["python","Python",python],["node","Node.js",node],["ruby","Ruby",ruby]];
+  var pref = "curl";
+  try { pref = localStorage.getItem("lme-api-lang") || "curl"; } catch (err) {}
+
+  var boxes = [];
+  document.querySelectorAll(".codetabs[data-ex]").forEach(function(box){
+    var e = EX[box.getAttribute("data-ex")]; if (!e) return;
+    box.innerHTML = "";
+    var bar = document.createElement("div"); bar.className = "bar"; bar.setAttribute("role","tablist");
+    var pre = document.createElement("pre"); var code = document.createElement("code"); pre.appendChild(code);
+    var codes = {};
+    LANGS.forEach(function(l){
+      codes[l[0]] = l[2](e);
+      var b = document.createElement("button"); b.type = "button"; b.textContent = l[1];
+      b.setAttribute("role","tab"); b.dataset.lang = l[0];
+      b.addEventListener("click", function(){ setLang(l[0], true); });
+      bar.appendChild(b);
+    });
+    var cp = document.createElement("button"); cp.type = "button"; cp.className = "copy"; cp.textContent = "Copy";
+    cp.addEventListener("click", function(){
+      var t = code.textContent;
+      var done = function(){ cp.textContent = "Đã copy"; setTimeout(function(){ cp.textContent = "Copy"; }, 1200); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function(){});
+    });
+    bar.appendChild(cp);
+    box.appendChild(bar); box.appendChild(pre);
+    boxes.push({bar:bar, code:code, codes:codes});
+  });
+
+  function setLang(lang, save){
+    pref = lang;
+    boxes.forEach(function(x){
+      x.code.textContent = x.codes[lang];
+      x.bar.querySelectorAll("button[data-lang]").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.lang === lang ? "true" : "false"); });
+    });
+    if (save) { try { localStorage.setItem("lme-api-lang", lang); } catch (err) {} }
+  }
+  setLang(pref, false);
+
+  // scrollspy cho sidebar
+  var links = Array.prototype.slice.call(document.querySelectorAll("nav.side a[href^='#']"));
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute("href").slice(1)] = a; });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting && map[en.target.id]) {
+          links.forEach(function(a){ a.classList.remove("active"); });
+          map[en.target.id].classList.add("active");
+        }
+      });
+    }, {rootMargin:"0px 0px -75% 0px"});
+    Object.keys(map).forEach(function(id){ var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>

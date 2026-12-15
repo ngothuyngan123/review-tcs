@@ -513,7 +513,10 @@ sequenceDiagram
 
 #### Bắn thông báo khi có chỗ trống
 
-Toàn bộ do **`CCBS::sendNotifyWhenThereIsSlotEmpty()`** (`CCBS:1292-1355`) — **chạy ĐỒNG BỘ trong request**, **không queue, KHÔNG có job Spring Boot**.
+Toàn bộ do **`CCBS::sendNotifyWhenThereIsSlotEmpty()`** (`CCBS:1292-1355`).
+
+> **Leader chốt theo TC 2026-11-22 (Q18 · 06-compare-spec-v2):** 空き枠通知 gửi **qua queue, KHÔNG retry** (cập nhật theo TC #45229).
+> ⚠ Bản reverse trước đọc code là "**chạy ĐỒNG BỘ trong request, không queue, KHÔNG có job Spring Boot**" — nếu re-check code vẫn là đồng bộ thì đây là điểm cần **Dev xác nhận** (TC vs code).
 
 ```
 Điều kiện chạy (BR-32 / BR-P32):

@@ -7,6 +7,7 @@ Thư mục chứa **tài liệu công cụ MCP** của LME (tool × param mà cl
 | File | Vai trò |
 |---|---|
 | [docs/](docs/) | **Docs MCP gốc** (markdown/HTML), 1 file / tính năng — nguồn của inventory + review. Thiếu docs tính năng task cần → `/review-docs-mcp` DỪNG, nhắc human add. |
+| [ui/ui-spec-oauth-permission.md](ui/ui-spec-oauth-permission.md) | **UI spec màn cấp quyền OAuth 「アプリの権限を許可」** (bước kết nối MCP từ Claude / ChatGPT / URL remote) — 4 nhóm / 39 mục quyền (luôn tick, không bỏ được — Leader 2026-11-27) + map tool MCP + cột PII, tool không có trên màn, 4 điểm còn chờ dev xác nhận. Nguồn: screenshot human cấp 2026-11-27 ([ui/img/](ui/img/)). |
 | `MCP/<task>/_tool-inventory.md` | Bản tóm tắt tool × param do `/review-docs-mcp` sinh cho **từng task** (ghi vào folder task, KHÔNG ghi vào đây). |
 
 ## Nguồn MCP có sẵn trong repo (đọc kèm)

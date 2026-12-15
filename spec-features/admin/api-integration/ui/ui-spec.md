@@ -66,14 +66,14 @@
 | Actor | Vai trò | Quyền truy cập | Cơ sở |
 |-------|---------|----------------|-------|
 | **Admin (chủ bot — `bots.admin_id = Auth::id()`)** | Quản lý API key của LINE OA | **Toàn quyền**: xem danh sách, phát hành, xem/sao chép full key, xoá, xem lịch sử | `BasicAccess.php:44-53` (chủ bot không bị kiểm `routeList`) — **Cao** |
-| **Staff (`user_staff_bots.status = 1`, phiên `is_bot_invite`)** | Nhân viên được mời vào bot | **Theo thiết kế**: chỉ vào được nếu role của Staff được cấp màn 「API連携」 (bảng `bot_role_access` ↔ `access_feature.route = 'apiIntegration'`); đã vào được thì **có đủ mọi thao tác như Admin** — phân quyền ở mức MÀN HÌNH, không tách quyền theo thao tác (comment `IssueApiKeyRequest.php:17-19` "R-003"). **⚠ Thực tế với code hiện tại: KHÔNG cấp được quyền này qua màn phân quyền** (FA-035 「スタッフ管理」) — dòng cha do command ghi có `menu_id = NULL` nên `UserController@getSettingRoleAccess` (`:3783`, lọc `menu_id = index`) không liệt kê; cấp tay vào DB sẽ bị `addSettingRoleAccess` (`:3881`, xoá-insert lại toàn bộ `bot_role_access` của bot) xoá ở lần lưu phân quyền kế tiếp ⇒ **hiện chỉ chủ bot dùng được tính năng** (db-mapping DB-02, logic-spec R-15) | `BasicAccess.php:38-51`, `functions.php:5044-5130` (`getRouterBotInvite`), `AddAccessFeatureApiIntegration.php:11-17, 32-63` — **Cao** (code) |
-| **Staff không được cấp quyền** (hiện tại = **mọi** Staff, xem dòng trên) | — | Vẫn **thấy** mục menu 「API連携」 (sidebar không kiểm quyền); bấm vào ⇒ redirect `adminIndex` kèm lỗi 「この権限は許可されていません。」 | `sidebar.blade.php:194-207` (không có `@if` quyền), `BasicAccess.php:41-42, 49-50` — **Cao** |
+| **Staff (`user_staff_bots.status = 1`, phiên `is_bot_invite`)** | Nhân viên được mời vào bot | **Theo thiết kế**: chỉ vào được nếu role của Staff được cấp màn 「API連携」 (bảng `bot_role_access` ↔ `access_feature.route = 'apiIntegration'`); đã vào được thì **có đủ mọi thao tác như Admin** — phân quyền ở mức MÀN HÌNH, không tách quyền theo thao tác (comment `IssueApiKeyRequest.php:17-19` "R-003"). **Leader xác nhận 2026-11-24: mục 「API連携」 có trên màn phân quyền Staff (FA-035 「スタッフ管理」) → cấp được quyền.** Phân tích code trước đây (dòng cha `menu_id = NULL` ⇒ không liệt kê để tick) không khớp thực tế — R-15 đóng | `BasicAccess.php:38-51`, `functions.php:5044-5130` (`getRouterBotInvite`), `AddAccessFeatureApiIntegration.php:11-17, 32-63` — **Cao** (code) |
+| **Staff không được cấp quyền** (role chưa được tick 「API連携」) | — | Vẫn **thấy** mục menu 「API連携」 (sidebar không kiểm quyền); bấm vào ⇒ redirect `adminIndex` kèm lỗi 「この権限は許可されていません。」 | `sidebar.blade.php:194-207` (không có `@if` quyền), `BasicAccess.php:41-42, 49-50` — **Cao** |
 | **LINE User** | Không liên quan | — | — |
 | **Hệ thống bên ngoài** | Gọi API công khai `/v1/*` bằng key | Ngoài phạm vi UI; chỉ thể hiện gián tiếp qua cột 「最終利用」 | `config/api_integration.php:7-8` (comment) — **Trung bình** |
 
 Ghi chú quyền:
 - Nhóm route nằm trong `Route::group(['prefix' => 'basic', 'middleware' => ['basic_access', 'https_protocol', 'is_expire', 'check_remember_token']])` (`routes/web.php:964`), group con `prefix => 'api-integration'` (`:1020-1030`). **Cao**.
-- Lệnh `php artisan access-feature:api-integration` tạo 1 dòng cha `visible = 1` + 5 dòng con AJAX `visible = 0` trong `access_feature`, **nhưng không đặt `menu_id`** (`AddAccessFeatureApiIntegration.php:56-63`) — khác tiền lệ `AddAccessFeatureWebhookRelay` (đặt `menu_id` nhóm 「システム設定」). Màn cấp quyền chỉ liệt kê dòng cha có `menu_id` thuộc nhóm menu (`UserController.php:3780-3783`) ⇒ **dù đã chạy lệnh, mục 「API連携」 vẫn không xuất hiện** để tick ⇒ **không Staff nào** vào được màn (route không có trong `routeList`). Docblock command (`:16`) ghi "để hiện trong màn cấp quyền" — trái với hành vi thực. **Cao** (code), triển khai thực tế **chưa xác minh** runtime.
+- Lệnh `php artisan access-feature:api-integration` tạo 1 dòng cha `visible = 1` + 5 dòng con AJAX `visible = 0` trong `access_feature`. **Leader xác nhận 2026-11-24: mục 「API連携」 có trên màn phân quyền Staff (FA-035) và cấp được cho role.** Phân tích code trước đây ("không đặt `menu_id` ⇒ không xuất hiện để tick", `AddAccessFeatureApiIntegration.php:56-63`) không khớp thực tế — R-15 / DB-02 đóng.
 - Bot scope luôn lấy từ session (`getBotId()`), KHÔNG nhận `bot_id` từ request (`ApiIntegrationController.php:20`). **Cao**.
 
 ---
@@ -435,7 +435,7 @@ Mỗi bản ghi (`:40-68`):
 2. Lỗi/timeout 10s → toast + empty state network-error (nếu chưa có dữ liệu) hoặc alert 「…（表示中の一覧は最新ではない可能性があります）」 (nếu còn dữ liệu cũ).
 3. 「再試行」 → huỷ request đang treo, gửi đúng 1 request mới.
 
-### Luồng 8: Staff không có quyền (với code hiện tại: **mọi** Staff — xem §Actors)
+### Luồng 8: Staff không có quyền (role chưa được tick 「API連携」 ở màn phân quyền)
 1. Staff thấy mục 「API連携」 trong sidebar → bấm.
 2. Middleware `basic_access` không tìm thấy `apiIntegration` trong `routeList` → redirect `adminIndex` + lỗi 「この権限は許可されていません。」.
 

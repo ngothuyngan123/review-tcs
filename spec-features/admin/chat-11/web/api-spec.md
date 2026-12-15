@@ -85,7 +85,7 @@ Mot so endpoint them: xac thuc session-based (auto qua web middleware)
 | `filterTypeFriend` | query | string | Co | Loai filter: `all`, `unconfirm`, `confirm`, `hide`, `schedule`, `groupChat` |
 | `filterFriendOrAnd` | query | string | Khong | Kieu loc: `or` hoac `and` |
 | `lineId` | query | integer | Khong | ID cua line user cu the (de select) |
-| `page` | query | integer | Co | So trang (bat dau tu 1), moi trang 20 items |
+| `page` | query | integer | Khong | So trang (bat dau tu 1), moi trang 20 items. Thieu hoac `page=` rong → trang 1; 0 / so am / chu / mang / so thap phan → 400 hoac 422 (Leader chot 11/12, #47561) |
 | `botIdCurrent` | query | integer | Khong | Bot ID (mac dinh lay tu session) |
 
 #### Response thanh cong (200)
@@ -139,7 +139,7 @@ Mot so endpoint them: xac thuc session-based (auto qua web middleware)
 - Tim kiem theo `searchKey`: LIKE tren `line_user.name` va `line_user.view_name`
 - Filter theo tags: dung `tag_line_user` table, ho tro AND/OR logic
 - Sap xep: `is_bookmark DESC`, `last_time_message DESC`
-- Phan trang: offset-based, 20 items/page
+- Phan trang: offset-based, 20 items/page; thieu `page` hoac `page=` rong → trang 1 (#47561)
 
 ---
 

@@ -4,16 +4,18 @@
 > Tổng hợp từ: ui-spec.md, api-spec.md, logic-spec.md, job-spec.md, db-mapping.md, validation-report.md.
 > Ngày tạo: 2026-03-24
 > Confidence tổng thể: **Cao**
+>
+> ⚠️ **Cập nhật 2026-12-15 — Leader xác nhận** (review spec #39196, HL-19 / TM-09): trên prd cài đặt thông báo đã tách **riêng theo từng user × bot** — mỗi tài khoản (Admin / Staff) có toggle kênh, hạng mục, sự kiện và **room ChatWork riêng** trên từng bot; không còn 1 cài đặt chung cho bot. Các câu cũ "1 record/bot" bên dưới đã sửa / gạch. Bằng chứng code phụ: `syncNotifyNewItemForBot()` duyệt "mỗi `notify_setting` của bot" (`Helpers/functions.php:12005-12034`, xem qr-landing BR-19) ⇒ 1 bot có nhiều record. Khoá truy vấn thực tế (dự kiến `user_id` + `bot_id`) và cách hàng đợi `mobile_notify` tách theo user **chưa kiểm lại code** (G-09).
 
 ---
 
 ## 1. Tổng quan
 
 ### Mục đích
-Cho phép Admin (người quản lý LINE Official Account) cấu hình cách thức nhận thông báo từ hệ thống LME. Tính năng bao gồm:
+Cho phép từng tài khoản (Admin / Staff) cấu hình cách **chính mình** nhận thông báo từ hệ thống LME trên từng bot — cài đặt tách theo user × bot (Leader xác nhận 2026-12-15). Tính năng bao gồm:
 - **Chọn phương tiện nhận thông báo**: Smartphone App (Firebase), ChatWork, PC Desktop (Web Push) — mỗi phương tiện có thể bật/tắt độc lập và cấu hình tần suất nhận (realtime đến 24 giờ/lần).
 - **Chọn hạng mục thông báo**: 13 hạng mục (chat, bạn bè, broadcast, đặt lịch, bán hàng, v.v.) — mỗi hạng mục có thể bật/tắt và cấu hình chi tiết từng sự kiện bên trong.
-- **Cài đặt liên kết ChatWork**: Nhập URL room, API token, chọn kiểu gửi, test gửi tin nhắn.
+- **Cài đặt liên kết ChatWork**: Nhập URL room, API token, chọn kiểu gửi, test gửi tin nhắn. Room ChatWork là của **từng user / staff**, không dùng chung 1 room cho cả bot (Leader xác nhận 2026-12-15).
 - **Cài đặt PC Desktop notification**: Đăng ký/hủy đăng ký Web Push subscription qua browser.
 
 ### Thông tin cơ bản
@@ -35,7 +37,7 @@ Cho phép Admin (người quản lý LINE Official Account) cấu hình cách th
 | Actor | Vai trò | Quyền truy cập | Ghi chú |
 |-------|---------|----------------|---------|
 | Admin | Quản lý LINE Official Account, cấu hình thông báo cho tài khoản | Toàn quyền — bật/tắt tất cả phương tiện và hạng mục thông báo | Actor chính |
-| Staff | Nhân viên do Admin tạo, truy cập cùng portal | Tùy role — **chưa xác minh** rõ Staff có được phép truy cập「通知設定」không (Confidence: **Thấp**) | Controller không kiểm tra quyền Staff rõ ràng; có thể bị giới hạn ở route middleware group level |
+| Staff | Nhân viên do Admin tạo, truy cập cùng portal | **Có cài đặt thông báo riêng** (kênh, sự kiện, room ChatWork) trên từng bot — Leader xác nhận 2026-12-15. Custom role có ẩn được màn「通知設定」với Staff hay không: **chưa xác minh** (Confidence: **Thấp**) | Controller không kiểm tra quyền Staff rõ ràng; có thể bị giới hạn ở route middleware group level |
 
 ### Phạm vi
 
@@ -73,7 +75,7 @@ User truy cập /basic/notify-setting
     → Render Blade view basic.notify_setting.setting
   → Browser: AJAX GET /ajax/basic/notify-setting (EP-02)
   → Server: NotifySettingController@getNotifySetting
-    → Query notify_setting WHERE bot_id = {botId}
+    → Query notify_setting của user đang đăng nhập × bot   [sửa 2026-12-15 — bản cũ: WHERE bot_id = {botId}; khoá thực tế chưa kiểm code]
     → Nếu chưa có record → INSERT mới (tất cả ON, timing realtime)
     → Biến đổi: explode comma-separated → arrays, đảo ngược toggle (DB 0→API 1)
     → Trả JSON {status: true, notifySettingData: {...}}
@@ -219,7 +221,7 @@ Khi user muốn tắt:
 ```
 [Sự kiện xảy ra: chat mới, bạn bè đăng ký, broadcast hoàn thành, ...]
   → Laravel/Spring Boot: ActionLaterService.checkAddNotify()
-    → Đọc notify_setting cho bot
+    → Đọc notify_setting của các user × bot   [sửa 2026-12-15 — bản cũ: «cho bot»; cách chọn user nhận chưa trace, G-09]
     → Kiểm tra kênh nào bật + sự kiện có match setting không
     → INSERT mobile_notify (status theo kênh: bật→0=pending, tắt→1=skip)
 
@@ -233,6 +235,7 @@ Khi user muốn tắt:
 
   HandlePushNotifyChatwork (ChatWork):
     → Poll notify_setting: chatWork_notification_settings=0 AND room_url IS NOT NULL AND next_chat_work_time<=now()
+      [mỗi record = 1 user × bot → gửi vào room ChatWork riêng của user đó — Leader xác nhận 2026-12-15]
     → Lấy danh sách mobile_notify (status_chat_work=0), gom nội dung
     → ChatWork API: POST /v2/rooms/{roomId}/messages (gửi 1 message gom tất cả)
     → Batch UPDATE status_chat_work=0→1
@@ -280,7 +283,7 @@ Khi user muốn tắt:
 
 | Entity | Bảng DB | Model Laravel | Model JPA | Mô tả |
 |--------|---------|---------------|-----------|-------|
-| NotifySetting | `notify_setting` | `App\NotifySetting` | `sns.line.models.linedb.entities.NotifySetting` | Cấu hình thông báo — 1 record/bot |
+| NotifySetting | `notify_setting` | `App\NotifySetting` | `sns.line.models.linedb.entities.NotifySetting` | Cấu hình thông báo — ~~1 record/bot~~ **1 record / user × bot** (Leader xác nhận 2026-12-15) |
 | MobileNotify | `mobile_notify` | `App\MobileNotify` | `sns.line.models.linedb.entities.MobileNotify` | Queue thông báo — 1 record/sự kiện |
 | NotificationPC | `notification_pc` | `App\NotificationPC` | `sns.line.models.linedb.entities.NotificationPc` | Queue web push — Laravel INSERT, Spring Boot gửi |
 | PushSubscription | `push_subscriptions` | `PushSubscription` (package) | — | Đăng ký browser push (polymorphic) |
@@ -295,7 +298,8 @@ Khi user muốn tắt:
 
 ```mermaid
 erDiagram
-    bots ||--o| notify_setting : "1 bot : 0..1 setting"
+    bots ||--o{ notify_setting : "1 bot : N setting (1 / user)"
+    users ||--o{ notify_setting : "1 user : N setting (1 / bot)"
     bots ||--o{ mobile_notify : "1 bot : N notifications"
     bots ||--o{ notification_pc : "1 bot : N web push queue"
 
@@ -372,7 +376,8 @@ erDiagram
 ### Quan hệ giữa các bảng
 
 ```
-bots (1) ──── (0..1) notify_setting       [1 bot có tối đa 1 record cấu hình]
+bots (1) ──── (N)    notify_setting       [1 record / user × bot — Leader xác nhận 2026-12-15; bản cũ ghi 0..1]
+users (1) ─── (N)    notify_setting       [mỗi user có cài đặt riêng trên từng bot]
 bots (1) ──── (N)    mobile_notify         [1 bot có nhiều thông báo trong queue]
 bots (1) ──── (N)    notification_pc       [1 bot có nhiều web push queue items]
 users (1) ── (N)     push_subscriptions    [1 user có nhiều browser subscriptions]
@@ -594,7 +599,7 @@ message_error.bot_id ──── bots.id                            [Đếm l�
 | # | Rule | Mô tả chi tiết | Nơi implement | Confidence |
 |---|------|---------------|--------------|-----------|
 | BR-01 | **Toggle đảo ngược** | DB lưu `0 = ON`, `1 = OFF` cho `*_notification_settings`. API GET (EP-02) đảo giá trị trước khi trả về frontend: `0 → 1`, `khác 0 → 0`. Frontend nhận `1 = ON`, `0 = OFF` (logic thông thường). Frontend gửi POST (EP-03) giá trị "thường" và DB lưu trực tiếp. | `NotifySettingController@getNotifySetting` dòng 170-172 | **Cao** |
-| BR-02 | **Auto-create settings** | Nếu bot chưa có record `notify_setting` → tự tạo mới khi lần đầu truy cập. Mặc định: tất cả toggle is_notify_* = 1 (ON), app/chatWork = 0 (ON), **pc = 1 (OFF)**, timing = 0 (realtime), is_all_*_new = 0. | `NotifySettingController@getNotifySetting` dòng 100-150 | **Cao** |
+| BR-02 | **Auto-create settings** | Nếu **user đang đăng nhập** chưa có record `notify_setting` trên bot này → tự tạo mới khi lần đầu truy cập (sửa 2026-12-15 — bản cũ: «bot chưa có record»). Mặc định: tất cả toggle is_notify_* = 1 (ON), app/chatWork = 0 (ON), **pc = 1 (OFF)**, timing = 0 (realtime), is_all_*_new = 0. | `NotifySettingController@getNotifySetting` dòng 100-150 | **Cao** |
 | BR-03 | **Comma-separated storage** | Danh sách sự kiện được chọn lưu dưới dạng chuỗi comma-separated trong varchar(255). Khi đọc: `explode(',')` → array. Khi ghi: `implode(',')` → string. Giá trị đặc biệt: `-1` = chọn tất cả, `0` = sự kiện mặc định, `{entity_id}` = entity động. | Toàn bộ save/get methods | **Cao** |
 | BR-04 | **Bật phương tiện → mark done cũ** | Khi bật lại smartphone (DB 0→request 1): UPDATE `mobile_notify.status = 1` cho tất cả records chưa gửi (`status=0`). Tương tự cho ChatWork (`status_chat_work`). Hiệu ứng: thông báo cũ pending **không được gửi lại**, chỉ thông báo mới. | `NotifySettingController@saveNotifySettingReceive` dòng 196-201 | **Cao** |
 | BR-05 | **Next notify time calculation** | Khi thay đổi timing → tính `next_notify_time = last_notify_time + interval`. Nếu chưa có `last_notify_time` → dùng `now()`. Realtime (schedule=0) → `next_notify_time = now()`. Áp dụng riêng cho mỗi kênh. | `NotifySettingController@saveNotifySettingReceive` dòng 217-320 | **Cao** |
@@ -603,7 +608,7 @@ message_error.bot_id ──── bots.id                            [Đếm l�
 | BR-08 | **Tự động tick mục mới** | 4 hạng mục (QR code, Form, Action Schedule, Conversion) có checkbox「今後以下に追加される項目に、自動でチェックをいれる」. Khi `isAllNew=true` → cập nhật `is_all_{type}_new = 1` + `update_select_{type}_new = now()`. Items tạo SAU timestamp này sẽ tự động ON. | `NotifySettingController@saveNotifySettingReceivePage` | **Cao** |
 | BR-09 | **ChatWork test — điều kiện** | Chỉ gửi test khi `chatWork_notification_settings == 0` (BẬT). Sử dụng API token từ DB, fallback env `TOKEN_API_BOT_CHATWORK`. Room ID trích từ URL bằng split theo `#!rid`. | `NotifySettingController@ajaxTestSendChatwork` dòng 773-801 | **Cao** |
 | BR-10 | **Push subscription dedup** | Khi subscribe, kiểm tra đã tồn tại subscription với cùng `subscribable_id + public_key` chưa. Nếu đã có → không tạo mới. | `NotifySettingController@subscribePushNotification` dòng 819-825 | **Cao** |
-| BR-11 | **Mỗi bot 1 record** | Mỗi bot chỉ có 1 record trong `notify_setting`. Query luôn dùng `WHERE bot_id = ? LIMIT 1`. Nếu chưa có → auto-create. | Toàn bộ methods | **Cao** |
+| BR-11 | **Mỗi user × bot 1 record** _(sửa 2026-12-15)_ | ~~Mỗi bot chỉ có 1 record trong `notify_setting`. Query luôn dùng `WHERE bot_id = ? LIMIT 1`.~~ **Leader xác nhận 2026-12-15**: cài đặt thông báo tách riêng theo từng user × bot — mỗi tài khoản (Admin / Staff) có toggle kênh, hạng mục, sự kiện, room ChatWork riêng. Nếu chưa có → auto-create cho user đó. Khoá truy vấn thực tế (dự kiến `user_id` + `bot_id`) chưa kiểm lại code. | Leader xác nhận; code phụ: `syncNotifyNewItemForBot()` duyệt mọi `notify_setting` của bot (`Helpers/functions.php:12005-12034`, qr-landing BR-19) | **Cao** (hành vi) · **Thấp** (khoá truy vấn) |
 | BR-12 | **Chat 1:1 không gửi push realtime** | Khi timing = realtime, TYPE_CHAT_11 KHÔNG gửi push App/PC ngay từ `checkAddNotify()`. Lý do: tránh gửi quá nhiều notification cho mỗi tin nhắn chat. Xử lý ở nơi khác. | `ActionLaterService.checkAddNotify()` | **Trung bình** |
 | BR-13 | **ChatWork không gửi realtime** | ChatWork luôn chờ scheduled poll, không gửi realtime từ `checkAddNotify()`. Phù hợp với cảnh báo trên UI: 「30秒~1分程度通知が遅れる場合があります」. | `ActionLaterService.checkAddNotify()` + `HandlePushNotifyChatwork` | **Cao** |
 | BR-14 | **ChatWork auto-expire 24h** | Thông báo ChatWork quá 24h kể từ thời điểm tạo sẽ bị auto-expire (mark `status_chat_work=1`), không gửi. | `HandlePushNotifyChatwork` | **Cao** |
@@ -756,8 +761,9 @@ Tính năng FA-006 **không sử dụng** shared component nào từ registry (S
 | G-04 | **Trung bình** | Chat 1:1 realtime: code bỏ qua Firebase push trong `checkAddNotify()`. Cơ chế gửi realtime cho chat 1:1 chưa trace hết (có thể nằm ở HandlePostbackTask hoặc Firebase topic subscription). | Validation M4, Job J1 | Cần trace thêm HandlePostbackTask phần xử lý chat message. Nằm ngoài scope chính FA-006. |
 | G-05 | **Thấp** | Dialog「PC設定」chưa được chụp/phân tích chi tiết. EP-15~EP-17 đã có đầy đủ trong API/Logic spec. | Validation U2 | Bổ sung mô tả UI cho PC setup flow dựa trên code đã phân tích. |
 | G-06 | **Thấp** | Elme delivery count alert (from=1) trong code có nhánh cho Elme limits (500, 1000) nhưng không thấy nơi gọi với from=1. Có thể là dead code. | Job J2 | Ghi nhận — không ảnh hưởng chức năng chính. |
-| G-07 | **Thấp** | Quyền Staff truy cập trang「通知設定」chưa xác minh. Controller không kiểm tra permission rõ ràng. | Logic Spec | Cần test với tài khoản Staff hoặc kiểm tra route middleware group. |
+| G-07 | **Thấp** | Staff **có** cài đặt thông báo riêng (Leader xác nhận 2026-12-15). Còn chưa xác minh: custom role có ẩn được trang「通知設定」với Staff không. Controller không kiểm tra permission rõ ràng. | Logic Spec | Cần test với tài khoản Staff hoặc kiểm tra route middleware group. |
 | G-08 | **Thấp** | Lỗi chính tả trên UI (3 chỗ): Hạng mục 8 sự kiện 13 thiếu「リ」, Hạng mục 13 sự kiện 3 có「以上以上」, sự kiện 4 có「に」thừa. | UI Spec | Cần xác minh lại trên giao diện thực tế. |
+| G-09 | **Trung bình** | Cài đặt theo user × bot (Leader xác nhận 2026-12-15) nhưng job spec vẫn mô tả hàng đợi `mobile_notify` với 1 cột trạng thái / kênh (`status`, `status_chat_work`, `status_pc`) cho cả bot. Chưa trace cách job gửi riêng cho từng user (mỗi user 1 lượt đánh dấu, hay trạng thái tách theo user), và khoá truy vấn `notify_setting` thực tế. | Leader xác nhận 2026-12-15 | Đọc lại code `checkAddNotify()` + `HandlePushMessageNotifyService` / `HandlePushNotifyChatwork` / `HandlePushNotifyPc`. |
 
 ### API Validation Gaps
 

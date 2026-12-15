@@ -307,6 +307,7 @@
 | Dropdown chọn bot | (account selector) | `bots` | `id`, `view_name`, `bot_image`, `plan_type` | FK | **Cao** | Lọc qua `getListBotIdStaffManagement()` → chỉ bot của admin, `is_deleted=0` |
 | Phân trang | (pagination) | — | LIMIT/OFFSET | Computed | **Cao** | `per_page` default 50 |
 | Badge「フリープラン」 | — | `bots` | `plan_type`, `created_at` | Computed | **Cao** | `plan_type=2` AND `created_at > '2021-07-01'` → `freePlan=1` |
+| Text「招待中 (yyyy/mm/dd hh:mmまで有効)」 | 招待中 | `user_staff_bots` + `invite_staffs` | `status = 0`, `created_at` (+24h) | Computed | **Cao** (Leader chốt 2026-11-24) | Lời mời đã phát hành, staff chưa chấp nhận — vẫn hiện dòng trong bảng, thời điểm = hạn URL mời |
 
 ---
 
@@ -382,7 +383,7 @@
 
 | Giá trị DB | Hằng số PHP | Hiển thị UI | Ý nghĩa |
 |-----------|------------|------------|---------|
-| `0` | `STATUS_NO_ACTION` | (không hiển thị) | Invite đã tạo, staff chưa accept |
+| `0` | `STATUS_NO_ACTION` | 「招待中 (yyyy/mm/dd hh:mmまで有効)」 (Leader chốt 2026-11-24; bản reverse trước ghi "không hiển thị" là sai) | Invite đã tạo, staff chưa accept |
 | `1` | `STATUS_ACCEPT` | (hiển thị trong danh sách) | Staff đang hoạt động |
 | `2` | `STATUS_REJECT` | (không hiển thị) | Đã từ chối / link bị đánh dấu visited |
 

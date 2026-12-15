@@ -202,11 +202,11 @@ flowchart TD
 2. AJAX `EP-07 POST /basic/line_user/update` body `{type: 'block', line_id}`.
 3. `FriendlistController@updateLineUser:2018` (case 'block'):
    - UPDATE `bot_line_user.is_blocked=1`.
-   - UPDATE `conversation` (is_blocked=1, blocked_by=1, blocked_at=NOW(), id_status=null).
+   - UPDATE `conversation` (is_blocked=1, blocked_by=1, blocked_at=NOW()). **Không** xoá 対応ステータス — `id_status` giữ nguyên _(Leader chốt 2026-11-24)_ (giống Public API `block`; code-first cũ ghi `id_status=null`).
    - Decrement `scenario.count_follow`, increment `count_unfinish`.
    - UPDATE `scenario_lineuser.is_following=0`.
    - **DELETE `scenario_step_time` WHERE status=0** (clear queue).
-   - Recompute `bots.count_user_unconfirm`, decrement `status_chat.count`.
+   - Recompute `bots.count_user_unconfirm`, decrement `status_chat.count` (code-first cũ, đi kèm việc xoá 対応ステータス — sau quyết định 2026-11-24 cần kiểm chéo).
    - INSERT message kind `KIND_MESSAGE_BLOCK_FRIEND` content「ブロックしました」.
 4. Response `{success: true, line_user_id}` → UI badge/reload.
 

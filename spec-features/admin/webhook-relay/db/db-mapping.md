@@ -143,7 +143,7 @@ Quy ước cột "Nguồn": **M** = migration Laravel, **E** = entity JPA, **D**
 | 8 | `notify_is_enabled` | tinyint | Không | 0 | — | 「転送の状態」 kênh 2 | `Integer` | Web EP-02 / Web EP-01, job gate | M, E |
 | 9 | `notify_consecutive_failure_count` | int | Không | 0 | — | Metric kênh 2 | `Integer` | Job +1 / reset (`:32, 37`); web reset / **không ai đọc** | M, E |
 | 10 | `notify_auto_disabled_at` | datetime | Có | NULL | — | Không dùng Phase 1 | read-only (`:57`) | Web chỉ ghi NULL / không ai đọc | M, E |
-| 11 | `signing_secret` | varchar(1024) | Có | NULL | — | 「署名シークレット」 — ciphertext `Crypt::encrypt('whsec_'+32 base62)` (~244 ký tự), **không plaintext, không hash** | `String` (comment `:60` lỗi thời — D-04) | Web EP-01/02/03 / Web EP-01/02/03/05/07, job giải mã (`WebhookSignatureHelper`) | M, E |
+| 11 | `signing_secret` | varchar(1024) | Có | NULL | — | 「署名シークレット」 của **kênh 2** (kênh 1 có secret riêng — Leader xác nhận 2026-11-24 web đã thêm; cột lưu chưa cập nhật vào spec) — ciphertext `Crypt::encrypt('whsec_'+32 base62)` (~244 ký tự), **không plaintext, không hash** | `String` (comment `:60` lỗi thời — D-04) | Web EP-01/02/03 / Web EP-01/02/03/05/07, job giải mã (`WebhookSignatureHelper`) | M, E |
 | 12 | `secret_generated_at` | datetime | Có | NULL | — | Lần sinh/tái tạo secret gần nhất | read-only (`:64`), **không dùng** | Web / **chỉ EP-07 debug** đọc | M, E |
 | 13 | `errors_refreshed_at` | datetime | Có | NULL | — | 「最終更新」 card 転送エラー kênh 1 (#41030) | **KHÔNG map** | Web EP-01, EP-04 `refresh=1` / Web EP-01, EP-04 | M |
 | 14 | `notify_errors_refreshed_at` | datetime | Có | NULL | — | 「最終更新」 kênh 2 | **KHÔNG map** | như trên | M |
@@ -491,7 +491,7 @@ Cột **Hint** = mã mục trong `_internal/db-hint.md` (dùng để tính cover
 
 | Giá trị | Hằng số | Ý nghĩa | Hiển thị JP | Dùng ở |
 |:------:|---------|---------|------------|--------|
-| 1 | `WebhookRelaySetting::CHANNEL_LINE` (`WebhookRelaySetting.php:43`); `Constants.WebhookRelay.CHANNEL_LINE` | Webhook LINE nguyên trạng, không ký | Tab 「LINE公式アカウントデータ転送」 | `webhook_relay_error.channel`, `webhook_relay_queue.channel` (default **1**), tham số EP-02/EP-04; setting: bộ cột không tiền tố |
+| 1 | `WebhookRelaySetting::CHANNEL_LINE` (`WebhookRelaySetting.php:43`); `Constants.WebhookRelay.CHANNEL_LINE` | Webhook LINE nguyên trạng; code v1 không ký — Leader chốt 2026-11-24 có `X-Lme-Signature` | Tab 「LINE公式アカウントデータ転送」 | `webhook_relay_error.channel`, `webhook_relay_queue.channel` (default **1**), tham số EP-02/EP-04; setting: bộ cột không tiền tố |
 | 2 | `CHANNEL_LME` (`:46`) | Sự kiện LME (tag, friend_info), có `X-Lme-Signature` | Tab 「L Messageデータ転送」 | như trên; setting: bộ cột `notify_*` + `signing_secret` |
 
 Lưu ý: default DB = 1 ở cả 2 bảng ⇒ INSERT thiếu `channel` sẽ âm thầm thành kênh 1 (job luôn set — Thấp).

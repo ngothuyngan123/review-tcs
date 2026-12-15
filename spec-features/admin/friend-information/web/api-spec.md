@@ -352,6 +352,7 @@ Endpoint đa năng — dùng parameter `action` để xác định thao tác.
 |-----|--------|------|----------|-------|
 | `lineIds` | body | array of integer | Có | Danh sách line_user IDs cần xoá value |
 | `id` | body | integer/string | Có | ID info setting |
+| `is_check_all` | body | boolean | Không | 「全選択」: xoá theo điều kiện phía server **lúc thực thi** (toàn bộ friend đang khớp bộ lọc/đang có value), KHÔNG giới hạn ở `lineIds` client gửi |
 
 **Logic theo id:**
 - `d_1` → set `line_user.view_name = null` + sync Elasticsearch
@@ -362,6 +363,10 @@ Endpoint đa năng — dùng parameter `action` để xác định thao tác.
 - `d_6`/`-6` → set `line_user.province = null`
 - ID > 0 → xoá `friend_information_value` + giảm `total_user_has_value` + xoá event_step_time (nếu type = 3)
 - ID < 0 (khác default) → xoá `friend_information_value`
+
+**Logic 「全選択」 (`is_check_all = true`) — #41783, Leader chốt theo TC 2026-11-22 (Q3 · 06-compare-spec-v2):**
+- Xoá value theo **điều kiện phía server tại thời điểm thực thi**, KHÔNG chỉ giới hạn ở danh sách `lineIds` client gửi lên.
+- ⇒ Gồm cả friend **vừa được gán value sau khi** admin mở trang / tick 「全選択」 (tập xoá rộng hơn tập admin đã thấy lúc mở trang).
 
 **Response thành công:**
 ```json

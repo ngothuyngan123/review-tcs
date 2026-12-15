@@ -125,9 +125,9 @@ S3 = [
        "Hợp đồng standard tháng, bill card, ngày bắt đầu 2024/10/31",
        "- ステータス 正常 · プラン スタンダード · お支払い開始日 2024年10月31日 (= datetime_first_payment)\n"
        "- ご利用料金 = số tiền + 円 (税込) khớp amount_payment\n- お支払い期間 = 毎月払い\n"
-       "- 次回決済日 format yyyy年mm月dd日 khớp expired_date_contract\n"
+       "- 次回決済日 format yyyy年mm月dd日 = expired_date_contract + 1 ngày\n"
        "- 決済方法 = クレジットカード + 4 số cuối\n- 主管理者 = tên owner",
-       note="Nguồn: r191-r207, r587-r601. Field Matrix #13-#24."),
+       note="Nguồn: r191-r207, r587-r601. Field Matrix #13-#24. · Leader chốt 2026-11-22, nhắc lại 2026-12-03 (Q21 #45229): 次回決済日 ở 契約詳細 = expired_date_contract + 1 ngày (kho cũ ghi bằng expired)"),
 
     tc("Detail hợp đồng — standard/pro", "UI-002", "Normal",
        "Ảnh đại diện: bot không có avatar → ảnh mặc định; có avatar png/jpg → hiển thị trong khung tròn",

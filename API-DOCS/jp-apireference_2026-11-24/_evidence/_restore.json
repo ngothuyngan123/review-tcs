@@ -1,0 +1,785 @@
+{
+ "time_start": "2026-11-24T12:49:01+09:00",
+ "snapshot": {
+  "time": "2026-11-24T12:33:29+09:00",
+  "lmessage_friend_id": 59907930,
+  "tags": [
+   2331816
+  ],
+  "friend_info": {
+   "-1": {
+    "type": "TEXT",
+    "name": "システム表示名",
+    "value": "Ngo Thuy Ngan 🍀💚"
+   },
+   "-2": {
+    "type": "TEXT",
+    "name": "携帯電話",
+    "value": "09768700744"
+   },
+   "-3": {
+    "type": "TEXT",
+    "name": "メールアドレス",
+    "value": "Ngan123@gmail.com4"
+   },
+   "-4": {
+    "type": "DATE",
+    "name": "生年月日",
+    "value": "2026-11-12"
+   },
+   "-6": {
+    "type": "SELECT",
+    "name": "都道府県名",
+    "value": "北海道"
+   },
+   "-7": {
+    "type": "TEXT",
+    "name": "郵便番号",
+    "value": "1450067"
+   },
+   "-8": {
+    "type": "TEXT",
+    "name": "市区町村名",
+    "value": "大田区"
+   },
+   "-9": {
+    "type": "TEXT",
+    "name": "町名/番地",
+    "value": "雪谷大塚町"
+   },
+   "-10": {
+    "type": "TEXT",
+    "name": "建物名・部屋番号",
+    "value": "Abcd"
+   },
+   "25799": {
+    "type": "FILE",
+    "name": "info pdf",
+    "value": "https://p.lmes.jp/ext-media-step/media/pdf/29/45545/1795461553lrlJBW_pdf-1.pdf"
+   },
+   "94218": {
+    "type": "TEXT",
+    "name": "Check status bill tiền",
+    "value": "Test2"
+   },
+   "116253": {
+    "type": "TEXT",
+    "name": "N radio text",
+    "value": "Ew"
+   },
+   "116256": {
+    "type": "IMAGE",
+    "name": "N Info image",
+    "value": "https://p.lmes.jp/ext-media-step/media/images/29/45545/1792650756Vv0B9s.png"
+   },
+   "116257": {
+    "type": "FILE",
+    "name": "N Info pdf",
+    "value": "https://p.lmes.jp/ext-media-step/media/pdf/29/45545/1792650796_V7VivY.pdf"
+   },
+   "116258": {
+    "type": "POINT",
+    "name": "N Info point",
+    "value": 100
+   },
+   "155357": {
+    "type": "POINT",
+    "name": "point giong nhau",
+    "value": 555
+   },
+   "158217": {
+    "type": "TEXT",
+    "name": "N gioi tinh (text)",
+    "value": "QA45812 note"
+   },
+   "158321": {
+    "type": "POINT",
+    "name": "N Info point 1",
+    "value": -325
+   },
+   "240137": {
+    "type": "DATE",
+    "name": "New date",
+    "value": "2025-03-10"
+   },
+   "276024": {
+    "type": "TEXT",
+    "name": "Type text co emoji",
+    "value": "A"
+   },
+   "283183": {
+    "type": "DATE",
+    "name": "DATE1",
+    "value": "2028-02-20"
+   },
+   "283186": {
+    "type": "DATE",
+    "name": "DATE4-update",
+    "value": "2026-09-17"
+   },
+   "342118": {
+    "type": "SELECT",
+    "name": "QA select mode 1",
+    "value": "Lựa chọn A"
+   },
+   "354191": {
+    "type": "TEXT",
+    "name": "TC43527_INFO",
+    "value": "AAA"
+   },
+   "364587": {
+    "type": "SELECT",
+    "name": "⑦",
+    "value": "⑦きいろい種"
+   },
+   "369263": {
+    "type": "TEXT",
+    "name": "QA45671_FI",
+    "value": "QA_FI"
+   },
+   "369347": {
+    "type": "TEXT",
+    "name": "QA45671_NGHE54C",
+    "value": "Kỹ sư"
+   }
+  },
+  "scenarios": [
+   {
+    "id": 346191,
+    "name": "APIV1122_SC",
+    "status": "completed"
+   },
+   {
+    "id": 346189,
+    "name": "APIV1122_SC2",
+    "status": "completed"
+   },
+   {
+    "id": 340553,
+    "name": "QA45671_ACTSC",
+    "status": "completed"
+   },
+   {
+    "id": 250738,
+    "name": "N test 1411",
+    "status": "stopped"
+   },
+   {
+    "id": 195475,
+    "name": "28.03 CO filter",
+    "status": "completed"
+   },
+   {
+    "id": 195477,
+    "name": "28.03 No filter",
+    "status": "stopped"
+   },
+   {
+    "id": 321739,
+    "name": "ARCHIST 予算診断",
+    "status": "completed"
+   },
+   {
+    "id": 321375,
+    "name": "Bug KH #42915",
+    "status": "completed"
+   },
+   {
+    "id": 300657,
+    "name": "scen",
+    "status": "completed"
+   },
+   {
+    "id": 207840,
+    "name": "19.05",
+    "status": "completed"
+   }
+  ],
+  "handling_status": {
+   "id": 2169601,
+   "name": "AT連打新630152"
+  },
+  "display_status": "display",
+  "block_status": "normal",
+  "favorite": "yes",
+  "confirm_status": "unread",
+  "last_message_date": "2026-11-24T05:37:09+09:00"
+ },
+ "steps": [
+  {
+   "step": "tags",
+   "actions": [
+    {
+     "type": "tag",
+     "action": "remove",
+     "tag_ids": [
+      2740461,
+      2740463
+     ]
+    }
+   ],
+   "status": 200,
+   "result": "200 success=True"
+  },
+  {
+   "step": "friend_info + trạng thái",
+   "actions": [
+    {
+     "type": "friend_info",
+     "action": "point_clear",
+     "field_id": 375323
+    },
+    {
+     "type": "handling_status",
+     "action": "attach",
+     "handling_status_id": 2169601
+    },
+    {
+     "type": "favorite",
+     "action": "add"
+    }
+   ],
+   "status": 200,
+   "result": "200 success=True"
+  },
+  {
+   "step": "confirm_status",
+   "actions": [
+    {
+     "type": "confirm_status",
+     "action": "unconfirm"
+    }
+   ],
+   "status": 200,
+   "result": "200 success=True"
+  }
+ ],
+ "notes": [],
+ "before_restore": {
+  "lmessage_friend_id": 59907930,
+  "tags": [
+   2331816,
+   2740461,
+   2740463
+  ],
+  "friend_info": {
+   "-1": {
+    "type": "TEXT",
+    "name": "システム表示名",
+    "value": "Ngo Thuy Ngan 🍀💚"
+   },
+   "-2": {
+    "type": "TEXT",
+    "name": "携帯電話",
+    "value": "09768700744"
+   },
+   "-3": {
+    "type": "TEXT",
+    "name": "メールアドレス",
+    "value": "Ngan123@gmail.com4"
+   },
+   "-4": {
+    "type": "DATE",
+    "name": "生年月日",
+    "value": "2026-11-12"
+   },
+   "-6": {
+    "type": "SELECT",
+    "name": "都道府県名",
+    "value": "北海道"
+   },
+   "-7": {
+    "type": "TEXT",
+    "name": "郵便番号",
+    "value": "1450067"
+   },
+   "-8": {
+    "type": "TEXT",
+    "name": "市区町村名",
+    "value": "大田区"
+   },
+   "-9": {
+    "type": "TEXT",
+    "name": "町名/番地",
+    "value": "雪谷大塚町"
+   },
+   "-10": {
+    "type": "TEXT",
+    "name": "建物名・部屋番号",
+    "value": "Abcd"
+   },
+   "25799": {
+    "type": "FILE",
+    "name": "info pdf",
+    "value": "https://p.lmes.jp/ext-media-step/media/pdf/29/45545/1795461553lrlJBW_pdf-1.pdf"
+   },
+   "94218": {
+    "type": "TEXT",
+    "name": "Check status bill tiền",
+    "value": "Test2"
+   },
+   "116253": {
+    "type": "TEXT",
+    "name": "N radio text",
+    "value": "Ew"
+   },
+   "116256": {
+    "type": "IMAGE",
+    "name": "N Info image",
+    "value": "https://p.lmes.jp/ext-media-step/media/images/29/45545/1792650756Vv0B9s.png"
+   },
+   "116257": {
+    "type": "FILE",
+    "name": "N Info pdf",
+    "value": "https://p.lmes.jp/ext-media-step/media/pdf/29/45545/1792650796_V7VivY.pdf"
+   },
+   "116258": {
+    "type": "POINT",
+    "name": "N Info point",
+    "value": 100
+   },
+   "155357": {
+    "type": "POINT",
+    "name": "point giong nhau",
+    "value": 555
+   },
+   "158217": {
+    "type": "TEXT",
+    "name": "N gioi tinh (text)",
+    "value": "QA45812 note"
+   },
+   "158321": {
+    "type": "POINT",
+    "name": "N Info point 1",
+    "value": -325
+   },
+   "240137": {
+    "type": "DATE",
+    "name": "New date",
+    "value": "2025-03-10"
+   },
+   "276024": {
+    "type": "TEXT",
+    "name": "Type text co emoji",
+    "value": "A"
+   },
+   "283183": {
+    "type": "DATE",
+    "name": "DATE1",
+    "value": "2028-02-20"
+   },
+   "283186": {
+    "type": "DATE",
+    "name": "DATE4-update",
+    "value": "2026-09-17"
+   },
+   "342118": {
+    "type": "SELECT",
+    "name": "QA select mode 1",
+    "value": "Lựa chọn A"
+   },
+   "354191": {
+    "type": "TEXT",
+    "name": "TC43527_INFO",
+    "value": "AAA"
+   },
+   "364587": {
+    "type": "SELECT",
+    "name": "⑦",
+    "value": "⑦きいろい種"
+   },
+   "369263": {
+    "type": "TEXT",
+    "name": "QA45671_FI",
+    "value": "QA_FI"
+   },
+   "369347": {
+    "type": "TEXT",
+    "name": "QA45671_NGHE54C",
+    "value": "Kỹ sư"
+   },
+   "375323": {
+    "type": "POINT",
+    "name": "APIV1122_PT",
+    "value": -2147483648
+   }
+  },
+  "scenarios": [
+   {
+    "id": 346191,
+    "name": "APIV1122_SC",
+    "status": "completed"
+   },
+   {
+    "id": 346189,
+    "name": "APIV1122_SC2",
+    "status": "completed"
+   },
+   {
+    "id": 340553,
+    "name": "QA45671_ACTSC",
+    "status": "completed"
+   },
+   {
+    "id": 250738,
+    "name": "N test 1411",
+    "status": "stopped"
+   },
+   {
+    "id": 195475,
+    "name": "28.03 CO filter",
+    "status": "completed"
+   },
+   {
+    "id": 195477,
+    "name": "28.03 No filter",
+    "status": "stopped"
+   },
+   {
+    "id": 321739,
+    "name": "ARCHIST 予算診断",
+    "status": "completed"
+   },
+   {
+    "id": 321375,
+    "name": "Bug KH #42915",
+    "status": "completed"
+   },
+   {
+    "id": 300657,
+    "name": "scen",
+    "status": "completed"
+   },
+   {
+    "id": 207840,
+    "name": "19.05",
+    "status": "completed"
+   }
+  ],
+  "handling_status": {
+   "id": 2139661,
+   "name": "対応中"
+  },
+  "display_status": "display",
+  "block_status": "normal",
+  "favorite": "no",
+  "confirm_status": "read",
+  "last_message_date": "2026-11-24T05:37:09+09:00"
+ },
+ "diff_before": [
+  "tags: thừa [2740461, 2740463] · thiếu []",
+  "friend_info 375323 (fixture): \"<không có>\" → -2147483648",
+  "favorite: yes → no",
+  "confirm_status: unread → read",
+  "handling_status: 2169601 → 2139661"
+ ],
+ "after": {
+  "lmessage_friend_id": 59907930,
+  "tags": [
+   2331816
+  ],
+  "friend_info": {
+   "-1": {
+    "type": "TEXT",
+    "name": "システム表示名",
+    "value": "Ngo Thuy Ngan 🍀💚"
+   },
+   "-2": {
+    "type": "TEXT",
+    "name": "携帯電話",
+    "value": "09768700744"
+   },
+   "-3": {
+    "type": "TEXT",
+    "name": "メールアドレス",
+    "value": "Ngan123@gmail.com4"
+   },
+   "-4": {
+    "type": "DATE",
+    "name": "生年月日",
+    "value": "2026-11-12"
+   },
+   "-6": {
+    "type": "SELECT",
+    "name": "都道府県名",
+    "value": "北海道"
+   },
+   "-7": {
+    "type": "TEXT",
+    "name": "郵便番号",
+    "value": "1450067"
+   },
+   "-8": {
+    "type": "TEXT",
+    "name": "市区町村名",
+    "value": "大田区"
+   },
+   "-9": {
+    "type": "TEXT",
+    "name": "町名/番地",
+    "value": "雪谷大塚町"
+   },
+   "-10": {
+    "type": "TEXT",
+    "name": "建物名・部屋番号",
+    "value": "Abcd"
+   },
+   "25799": {
+    "type": "FILE",
+    "name": "info pdf",
+    "value": "https://p.lmes.jp/ext-media-step/media/pdf/29/45545/1795461553lrlJBW_pdf-1.pdf"
+   },
+   "94218": {
+    "type": "TEXT",
+    "name": "Check status bill tiền",
+    "value": "Test2"
+   },
+   "116253": {
+    "type": "TEXT",
+    "name": "N radio text",
+    "value": "Ew"
+   },
+   "116256": {
+    "type": "IMAGE",
+    "name": "N Info image",
+    "value": "https://p.lmes.jp/ext-media-step/media/images/29/45545/1792650756Vv0B9s.png"
+   },
+   "116257": {
+    "type": "FILE",
+    "name": "N Info pdf",
+    "value": "https://p.lmes.jp/ext-media-step/media/pdf/29/45545/1792650796_V7VivY.pdf"
+   },
+   "116258": {
+    "type": "POINT",
+    "name": "N Info point",
+    "value": 100
+   },
+   "155357": {
+    "type": "POINT",
+    "name": "point giong nhau",
+    "value": 555
+   },
+   "158217": {
+    "type": "TEXT",
+    "name": "N gioi tinh (text)",
+    "value": "QA45812 note"
+   },
+   "158321": {
+    "type": "POINT",
+    "name": "N Info point 1",
+    "value": -325
+   },
+   "240137": {
+    "type": "DATE",
+    "name": "New date",
+    "value": "2025-03-10"
+   },
+   "276024": {
+    "type": "TEXT",
+    "name": "Type text co emoji",
+    "value": "A"
+   },
+   "283183": {
+    "type": "DATE",
+    "name": "DATE1",
+    "value": "2028-02-20"
+   },
+   "283186": {
+    "type": "DATE",
+    "name": "DATE4-update",
+    "value": "2026-09-17"
+   },
+   "342118": {
+    "type": "SELECT",
+    "name": "QA select mode 1",
+    "value": "Lựa chọn A"
+   },
+   "354191": {
+    "type": "TEXT",
+    "name": "TC43527_INFO",
+    "value": "AAA"
+   },
+   "364587": {
+    "type": "SELECT",
+    "name": "⑦",
+    "value": "⑦きいろい種"
+   },
+   "369263": {
+    "type": "TEXT",
+    "name": "QA45671_FI",
+    "value": "QA_FI"
+   },
+   "369347": {
+    "type": "TEXT",
+    "name": "QA45671_NGHE54C",
+    "value": "Kỹ sư"
+   }
+  },
+  "scenarios": [
+   {
+    "id": 346191,
+    "name": "APIV1122_SC",
+    "status": "completed"
+   },
+   {
+    "id": 346189,
+    "name": "APIV1122_SC2",
+    "status": "completed"
+   },
+   {
+    "id": 340553,
+    "name": "QA45671_ACTSC",
+    "status": "completed"
+   },
+   {
+    "id": 250738,
+    "name": "N test 1411",
+    "status": "stopped"
+   },
+   {
+    "id": 195475,
+    "name": "28.03 CO filter",
+    "status": "completed"
+   },
+   {
+    "id": 195477,
+    "name": "28.03 No filter",
+    "status": "stopped"
+   },
+   {
+    "id": 321739,
+    "name": "ARCHIST 予算診断",
+    "status": "completed"
+   },
+   {
+    "id": 321375,
+    "name": "Bug KH #42915",
+    "status": "completed"
+   },
+   {
+    "id": 300657,
+    "name": "scen",
+    "status": "completed"
+   },
+   {
+    "id": 207840,
+    "name": "19.05",
+    "status": "completed"
+   }
+  ],
+  "handling_status": {
+   "id": 2169601,
+   "name": "AT連打新630152"
+  },
+  "display_status": "display",
+  "block_status": "normal",
+  "favorite": "yes",
+  "confirm_status": "unread",
+  "last_message_date": "2026-11-24T05:37:09+09:00"
+ },
+ "diff_after": [],
+ "ok": true,
+ "time_end": "2026-11-24T12:49:22+09:00",
+ "messages_sent_counter": 22,
+ "scenario_starts": 3,
+ "sent_log": [
+  {
+   "t": "2026-11-24T12:44:02+09:00",
+   "test": "SC-01",
+   "ep": "/do_action",
+   "n": 1,
+   "total": 1
+  },
+  {
+   "t": "2026-11-24T12:45:35+09:00",
+   "test": "SC-19",
+   "ep": "/do_action",
+   "n": 1,
+   "total": 2
+  },
+  {
+   "t": "2026-11-24T12:45:37+09:00",
+   "test": "SC-20",
+   "ep": "/do_action",
+   "n": 1,
+   "total": 3
+  },
+  {
+   "t": "2026-11-24T12:45:39+09:00",
+   "test": "SC-21",
+   "ep": "/do_action",
+   "n": 1,
+   "total": 4
+  },
+  {
+   "t": "2026-11-24T12:46:02+09:00",
+   "test": "SC-22",
+   "ep": "SC-22 終了後シナリオ SC2",
+   "n": 2,
+   "total": 6
+  },
+  {
+   "t": "2026-11-24T12:46:06+09:00",
+   "test": "SD-01",
+   "ep": "/messages/push",
+   "n": 1,
+   "total": 7
+  },
+  {
+   "t": "2026-11-24T12:46:19+09:00",
+   "test": "SD-03",
+   "ep": "/messages/push",
+   "n": 1,
+   "total": 8
+  },
+  {
+   "t": "2026-11-24T12:46:22+09:00",
+   "test": "SD-04",
+   "ep": "/messages/push",
+   "n": 1,
+   "total": 9
+  },
+  {
+   "t": "2026-11-24T12:46:25+09:00",
+   "test": "SD-05",
+   "ep": "/messages/push",
+   "n": 4,
+   "total": 13
+  },
+  {
+   "t": "2026-11-24T12:46:28+09:00",
+   "test": "SD-T1",
+   "ep": "/messages/template",
+   "n": 5,
+   "total": 18
+  },
+  {
+   "t": "2026-11-24T12:46:30+09:00",
+   "test": "SD-T4",
+   "ep": "/messages/template",
+   "n": 1,
+   "total": 19
+  },
+  {
+   "t": "2026-11-24T12:47:18+09:00",
+   "test": "ID-16",
+   "ep": "/messages/push",
+   "n": 1,
+   "total": 20
+  },
+  {
+   "t": "2026-11-24T12:47:19+09:00",
+   "test": "ID-17",
+   "ep": "/messages/push",
+   "n": 1,
+   "total": 21
+  },
+  {
+   "t": "2026-11-24T12:47:32+09:00",
+   "test": "ID-18",
+   "ep": "/messages/template",
+   "n": 1,
+   "total": 22
+  }
+ ]
+}

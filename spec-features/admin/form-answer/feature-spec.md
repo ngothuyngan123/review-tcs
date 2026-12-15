@@ -465,7 +465,7 @@ erDiagram
 | 13 | 補足 | SCR-FA11-03 | `form_answer_details.help` | Đọc/Ghi | Tối đa 200 ký tự | — |
 | 14 | プレースホルダ | SCR-FA11-03 | `form_answer_details.placeholder` | Đọc/Ghi | Tối đa 50 ký tự | — |
 | 15 | 入力制限 (item text — 短文回答 …) | SCR-FA11-03 | `form_answer_details.apply_rules` + `form_answer_details.settings` | Đọc/Ghi | 制限する thì bắt buộc chọn loại | Bật/tắt ở `apply_rules`, loại giới hạn ở `settings` (JSON `selectable.type`) _(Leader chốt 2026-11-13)_ |
-| 15b | 選択数の制限 (item checkbox — 複数選択) | SCR-FA11-03 | `form_answer_details.setting_number_limit` | Đọc/Ghi | from/to bắt buộc, số nguyên dương, from ≤ to | Giới hạn số đáp án được chọn _(Leader chốt 2026-11-13)_ |
+| 15b | 選択数の制限 (item checkbox — 複数選択) | SCR-FA11-03 | `form_answer_details.setting_number_limit` | Đọc/Ghi | from/to bắt buộc, số nguyên, from ≥ 0, from < to (from = to bị chặn, vd 0-0 / 2-2) | Giới hạn số đáp án được chọn; mặc định 0-1 _(Leader chốt 2026-11-13; rule from/to Leader chốt 2026-11-26 — DOC-SPEC-15 #39446)_ |
 | 16 | 友だち情報に回答を記録 | SCR-FA11-03 | `form_answer_details.friend_info_id` + `in_tag` | Đọc/Ghi | — | `friend_info_id` âm = system field; dương = custom field |
 | 17 | Thứ tự item (drag-drop) | SCR-FA11-03 | `form_answer_details.position` | Ghi | — | — |
 | 18 | Loại item | SCR-FA11-03-Modal | `form_answer_details.type` | Ghi | — | Xem enum type bên dưới |
@@ -533,8 +533,12 @@ erDiagram
 - `-1` → `line_user.view_name` (tên hiển thị)
 - `-2` → `line_user.phone_number`
 - `-3` → `line_user.email`
+- `-4` → `line_user.birthday` (生年月日 — item よく使われる項目 生年月日)
+- `-5` → `line_user.birthday` (生年月日 — item 日付 chọn friend info 生年月日 có sẵn); KHÔNG ghi vào 年齢
 - `-6` → `line_user.province`
+- `-11` → 国内住所 (item 住所 記録する): 都道府県 → `line_user.province`, 4 ô còn lại (郵便番号 · 市区町村 · 町名・番地 · 建物名) → `friend_information_value` (setting_id `-7` → `-10`)
 - ID dương → `friend_information_value` (field tùy chỉnh)
+- _(`-4` / `-5` / `-11` bổ sung 2026-11-26 — DOC-SPEC-3 #39446: form tạo qua MCP ghi friend info giống hệt form tạo trên web)_
 - Cập nhật `view_name` trigger `SyncElasticsearch`
 
 ### BR-06: Backup lock

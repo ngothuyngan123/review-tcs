@@ -861,12 +861,13 @@ S2 = [
        note="Nguồn: r2140-r2143"),
 
     tc("Item thường dùng", "INTG-INFO-001", "Normal",
-       "Item 性別: dropdown friend info chỉ hiện type text; 表示方法 chọn radio hoặc dropdown",
+       "Item 性別: dropdown friend info hiện type text 記述 và type 選択肢; 表示方法 chọn radio hoặc dropdown",
        EDIT + "\n- Bot A có friend info type text, type select, type ngày",
        "1. Item 性別 chọn 記録する → mở dropdown friend info → liệt kê\n2. Chọn 表示方法 = ラジオボタン → lưu → LINE user mở form\n3. Đổi sang ドロップダウン → lưu → LINE user mở lại",
        "3 friend info khác type",
-       "Dropdown CHỈ hiện friend info type text 記述 · radio: LINE user thấy hết option · dropdown: thấy select box",
-       note="Nguồn: r2189-r2190, r2202-r2203"),
+       "Dropdown hiện friend info type text 記述 VÀ type 選択肢, KHÔNG hiện type ngày · radio: LINE user thấy hết option · dropdown: thấy select box",
+       spec="Đã hỏi leader",
+       note="Leader chốt 2026-11-26 (review docs MCP #39446, DOC-SPEC-10): 性別 liên kết được friend info type 記述 hoặc 選択肢 — đúng theo docs MCP 04-form-survey.md (#46500, #46568); thay kết quả cũ 'chỉ hiện type text'. Nguồn: r2189-r2190, r2202-r2203 (đã sửa kết quả)"),
 
     tc("Item thường dùng", "STATE-001", "Abnormal",
        "Item 性別 không required và KHÔNG nhập 質問文 → item KHÔNG hiển thị ở preview và phía LINE user",
@@ -878,12 +879,13 @@ S2 = [
        note="Hành vi ẩn item khá bất ngờ với người dùng — nên xác nhận với Leader đây là cố ý. Nguồn: r2177"),
 
     tc("Item thường dùng", "UI-FIELD-001", "Normal",
-       "Item 性別 mặc định là 任意 (khác các item câu hỏi khác)",
+       "Item 性別 mặc định là 必須 (giống các item câu hỏi khác)",
        EDIT,
        "1. Thêm item 性別 mới\n2. Quan sát nút 必須/任意 và nhãn ở list item\n3. So sánh với item 短文回答 mới thêm",
        "Item 性別 mới và item 短文回答 mới",
-       "Item 性別 mặc định 任意 (ghi rõ nếu khác với các item khác) · nhãn ở list item khớp với setting",
-       note="Nguồn: r2164-r2165"),
+       "Item 性別 mặc định 必須, giống item 短文回答 mới thêm · nhãn ở list item khớp với setting",
+       spec="Đã hỏi leader",
+       note="Leader chốt 2026-11-26 (review docs MCP #39446, DOC-SPEC-8): item 性別 mặc định 必須 như mọi item câu hỏi — khớp docs MCP (required mặc định true); thay kết quả cũ 'mặc định 任意'. Nguồn: r2164-r2165 (đã sửa kết quả)"),
 
     tc("Item thường dùng", "INTG-INFO-001", "Normal",
        "Item name / email / 生年月日 / 電話番号 map với friend info mặc định (system/email/sđt) → lưu và load được data",

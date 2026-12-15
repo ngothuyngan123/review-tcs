@@ -169,6 +169,7 @@
 - Nếu `bot_id` rỗng → trả về `userStaffs: []`
 - Kiểm tra và tự động tạo bản ghi `UserStaffBot` cho Admin (is_admin=1) nếu chưa tồn tại
 - JOIN `user_staff_bots` ↔ `users` (qua `user_invite_id`) ↔ `role` (qua `role_id`)
+- Gồm cả lời mời chưa chấp nhận (`status = 0`, chưa có `user_invite_id`) — màn SCR-EMP-01 hiển thị dòng này với text 「招待中 (yyyy/mm/dd hh:mmまで有効)」 (Leader chốt 2026-11-24 · #45229, TC NEW-721 / NEW-722). Field response mang hạn URL mời: chưa xác nhận bằng code.
 - Sắp xếp theo `position DESC`
 - Phân trang theo `per_page`
 

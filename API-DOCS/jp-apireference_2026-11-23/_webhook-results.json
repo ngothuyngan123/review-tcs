@@ -1,0 +1,317 @@
+[
+ {
+  "id": "WH-01",
+  "ref": "L2131 · L2210 · L2218–L2222 · L2274–L2282",
+  "claim": "tag.add qua API → 1 event tag/add, đủ header",
+  "req": [
+   {
+    "type": "tag",
+    "action": "add",
+    "tag_ids": [
+     2740461
+    ]
+   }
+  ],
+  "api_status": 200,
+  "api_resp": {
+   "success": true,
+   "request_id": "req_20261124_3963235b"
+  },
+  "expect": "event",
+  "received": [],
+  "latency_s": null,
+  "t": "2026-11-24T02:41:18+09:00"
+ },
+ {
+  "id": "WH-02",
+  "ref": "L2208",
+  "claim": "Gắn lại tag đã có → không có event",
+  "req": [
+   {
+    "type": "tag",
+    "action": "add",
+    "tag_ids": [
+     2740461
+    ]
+   }
+  ],
+  "api_status": 200,
+  "api_resp": {
+   "success": true,
+   "request_id": "req_20261124_6de4ee00"
+  },
+  "expect": "none",
+  "received": [],
+  "latency_s": null,
+  "t": "2026-11-24T02:42:41+09:00"
+ },
+ {
+  "id": "WH-03",
+  "ref": "L2210 · L2221",
+  "claim": "tag.remove → event tag/remove",
+  "req": [
+   {
+    "type": "tag",
+    "action": "remove",
+    "tag_ids": [
+     2740461
+    ]
+   }
+  ],
+  "api_status": 200,
+  "api_resp": {
+   "success": true,
+   "request_id": "req_20261124_852a8e79"
+  },
+  "expect": "event",
+  "received": [],
+  "latency_s": null,
+  "t": "2026-11-24T02:44:05+09:00"
+ },
+ {
+  "id": "WH-04",
+  "ref": "L2208",
+  "claim": "Gỡ rồi gắn lại → event add mới",
+  "req": [
+   {
+    "type": "tag",
+    "action": "add",
+    "tag_ids": [
+     2740461
+    ]
+   }
+  ],
+  "api_status": 200,
+  "api_resp": {
+   "success": true,
+   "request_id": "req_20261124_9bb6371e"
+  },
+  "expect": "event",
+  "received": [],
+  "latency_s": null,
+  "t": "2026-11-24T02:45:27+09:00"
+ },
+ {
+  "id": "WH-05",
+  "ref": "L2210 · L2229–L2236",
+  "claim": "1 request gắn 2 tag → 1 request events[] 2 phần tử hay 2 request",
+  "req": [
+   {
+    "type": "tag",
+    "action": "add",
+    "tag_ids": [
+     2740463
+    ]
+   },
+   {
+    "type": "tag",
+    "action": "remove",
+    "tag_ids": [
+     2740461
+    ]
+   }
+  ],
+  "api_status": 200,
+  "api_resp": {
+   "success": true,
+   "request_id": "req_20261124_c2acc868"
+  },
+  "expect": "event",
+  "received": [],
+  "latency_s": null,
+  "t": "2026-11-24T02:46:50+09:00"
+ },
+ {
+  "id": "WH-06",
+  "ref": "L2210 · L2223–L2224",
+  "claim": "friend_info set TEXT (custom) → event set, value = giá trị mới",
+  "req": [
+   {
+    "type": "friend_info",
+    "action": "set",
+    "field_id": 375319,
+    "value": "WHTEST 1124 テキスト"
+   }
+  ],
+  "api_status": 200,
+  "api_resp": {
+   "success": true,
+   "request_id": "req_20261124_ea9704f7"
+  },
+  "expect": "event",
+  "received": [],
+  "latency_s": null,
+  "t": "2026-11-24T02:48:13+09:00"
+ },
+ {
+  "id": "WH-07",
+  "ref": "L2221 · L2224",
+  "claim": "friend_info clear → event clear, KHÔNG có field value",
+  "req": [
+   {
+    "type": "friend_info",
+    "action": "clear",
+    "field_id": 375319
+   }
+  ],
+  "api_status": 200,
+  "api_resp": {
+   "success": true,
+   "request_id": "req_20261124_477b065e"
+  },
+  "expect": "event",
+  "received": [],
+  "latency_s": null,
+  "t": "2026-11-24T02:49:36+09:00"
+ },
+ {
+  "id": "WH-08",
+  "ref": "L2224",
+  "claim": "DATE set → định dạng value",
+  "req": [
+   {
+    "type": "friend_info",
+    "action": "set",
+    "field_id": 375321,
+    "value": "2026-11-24"
+   }
+  ],
+  "api_status": 200,
+  "api_resp": {
+   "success": true,
+   "request_id": "req_20261124_63392d52"
+  },
+  "expect": "event",
+  "received": [],
+  "latency_s": null,
+  "t": "2026-11-24T02:50:59+09:00"
+ },
+ {
+  "id": "WH-09",
+  "ref": "L2224",
+  "claim": "POINT point_replace / point_plus → action + value trong event",
+  "req": [
+   {
+    "type": "friend_info",
+    "action": "point_replace",
+    "field_id": 375323,
+    "value": "7"
+   },
+   {
+    "type": "friend_info",
+    "action": "point_plus",
+    "field_id": 375323,
+    "value": "3"
+   }
+  ],
+  "api_status": 200,
+  "api_resp": {
+   "success": true,
+   "request_id": "req_20261124_ec7d0270"
+  },
+  "expect": "event",
+  "received": [],
+  "latency_s": null,
+  "t": "2026-11-24T02:52:21+09:00"
+ },
+ {
+  "id": "WH-10",
+  "ref": "L2224",
+  "claim": "SELECT set option_id → value là nhãn hay ID",
+  "req": [
+   {
+    "type": "friend_info",
+    "action": "set",
+    "field_id": 375325,
+    "option_id": 621947
+   }
+  ],
+  "api_status": 200,
+  "api_resp": {
+   "success": true,
+   "request_id": "req_20261124_0344459b"
+  },
+  "expect": "event",
+  "received": [],
+  "latency_s": null,
+  "t": "2026-11-24T02:53:45+09:00"
+ },
+ {
+  "id": "WH-11",
+  "ref": "L2241–L2267 (ví dụ trộn tag + friend_info) · JW-13",
+  "claim": "tag + friend_info trong cùng 1 request API → cùng 1 webhook request hay tách",
+  "req": [
+   {
+    "type": "tag",
+    "action": "add",
+    "tag_ids": [
+     2740461
+    ]
+   },
+   {
+    "type": "friend_info",
+    "action": "set",
+    "field_id": 375319,
+    "value": "WHTEST mix"
+   }
+  ],
+  "api_status": 200,
+  "api_resp": {
+   "success": true,
+   "request_id": "req_20261124_7db44125"
+  },
+  "expect": "event",
+  "received": [],
+  "latency_s": null,
+  "t": "2026-11-24T02:55:08+09:00"
+ },
+ {
+  "id": "WH-RESTORE",
+  "claim": "khôi phục",
+  "req": [
+   {
+    "type": "tag",
+    "action": "remove",
+    "tag_ids": [
+     2740461,
+     2740463
+    ]
+   },
+   {
+    "type": "friend_info",
+    "action": "clear",
+    "field_id": 375319
+   },
+   {
+    "type": "friend_info",
+    "action": "clear",
+    "field_id": 375321
+   },
+   {
+    "type": "friend_info",
+    "action": "clear",
+    "field_id": 375323
+   },
+   {
+    "type": "friend_info",
+    "action": "clear",
+    "field_id": 375325
+   }
+  ],
+  "api_status": 200,
+  "received": [],
+  "restore_ok": true,
+  "after": {
+   "tags": [
+    2331816
+   ],
+   "info": {
+    "375319": null,
+    "375321": null,
+    "375323": null,
+    "375325": null
+   }
+  },
+  "t": "2026-11-24T02:56:31+09:00"
+ }
+]

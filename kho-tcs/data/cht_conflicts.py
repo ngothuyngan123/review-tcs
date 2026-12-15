@@ -491,7 +491,8 @@ CONFLICTS = [
      "không thể dùng để verify.",
      "TC-CHT-* 「Filter danh sách bạn bè」(TC filter 未確認 — viết theo hướng dữ liệu có 1/2/5 tin chưa đọc) "
      "và 「Bộ đếm chưa xác nhận」(TC bộ đếm tăng dần)",
-     "Filter  未確認 đang lọc theo điều kiện conversation.bot_id = ? AND confirm_count = 1",
+     "Filter  未確認 đang lọc theo điều kiện conversation.bot_id = ? AND confirm_count = 1\n"
+     "Bổ sung 15/12 (#39196 SC-19): filter 未確認 và 確認済み đều loại bạn bè đang ẩn (is_hide = 1)",
      "Nhờ Dev xác nhận điều kiện thực trong truy vấn lọc. Sửa `feature-spec.md:121` cho khớp với "
      "`feature-spec.md:394`. Nếu điều kiện thực là `= 1` thì đây là BUG chưa đóng của #33731 → raise lại. "
      "Bổ sung TC dữ liệu biên: bạn bè có đúng 1 tin, 2 tin và nhiều tin chưa đọc."],

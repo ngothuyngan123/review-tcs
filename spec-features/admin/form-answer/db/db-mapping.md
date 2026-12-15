@@ -164,7 +164,7 @@
 | `required_date` | tinyint(4) | NOT NULL | `0` | Bắt buộc nhập ngày |
 | `required_time` | tinyint(4) | NOT NULL | `0` | Bắt buộc nhập giờ |
 | `position` | tinyint(4) | NOT NULL | `1` | Thứ tự item trong trang (drag-drop) |
-| `friend_info_id` | int(11) | NOT NULL | `0` | FK → friend_information_setting.id; âm = system field (`-1`=view_name, `-2`=phone, `-3`=email, `-6`=province) |
+| `friend_info_id` | int(11) | NOT NULL | `0` | FK → friend_information_setting.id; âm = system field (`-1`=view_name, `-2`=phone, `-3`=email, `-4` / `-5`=birthday, `-6`=province, `-11`=国内住所 → province + friend info `-7` → `-10`) _(bổ sung 2026-11-26 — DOC-SPEC-3)_ |
 | `in_tag` | tinyint(4) | NOT NULL | `0` | `1`=kết quả gắn tag (「友だち情報記録」) |
 | `in_tag_and_friend` | tinyint(4) | NOT NULL | `0` | `1`=gắn tag và ghi vào friend info |
 | `bg_color` | varchar(255) | NULL | — | Màu nền item |

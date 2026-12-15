@@ -351,7 +351,7 @@ Hành vi: `CsvManagement::where('id', $csvId)->update(['filter_update_status' =>
 | システム表示名 / メール / 生年月日 / 年齢 / 都道府県 / 携帯電話 | `line_user` (+ `bot_line_user.phone_number`) | Luôn |
 | 郵便番号 / 市区町村名 / 町名番地 / 建物名 | `friend_info_value` với `friend_info_setting_id` = **−7 / −8 / −9 / −10** | Luôn (⚠ chỉ **import** hỗ trợ 4 trường này; **export không** — xem §9 bug B-04) |
 | Lịch sử thay đổi thông tin mặc định (−1…−6) | `friend_info_history` | Khi giá trị đổi |
-| ステータスメッセージ | `conversation` (`confirm_count`, `status_last_message`, `has_status_0/1`) + `unconfirm_message` + `bots.count_user_unconfirm` | Có `conversation` |
+| ステータスメッセージ | `conversation` (`confirm_count`, `status_last_message`, `has_status_0/1`) + `unconfirm_message` + `bots.count_user_unconfirm` (đếm lại **1 lần cuối file**, không theo từng dòng) | Có `conversation` |
 | 個別メモ (các cột dư cuối dòng) | `memo` (title `CSV追加 (…)`, `type=1`) + `memo_histories` | Có cột dư |
 | `タグ_{id}` = `1` / `0` | `tag_line_user` (khôi phục / tạo / xoá) + `tags.user_tag_count` + `tag_history` | Chỉ khi `is_action_tag` được xử lý |
 | `友だち情報_{id}` | `friend_info_value` (INSERT/UPDATE/DELETE) + `friend_info_setting.total_user_has_value` + `friend_info_history` | `type_data ∈ {4,5}` → **bỏ qua hoàn toàn** |
@@ -360,10 +360,10 @@ Hành vi: `CsvManagement::where('id', $csvId)->update(['filter_update_status' =>
 
 | Cờ | Khi `= 1` |
 |---|---|
-| `is_action_tag` | Sau khi gắn tag mới → `ActionModel.doActionWithRequestSent(...)` với `StartActionInfo(TYPE_ADD_TAG, tagId)` → **chạy action gắn với tag** (thường là **gửi tin nhắn LINE**, chuyển scenario…) |
+| `is_action_tag` | Sau khi gắn tag mới → `ActionModel.doActionWithRequestSent(...)` với `StartActionInfo(TYPE_ADD_TAG, tagId)` → **chạy action gắn với tag** (thường là **gửi tin nhắn LINE**, chuyển scenario…). Bạn **đã có** tag → không chạy action, kể cả tag 「何度でも」 |
 | `is_action_info_friend` | 3 trường hợp: `TYPE_DATA_SELECT` → chạy `actionId` của option khớp; `TYPE_DATA_POINT` → duyệt `settingValue.settingActions`; `TYPE_DATA_CALENDAR` → `EventModel.csvSettingActionFriendInfoDate()` đặt/huỷ lịch nhắc |
 
-Ràng buộc chống spam: `ACTION_MODE_ONE_TIMES` + `friend_info_value.action > 0` → bỏ qua; chỉ chạy khi `BotModel.getAvailableSendCount(botId)` còn quota (`-1` = không giới hạn); giá trị không đổi → không action.
+Ràng buộc chống spam: `ACTION_MODE_ONE_TIMES` + `friend_info_value.action > 0` → bỏ qua; chỉ chạy khi `BotModel.getAvailableSendCount(botId)` còn quota (`-1` = không giới hạn); giá trị không đổi → không action. Quy tắc chung: tag bạn **đã có** → không chạy action, kể cả tag 「何度でも」; 友だち情報 chỉ chạy action khi giá trị **thay đổi** (Leader chốt 2026-12-11, #47617).
 
 Mọi bản ghi lịch sử mang `StartActionInfo(TYPE_IMPORT_CSV = 19001, csv.getId())` → **truy vết được thay đổi nào đến từ lần import nào**.
 
@@ -646,7 +646,7 @@ Hướng: **R** = chỉ đọc/hiển thị · **W** = ghi khi lưu · **RW** = 
 | **BR-21** | Menu 「CSV管理」 chỉ hiện với Staff có route name `csvManagement` trong danh sách quyền custom role; các route AJAX **không** được bảo vệ bởi cơ chế này | `resources/views/layout/basic/sidebar.blade.php:400-401`; `app/Http/Middleware/BasicAccess.php:36-51` |
 | **BR-22** | Job export **bỏ qua** bạn bè không có `conversation` hoặc `bot_line_user`, nhưng `total_line_user` được ghi bằng `list.size()` **trước khi lọc** → số hiển thị có thể **lớn hơn** số dòng thực trong file | `HandleExportCsvTask.java:177-185` vs `:271` |
 | **BR-23** | Job import bỏ qua hoàn toàn 友だち情報 có `type_data ∈ {4 = image, 5 = file}` (cả ghi lẫn xoá) — khớp cảnh báo trên UI 「画像」「PDF」はインポートできません | `HandleImportCsvTask.java:342, :431` |
-| **BR-24** | Action khi import bị chặn spam: `ACTION_MODE_ONE_TIMES` + `friend_info_value.action > 0` → bỏ qua; chỉ chạy khi `BotModel.getAvailableSendCount(botId)` khác `0`; giá trị không đổi → không update, không action | `HandleImportCsvTask.java:299-300, :352, :390-391, :403-404, :421-422` |
+| **BR-24** | Action khi import bị chặn spam: `ACTION_MODE_ONE_TIMES` + `friend_info_value.action > 0` → bỏ qua; chỉ chạy khi `BotModel.getAvailableSendCount(botId)` khác `0`; giá trị không đổi → không update, không action; tag bạn **đã có** → không chạy action, kể cả tag 「何度でも」; 友だち情報 chỉ chạy action khi giá trị **thay đổi** (Leader chốt 2026-12-11, #47617) | `HandleImportCsvTask.java:299-300, :352, :390-391, :403-404, :421-422` |
 | **BR-25** | Mọi bản ghi lịch sử do import sinh ra (`tag_history`, `friend_info_history`) mang `StartActionInfo(TYPE_IMPORT_CSV = 19001, csv.getId())` → truy vết được thay đổi đến từ lần import nào | `values/TriggerStartActionConstants.java:78` |
 
 ---
@@ -831,7 +831,7 @@ Hai hằng cờ hành động (`CsvFilterUploadHistory.java:16-17`): `ACTION_NO 
 | `HandleExportCsvTask.openWrite()` `:331-333` | `Exception` → `return false` | **Nuốt lỗi hoàn toàn, không log**; `bw` vẫn `null` → `writeToFile()` ném NPE → nổi lên `run()` | `40` (gián tiếp) |
 | `HandleExportCsvTask.writeToFile()` `:353-357` | `IOException` | `printStackTrace()` + `return false` — **giá trị trả về bị bỏ qua** ở nơi gọi | `30` (**sai** — dòng mất im lặng, file vẫn DONE) |
 | `HandleImportCsvManager.java:53-56` (producer) | `Exception` | Log + `sleep(1s)`; **không** gửi Chatwork | Không đổi |
-| `HandleImportCsvTask.java:57-61` (worker) | `Exception` | Chatwork + `sleep(60s)`; **không đổi trạng thái** | **`77`** (kẹt tới lần restart job → chạy **lần hai** → nguy cơ memo trùng, action lặp) |
+| `HandleImportCsvTask.java:57-61` (worker) | `Exception` | Chatwork + `sleep(60s)`; **không đổi trạng thái** | **`77`** (kẹt tới lần restart job → chạy **lần hai** → nguy cơ memo trùng; action không lặp vì tag đã có / giá trị 友だち情報 không đổi) |
 | `HandleImportCsvTask.readFileCSVV2()` `:666-671` | `Exception` | Chatwork room `291087346` + log; **rồi vẫn** đặt `upload_status = 2` | **`2`** (báo sai thành công) |
 | `HandleImportCsvTask.readDataCSVV1()` `:454-457` | `Exception` | Chỉ log (comment code ghi rõ "sợ nhiều log"); dòng bị bỏ, các dòng sau vẫn chạy | Không đổi |
 
@@ -927,7 +927,7 @@ Hai hằng cờ hành động (`CsvFilterUploadHistory.java:16-17`): `ACTION_NO 
 | Blade 2 nhánh | `csv_management.blade.php:383-384` | `v-if="upload_status == 2"` → 「完了済」; `v-else` → 「作業中」 |
 | **Dump thật** | `db/data/csv_filter_upload_history.sql` (302) | `2` = **300** · `103` = 2 (cả hai từ 2023-02-01, luồng PHP di sản) |
 
-**Tình huống liên quan**: nếu worker ném exception ở `run()` (`:57-61`), bản ghi kẹt ở `77` cho tới lần restart job — lúc đó được nạp lại và chạy **lần hai** → memo bị tạo trùng, action có thể chạy lặp (trừ các action `ONE_TIMES`).
+**Tình huống liên quan**: nếu worker ném exception ở `run()` (`:57-61`), bản ghi kẹt ở `77` cho tới lần restart job — lúc đó được nạp lại và chạy **lần hai** → memo bị tạo trùng; action **không** chạy lại: tag bạn **đã có** → không chạy action, kể cả tag 「何度でも」; 友だち情報 chỉ chạy action khi giá trị **thay đổi** (Leader chốt 2026-12-11, #47617).
 
 **Tác động**: nghiêm trọng hơn B-01 vì đây là **báo sai thành công**, không chỉ mập mờ. Người dùng có thể dựa vào đó ra quyết định nghiệp vụ (ví dụ gửi chiến dịch cho tập bạn bè mà tag thực ra chưa được gắn).
 

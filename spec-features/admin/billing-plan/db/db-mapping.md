@@ -705,7 +705,7 @@
 | Ngày bắt đầu thanh toán | お支払い開始日 | `bot_contracts` | `date_add_contract` | Direct | Cao | — |
 | Số tiền | ご利用料金 | `bot_contracts` | `amount_payment` | Direct | Cao | — |
 | Chu kỳ thanh toán | お支払い期間 | `bot_contracts` | `contract_bill_type` | Enum | Cao | — |
-| Ngày charge tiếp | 次回決済日 | `bot_contracts` | `expired_date_contract` | Direct | Cao | — |
+| Ngày charge tiếp | 次回決済日 | `bot_contracts` | `expired_date_contract` | Computed (+1 ngày) | Cao | Hiển thị = expired_date_contract + 1 ngày (Leader chốt Q21 22/11, nhắc lại 03/12); DB vẫn lưu expired_date_contract |
 | Phương thức thanh toán | 決済方法 | `bot_contracts` | `payment_method` | Enum | Cao | — |
 | 4 số cuối thẻ chính | メイン決済カード情報 | `bot_contracts` | `univa_last_four_card` | Direct | Cao | — |
 | 4 số cuối thẻ phụ | サブ決済カード情報 | `subcard_bot_contracts` | `univa_last_four_card` | Direct | Cao | Qua model SubcardBotContract |

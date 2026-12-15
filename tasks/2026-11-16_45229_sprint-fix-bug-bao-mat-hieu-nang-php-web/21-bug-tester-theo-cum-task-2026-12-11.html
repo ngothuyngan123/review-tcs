@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bug Tester đang mở, chia theo cụm task — 11/12/2026</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--soft:#f5f5f4;--ink:#191919;--mut:#5f5f5f;--line:#e2e2e0;--link:#1f5fa8;--sel:#e8f0fa;
+--red:#b3261e;--redbg:#fbe9e7;--amb:#8a5300;--ambbg:#fdf1dc;--blue:#1f5fa8;--bluebg:#e8f0fa;--gray:#4a4a48;--graybg:#efefed;--green:#2e6b30;--greenbg:#e6f2e6;--teal:#0b6466;--tealbg:#e0f2f1;--new:#6a3fb5;--newbg:#efe8fa}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--soft:#232322;--ink:#efefef;--mut:#a6a6a3;--line:#363634;--link:#8bb9ee;--sel:#22344a;
+--red:#f2a59d;--redbg:#3d1f1c;--amb:#f3c26b;--ambbg:#3a2e17;--blue:#8bb9ee;--bluebg:#1d2c40;--gray:#cfcfcc;--graybg:#2c2c2b;--green:#9fd39f;--greenbg:#1f3320;--teal:#7fd1cc;--tealbg:#14302f;--new:#c6a8f5;--newbg:#2c2240}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",-apple-system,"Noto Sans","Hiragino Sans","Yu Gothic UI","Noto Sans JP",Arial,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:24px;line-height:1.25;margin:0 0 6px}
+h2{font-size:19px;margin:40px 0 4px}
+h3{font-size:16px;margin:24px 0 4px}
+h4{font-size:14px;margin:22px 0 2px;font-weight:600}
+h2 .mut,h3 .mut,h4 .mut{font-weight:400;font-size:13px}
+p{margin:0 0 10px;max-width:130ch}
+ul{margin:0 0 10px;padding-left:20px}
+li{margin:3px 0;max-width:130ch}
+.mut{color:var(--mut)}
+a{color:var(--link)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.sum{display:flex;flex-wrap:wrap;gap:8px 32px;margin:18px 0 6px;padding:0;list-style:none}
+.sum li{margin:0}
+.sum b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+.sum span{color:var(--mut)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mut);white-space:nowrap}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:hover{background:var(--soft)}
+tfoot td{font-weight:600;border-bottom:0}
+.st{display:inline-block;padding:1px 7px;border-radius:4px;font-size:12px;font-weight:600;white-space:nowrap}
+.s-red{background:var(--redbg);color:var(--red)}.s-amb{background:var(--ambbg);color:var(--amb)}.s-blue{background:var(--bluebg);color:var(--blue)}
+.s-gray{background:var(--graybg);color:var(--gray)}.s-green{background:var(--greenbg);color:var(--green)}.s-teal{background:var(--tealbg);color:var(--teal)}
+.nw{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;background:var(--newbg);color:var(--new);font-size:11px;font-weight:700;vertical-align:1px}
+.warn{display:inline-block;padding:1px 7px;border-radius:4px;background:var(--ambbg);color:var(--amb);font-size:12px;font-weight:600}
+.lk{background:none;border:0;padding:0;color:var(--link);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+.flt{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-top:30px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tabs button{padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-size:13px}
+.tabs button:hover{background:var(--soft)}
+.tabs button[aria-pressed=true]{background:var(--sel);border-color:var(--link);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.row input[type=search]{flex:1 1 240px;max-width:400px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.row select{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.lst{min-width:1000px;table-layout:fixed}
+.lst td{overflow-wrap:anywhere}
+.lst th:nth-child(1){width:110px}.lst th:nth-child(3){width:150px}.lst th:nth-child(4){width:160px}.lst th:nth-child(5){width:70px}.lst th:nth-child(6){width:100px}
+.lst td:nth-child(1) a{font-weight:600}
+.lst tr.isnew{background:color-mix(in srgb,var(--newbg) 55%,transparent)}
+.pmeta{margin:0 0 6px;font-size:13px}
+.cdesc{margin:0 0 6px}
+.chg{min-width:900px}
+details{margin-top:30px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;font-size:16px}
+.empty{padding:20px 0;color:var(--mut)}
+@media print{.flt{display:none}details{display:block}details>*{display:block}.lst tr.isnew{background:none}}
+.prev{font-size:12px;color:var(--mut);white-space:nowrap}
+.hist h2{font-size:16px;margin:22px 0 4px}
+</style>
+</head>
+<body>
+
+
+
+<main>
+<h1>Bug Tester đang mở, chia theo cụm task</h1>
+<p>Project Lme (snsline), tracker Bug Tester, chỉ ticket đang mở. Mỗi cụm gom các parent cùng tính năng; trong từng parent, bug xếp theo trạng thái Re-open / Reject → Feedback → Đang fix → New → Resolved → Fix done - Đợi test.</p>
+<p class="mut">Trạng thái đọc từ Redmine lúc 16:24 11/12/2026 (giờ VN), đối chiếu bản lấy lúc 16:07 11/12/2026. Bug phát sinh sau 16:07 có nhãn <span class="nw">MỚI</span>, bug đổi trạng thái ghi trạng thái cũ bên dưới. Nguồn: <i>Studio</i> = bug do LME Test Studio log (đã bỏ tiền tố [LME-Studio]), <i>Tay</i> = tester log tay. Bấm ID để mở ticket trên Redmine.</p>
+<ul class="sum">
+<li><b>80</b><span>bug đang mở</span></li>
+<li><b>50</b><span>New</span></li>
+<li><b>23</b><span>Fix done - Đợi test</span></li>
+<li><b>4</b><span>Re-open / Reject</span></li>
+<li><b>20</b><span>chưa có người phụ trách</span></li>
+<li><b>−7 / +0</b><span>rời danh sách / mới từ 16:07</span></li>
+</ul>
+<p class="mut">Khác: Feedback 1, Đang fix 1, Resolved 1. Thuộc 34 parent, 0 bug không có parent. Cụm K (Sprint #45229) đã hết bug mở từ 11:15.</p>
+<h2 id="chg">Thay đổi từ 16:07 <span class="mut">· 87 → 80 bug đang mở</span></h2>
+<p>−6 bug thuộc parent đã Closed chuyển sang Bug tự detect theo yêu cầu Leader · −1 bug đổi tracker (<a href="https://redmine.melonglobal.net/issues/40706" target="_blank" rel="noopener">#40706</a> → Bug tự detect) · không có bug mới · không bug nào đổi trạng thái.</p>
+<h3>Chuyển sang Bug tự detect theo yêu cầu Leader <span class="mut">· 6</span></h3>
+<p class="mut">Bug Bug Tester đang mở thuộc parent đã Closed (Lme, parent tracker Bug tự detect / Improve nội bộ): <a href="https://redmine.melonglobal.net/issues/38537" target="_blank" rel="noopener">#38537</a>, <a href="https://redmine.melonglobal.net/issues/39176" target="_blank" rel="noopener">#39176</a>, <a href="https://redmine.melonglobal.net/issues/42764" target="_blank" rel="noopener">#42764</a>, <a href="https://redmine.melonglobal.net/issues/42770" target="_blank" rel="noopener">#42770</a>. Trạng thái và parent giữ nguyên; bug Bug Tester đã Closed bên trong các parent này không đổi. Đổi qua tài khoản AI LME CSS lúc 16:18.</p>
+<details style="margin-top:4px;border:0;padding:0"><summary style="font-size:14px">Xem danh sách 6 bug</summary><div class="tw"><table class="chg"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Parent</th><th>Tracker nay</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/41044" target="_blank" rel="noopener">#41044</a></td><td>BR-18: EP-A50 add-work-schedule cho phép ghi ca CHÉO TENANT (route ngoài calendarSalonInBot, không kiểm tra calendar thuộc bot)</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Kim Cúc</td><td><a href="https://redmine.melonglobal.net/issues/38537" target="_blank" rel="noopener">#38537</a></td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/41043" target="_blank" rel="noopener">#41043</a></td><td>EP-B05 get-detail-list-calendar không hỗ trợ displayMode &#x27;tuần&#x27; — trả data rỗng thay vì cấu trúc slot theo tuần</td><td><span class="st s-gray">New</span></td><td>Kieu Son Tung</td><td><a href="https://redmine.melonglobal.net/issues/38537" target="_blank" rel="noopener">#38537</a></td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/41042" target="_blank" rel="noopener">#41042</a></td><td>EP-A50 add-work-schedule không validate staff_id bắt buộc — chấp nhận request thiếu staff_id</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Kim Cúc</td><td><a href="https://redmine.melonglobal.net/issues/38537" target="_blank" rel="noopener">#38537</a></td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/41067" target="_blank" rel="noopener">#41067</a></td><td>[App][Broadcast] Hiển thị số phía trong app không hiển thị dấu phẩy để phân cách hàng nghìn</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Ngô Thúy Ngần</td><td><a href="https://redmine.melonglobal.net/issues/39176" target="_blank" rel="noopener">#39176</a></td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/43617" target="_blank" rel="noopener">#43617</a></td><td>[Auto reply] Vẫn get detail,sao chép, sửa, bật/tắt, chuyển thư mục, action auto reply của bot khác</td><td><span class="st s-gray">New</span></td><td>Văn Đức Nguyễn</td><td><a href="https://redmine.melonglobal.net/issues/42764" target="_blank" rel="noopener">#42764</a></td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/43180" target="_blank" rel="noopener">#43180</a></td><td>Xoá thư mục: thư mục tag của bot A, id không tồn tại hoặc âm bị từ chối, không xoá gì — Body status: actual=undefined expected=false</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Truong Minh Hieu</td><td><a href="https://redmine.melonglobal.net/issues/42770" target="_blank" rel="noopener">#42770</a></td><td>Bug tự detect</td></tr>
+</tbody></table></div></details>
+<h3>Đổi tracker khác <span class="mut">· 1</span></h3>
+<div class="tw"><table class="chg"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Tracker nay</th><th>Người đổi</th><th class="n">Lúc</th><th>Cụm cũ</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/40706" target="_blank" rel="noopener">#40706</a></td><td>[Manual] RULE-04 — rà toàn hệ thống bản ghi lệch chủ sở hữu trước khi đóng ticket thất bại</td><td><span class="st s-red">Re-open</span></td><td>Bug tự detect</td><td>Ngô Thúy Ngần</td><td class="n">16:15</td><td>B. Improve nội bộ: phân tách bot &amp; sắp xếp</td></tr>
+</tbody></table></div>
+<h3>Đã đóng <span class="mut">· 0</span></h3>
+<p class="mut">Không có.</p>
+<h3>Bug mới phát sinh <span class="mut">· 0</span></h3>
+<p class="mut">Không có.</p>
+<h3>Đổi trạng thái <span class="mut">· 0</span></h3>
+<p class="mut">Không có.</p>
+<p class="mut" style="margin-top:8px">Không còn bug Bug Tester mở: <a href="https://redmine.melonglobal.net/issues/33107" target="_blank" rel="noopener">#33107</a> Bot A đang access được link của bot B  · <a href="https://redmine.melonglobal.net/issues/38537" target="_blank" rel="noopener">#38537</a> [Salon] Tạo lịch làm việc từ 19h-00 giờ, ở app hiển thị O cả · <a href="https://redmine.melonglobal.net/issues/39176" target="_blank" rel="noopener">#39176</a> [LME-Studio] Số người nhận trong thông báo broadcast không c · <a href="https://redmine.melonglobal.net/issues/42764" target="_blank" rel="noopener">#42764</a> Auto reply – Route public detail &amp; lưu/xoá auto reply · <a href="https://redmine.melonglobal.net/issues/42770" target="_blank" rel="noopener">#42770</a> Rich menu V2 – Upload/restore/setting/copy/folder.</p>
+<h2>Tổng quan theo cụm</h2>
+<div class="tw"><table id="ov"><thead><tr><th>Cụm</th><th class="n">Số bug</th><th class="n">New</th><th class="n">Fix done - Đợi test</th><th>Khác</th><th class="n">Số parent</th><th>Thay đổi từ 16:07</th></tr></thead><tbody>
+<tr><td><button class="lk" data-c="A">A. Salon / Lesson (đặt lịch)</button></td><td class="n">9</td><td class="n">1</td><td class="n">7</td><td>Resolved 1</td><td class="n">7</td><td>−3 đổi tracker</td></tr>
+<tr><td><button class="lk" data-c="B">B. Improve nội bộ: phân tách bot &amp; sắp xếp</button></td><td class="n">9</td><td class="n">2</td><td class="n">7</td><td>—</td><td class="n">3</td><td>−3 đổi tracker</td></tr>
+<tr><td><button class="lk" data-c="C">C. Import CSV</button></td><td class="n">11</td><td class="n">10</td><td class="n">0</td><td>Re-open 1</td><td class="n">2</td><td>—</td></tr>
+<tr><td><button class="lk" data-c="D">D. Chat 1:1 mới (PHP Web)</button></td><td class="n">11</td><td class="n">8</td><td class="n">2</td><td>Reject 1</td><td class="n">5</td><td>—</td></tr>
+<tr><td><button class="lk" data-c="E">E. Quảng cáo (API liên kết quảng cáo + job Java)</button></td><td class="n">8</td><td class="n">4</td><td class="n">3</td><td>Feedback 1</td><td class="n">2</td><td>—</td></tr>
+<tr><td><button class="lk" data-c="F">F. Media, upload &amp; job nền</button></td><td class="n">15</td><td class="n">11</td><td class="n">3</td><td>Re-open 1</td><td class="n">6</td><td>—</td></tr>
+<tr><td><button class="lk" data-c="G">G. Kịch bản (scenario) &amp; tin bước</button></td><td class="n">5</td><td class="n">5</td><td class="n">0</td><td>—</td><td class="n">4</td><td>—</td></tr>
+<tr><td><button class="lk" data-c="H">H. App điện thoại</button></td><td class="n">5</td><td class="n">4</td><td class="n">0</td><td>Re-open 1</td><td class="n">2</td><td>−1 đổi tracker</td></tr>
+<tr><td><button class="lk" data-c="I">I. Hợp đồng, tài khoản &amp; đăng nhập</button></td><td class="n">3</td><td class="n">2</td><td class="n">1</td><td>—</td><td class="n">2</td><td>—</td></tr>
+<tr><td><button class="lk" data-c="J">J. Public API + Webhook (Lesson / Salon)</button></td><td class="n">4</td><td class="n">3</td><td class="n">0</td><td>Đang fix 1</td><td class="n">1</td><td>—</td></tr>
+</tbody><tfoot><tr><td>Tổng</td><td class="n">80</td><td class="n">50</td><td class="n">23</td><td>Re-open 3, Reject 1, Feedback 1, Đang fix 1, Resolved 1</td><td class="n">34</td><td>−7, +0</td></tr></tfoot></table></div>
+<h2>Cần chú ý</h2><ul>
+<li><b>Re-open / Reject (4):</b> <a href="https://redmine.melonglobal.net/issues/47661" target="_blank" rel="noopener">#47661</a> Re-open · <a href="https://redmine.melonglobal.net/issues/43262" target="_blank" rel="noopener">#43262</a> Re-open · <a href="https://redmine.melonglobal.net/issues/38417" target="_blank" rel="noopener">#38417</a> Re-open · <a href="https://redmine.melonglobal.net/issues/47582" target="_blank" rel="noopener">#47582</a> Reject.</li>
+<li><b>20 bug chưa có người phụ trách:</b> <a href="https://redmine.melonglobal.net/issues/47675" target="_blank" rel="noopener">#47675</a> · <a href="https://redmine.melonglobal.net/issues/47671" target="_blank" rel="noopener">#47671</a> · <a href="https://redmine.melonglobal.net/issues/47661" target="_blank" rel="noopener">#47661</a> · <a href="https://redmine.melonglobal.net/issues/47660" target="_blank" rel="noopener">#47660</a> · <a href="https://redmine.melonglobal.net/issues/47659" target="_blank" rel="noopener">#47659</a> · <a href="https://redmine.melonglobal.net/issues/47658" target="_blank" rel="noopener">#47658</a> · <a href="https://redmine.melonglobal.net/issues/47657" target="_blank" rel="noopener">#47657</a> · <a href="https://redmine.melonglobal.net/issues/47656" target="_blank" rel="noopener">#47656</a> · <a href="https://redmine.melonglobal.net/issues/47645" target="_blank" rel="noopener">#47645</a> · <a href="https://redmine.melonglobal.net/issues/47644" target="_blank" rel="noopener">#47644</a> · <a href="https://redmine.melonglobal.net/issues/47476" target="_blank" rel="noopener">#47476</a> · <a href="https://redmine.melonglobal.net/issues/47469" target="_blank" rel="noopener">#47469</a> · <a href="https://redmine.melonglobal.net/issues/47468" target="_blank" rel="noopener">#47468</a> · <a href="https://redmine.melonglobal.net/issues/47380" target="_blank" rel="noopener">#47380</a> · <a href="https://redmine.melonglobal.net/issues/47379" target="_blank" rel="noopener">#47379</a> · <a href="https://redmine.melonglobal.net/issues/47376" target="_blank" rel="noopener">#47376</a> · <a href="https://redmine.melonglobal.net/issues/47355" target="_blank" rel="noopener">#47355</a> · <a href="https://redmine.melonglobal.net/issues/42830" target="_blank" rel="noopener">#42830</a> · <a href="https://redmine.melonglobal.net/issues/42810" target="_blank" rel="noopener">#42810</a> · <a href="https://redmine.melonglobal.net/issues/42685" target="_blank" rel="noopener">#42685</a>. <button class="lk" id="goUn">Lọc danh sách</button></li>
+<li><b>3 parent đã Closed nhưng còn bug mở:</b> <a href="https://redmine.melonglobal.net/issues/42105" target="_blank" rel="noopener">#42105</a> (5) · <a href="https://redmine.melonglobal.net/issues/40451" target="_blank" rel="noopener">#40451</a> (3) · <a href="https://redmine.melonglobal.net/issues/40892" target="_blank" rel="noopener">#40892</a> (1).</li>
+<li><b><a href="https://redmine.melonglobal.net/issues/33311" target="_blank" rel="noopener">#33311</a> Khi import thì đang lưu vào DB theo đúng data trong file:</b> cả 10 bug vẫn New, trong khi parent đang Fix done - Đợi test.</li>
+</ul>
+<div class="flt" id="flt"><div class="tabs" id="tabs"><button aria-pressed="true" data-c="">Tất cả (80)</button><button aria-pressed="false" data-c="A">A. Salon / Lesson (đặt lịch) (9)</button><button aria-pressed="false" data-c="B">B. Improve nội bộ: phân tách bot &amp; sắp xếp (9)</button><button aria-pressed="false" data-c="C">C. Import CSV (11)</button><button aria-pressed="false" data-c="D">D. Chat 1:1 mới (PHP Web) (11)</button><button aria-pressed="false" data-c="E">E. Quảng cáo (API liên kết quảng cáo + job Java) (8)</button><button aria-pressed="false" data-c="F">F. Media, upload &amp; job nền (15)</button><button aria-pressed="false" data-c="G">G. Kịch bản (scenario) &amp; tin bước (5)</button><button aria-pressed="false" data-c="H">H. App điện thoại (5)</button><button aria-pressed="false" data-c="I">I. Hợp đồng, tài khoản &amp; đăng nhập (3)</button><button aria-pressed="false" data-c="J">J. Public API + Webhook (Lesson / Salon) (4)</button></div>
+<div class="row"><input type="search" id="q" placeholder="Tìm theo ID, tiêu đề, người phụ trách, parent…" aria-label="Tìm bug">
+<select id="fs" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="Re-open">Re-open (3)</option><option value="Reject">Reject (1)</option><option value="Feedback">Feedback (1)</option><option value="Đang fix">Đang fix (1)</option><option value="New">New (50)</option><option value="Resolved">Resolved (1)</option><option value="Fix done - Đợi test">Fix done - Đợi test (23)</option></select>
+<label><input type="checkbox" id="fn"> Chỉ bug mới / đổi trạng thái từ 16:07</label>
+<label><input type="checkbox" id="fu"> Chỉ bug chưa có người phụ trách</label>
+<span class="mut" id="cnt"></span></div></div>
+<section class="cl" data-c="A">
+<h2>A. Salon / Lesson (đặt lịch) <span class="mut">· 9 bug</span></h2>
+<p class="mut cdesc">re-test salon, rà soát bug calendar, bảo mật IDOR calendar.</p>
+<div class="sub">
+<h3>A1. Re-test &amp; rà soát Salon / Lesson <span class="mut">· 2 bug</span></h3>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/43402" target="_blank" rel="noopener">#43402</a> [Salon/Lesson][Re-test #42274 #42335] D. Bảo mật, thanh toán &amp; đặt đồng thời <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: Bug tự detect · <span class="st s-amb">Feedback</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="43581 api app duyệt booking salon #26755 đã xoá trên web trả http 200 result=ok (lesson #990239067: http 404) — báo duyệt thành công giả kieu son tung new #43402 studio"><td><a href="https://redmine.melonglobal.net/issues/43581" target="_blank" rel="noopener">#43581</a></td><td>API app duyệt booking Salon #26755 đã xoá trên web trả HTTP 200 result=ok (Lesson #990239067: HTTP 404) — báo duyệt thành công giả</td><td><span class="st s-gray">New</span></td><td>Kieu Son Tung</td><td>Studio</td><td class="n">20/10/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/42302" target="_blank" rel="noopener">#42302</a> [Calendar Salon/Lesson] Rà soát bug-calendar: kiểm chứng FIX-01 → FIX-14 <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: Bug tự detect · <span class="st s-teal">Fix done - Đợi test</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="1" data-t="42685 trang đặt lịch của khách (salon/lesson) trả về khoá secret stripe/univapay của bot trong html công khai — fix done - đợi test #42302 studio"><td><a href="https://redmine.melonglobal.net/issues/42685" target="_blank" rel="noopener">#42685</a></td><td>Trang đặt lịch của khách (Salon/Lesson) trả về khoá secret Stripe/UnivaPay của bot trong HTML công khai</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">12/10/2026</td></tr>
+</tbody></table></div></div>
+</div>
+<div class="sub">
+<h3>A2. Bảo mật IDOR calendar (CAL-T1 → T7) <span class="mut">· 7 bug</span></h3>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/42437" target="_blank" rel="noopener">#42437</a> CAL-T2 · [Security][IDOR] Calendar salon / lesson (PUBLIC) – đọc chi tiết booking, lịch sử, friend info của người khác; thanh toán theo botId client <span class="mut">· 3 bug</span></h4>
+<p class="pmeta">Parent: Improve nội bộ · <span class="st s-blue">Đang fix</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="44358 trang đặt lịch ngoài line: f5 sau khi id_token hết hạn không đăng nhập lại, kẹt báo không có quyền nguyen ngoc hai fix done - đợi test #42437 studio"><td><a href="https://redmine.melonglobal.net/issues/44358" target="_blank" rel="noopener">#44358</a></td><td>Trang đặt lịch ngoài LINE: F5 sau khi id_token hết hạn không đăng nhập lại, kẹt báo không có quyền</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Nguyen Ngoc Hai</td><td>Studio</td><td class="n">26/10/2026</td></tr>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="44139 lesson: mở 予約履歴一覧 từ browser ngoài bị báo lỗi không có quyền nguyen ngoc hai fix done - đợi test #42437 studio"><td><a href="https://redmine.melonglobal.net/issues/44139" target="_blank" rel="noopener">#44139</a></td><td>Lesson: mở 予約履歴一覧 từ browser ngoài bị báo lỗi không có quyền</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Nguyen Ngoc Hai</td><td>Studio</td><td class="n">23/10/2026</td></tr>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="44138 salon: mở 予約履歴一覧 khi chưa xác thực trả http 400, không 403 + alert quyền nguyen ngoc hai fix done - đợi test #42437 studio"><td><a href="https://redmine.melonglobal.net/issues/44138" target="_blank" rel="noopener">#44138</a></td><td>Salon: mở 予約履歴一覧 khi chưa xác thực trả HTTP 400, không 403 + alert quyền</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Nguyen Ngoc Hai</td><td>Studio</td><td class="n">23/10/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/42436" target="_blank" rel="noopener">#42436</a> CAL-T1 · [Security][IDOR] Calendar salon / lesson (PUBLIC) – end user huỷ, xoá, ghi đè booking của người khác <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: Improve nội bộ · <span class="st s-teal">Fix done - Đợi test</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="44112 trang khách salon: mở chi tiết booking univapay từ lịch sử thì không hiện khối カード情報 nguyen ngoc hai fix done - đợi test #42436 studio"><td><a href="https://redmine.melonglobal.net/issues/44112" target="_blank" rel="noopener">#44112</a></td><td>Trang khách salon: mở chi tiết booking UnivaPay từ lịch sử thì không hiện khối カード情報</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Nguyen Ngoc Hai</td><td>Studio</td><td class="n">23/10/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/42440" target="_blank" rel="noopener">#42440</a> CAL-T5 · [Security][IDOR] Calendar salon / lesson – course, staff, action, filter: sửa/xoá/copy theo id và gắn action/filter của bot khác <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: Improve nội bộ · <span class="st s-teal">Fix done - Đợi test</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Resolved" data-n="0" data-u="1" data-t="42810 [cal-t5] sao chép khoá học/nhân viên salon: điều kiện lọc cũ bot_id null không được nhân bản — ka-l1: gốc filter_id=9501341 → bản sao &quot;9501341&quot; (dùng chung [9501341]), màn hiển thị 0 điều kiện; ka-l2: gốc filter_id=9501342,9501343 → bản sao &quot; — resolved #42440 studio"><td><a href="https://redmine.melonglobal.net/issues/42810" target="_blank" rel="noopener">#42810</a></td><td>[CAL-T5] Sao chép khoá học/nhân viên salon: điều kiện lọc cũ bot_id NULL không được nhân bản — KA-L1: gốc filter_id=9501341 → bản sao &quot;9501341&quot; (dùng chung [9501341]), màn hiển thị 0 điều kiện; KA-L2: gốc filter_id=9501342,9501343 → bản sao &quot;</td><td><span class="st s-green">Resolved</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">12/10/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/42441" target="_blank" rel="noopener">#42441</a> CAL-T6 · [Security][IDOR] Calendar salon – ca làm / lịch làm việc staff / import CSV theo id không scope calendar + bot <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: Improve nội bộ · <span class="st s-amb">Feedback</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="45103 nhập csv ca: tệp png đổi tên .csv không bị chặn ở bước kiểm loại tệp (400 thay vì 422) nguyen ngoc hai fix done - đợi test #42441 studio"><td><a href="https://redmine.melonglobal.net/issues/45103" target="_blank" rel="noopener">#45103</a></td><td>Nhập CSV ca: tệp PNG đổi tên .csv không bị chặn ở bước kiểm loại tệp (400 thay vì 422)</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Nguyen Ngoc Hai</td><td>Studio</td><td class="n">04/11/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/42442" target="_blank" rel="noopener">#42442</a> CAL-T7 · [Security][IDOR] Calendar salon / lesson – cài đặt form, message, thanh toán: bypass middleware bằng id trong body <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: Improve nội bộ · <span class="st s-teal">Fix done - Đợi test</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="1" data-t="42830 dữ liệu cũ có câu hỏi form/cài đặt tin nhắn lệch bot với lịch hoặc trỏ 友だち情報 bot khác (salon 0, lesson 0, tin nhắn 2, 友だち情報 0 dòng) — fix done - đợi test #42442 studio"><td><a href="https://redmine.melonglobal.net/issues/42830" target="_blank" rel="noopener">#42830</a></td><td>Dữ liệu cũ có câu hỏi form/cài đặt tin nhắn lệch bot với lịch hoặc trỏ 友だち情報 bot khác (salon 0, lesson 0, tin nhắn 2, 友だち情報 0 dòng)</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">12/10/2026</td></tr>
+</tbody></table></div></div>
+</div>
+</section>
+<section class="cl" data-c="B">
+<h2>B. Improve nội bộ: phân tách bot &amp; sắp xếp <span class="mut">· 9 bug</span></h2>
+<p class="mut cdesc">rich menu, tag, auto reply, category service V2, truy cập chéo bot.</p>
+<div class="sub">
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/42771" target="_blank" rel="noopener">#42771</a> Category service V2 – Sort position <span class="mut">· 5 bug</span></h4>
+<p class="pmeta">Parent: Improve nội bộ · <span class="st s-teal">Fix done - Đợi test</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="44364 api sắp xếp rich menu ghi thứ tự khi id chứa khoảng trắng đầu truong minh hieu new #42771 studio"><td><a href="https://redmine.melonglobal.net/issues/44364" target="_blank" rel="noopener">#44364</a></td><td>API sắp xếp rich menu ghi thứ tự khi ID chứa khoảng trắng đầu</td><td><span class="st s-gray">New</span></td><td>Truong Minh Hieu</td><td>Studio</td><td class="n">26/10/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="44361 api ep-06 post /ajax/rich-menu/list/sort — api sắp xếp rich menu nhận id không phải số — cả lượt không ghi, không lỗi 5xx; id số biên vẫn… truong minh hieu new #42771 studio"><td><a href="https://redmine.melonglobal.net/issues/44361" target="_blank" rel="noopener">#44361</a></td><td>API EP-06 POST /ajax/rich-menu/list/sort — API sắp xếp rich menu nhận id không phải số — cả lượt không ghi, không lỗi 5xx; id số biên vẫn…</td><td><span class="st s-gray">New</span></td><td>Truong Minh Hieu</td><td>Studio</td><td class="n">26/10/2026</td></tr>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="44365 rich menu: api di chuyển ghi được menu hoặc thư mục của bot khác truong minh hieu fix done - đợi test #42771 studio"><td><a href="https://redmine.melonglobal.net/issues/44365" target="_blank" rel="noopener">#44365</a></td><td>Rich menu: API di chuyển ghi được menu hoặc thư mục của bot khác</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Truong Minh Hieu</td><td>Studio</td><td class="n">26/10/2026</td></tr>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="44363 hợp đồng: staff bị gỡ quyền vẫn nhận thông báo lưu thành công truong minh hieu fix done - đợi test #42771 studio"><td><a href="https://redmine.melonglobal.net/issues/44363" target="_blank" rel="noopener">#44363</a></td><td>Hợp đồng: staff bị gỡ quyền vẫn nhận thông báo lưu thành công</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Truong Minh Hieu</td><td>Studio</td><td class="n">26/10/2026</td></tr>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="44362 rich menu: sắp xếp toàn id bot khác trả thành công thay vì từ chối truong minh hieu fix done - đợi test #42771 studio"><td><a href="https://redmine.melonglobal.net/issues/44362" target="_blank" rel="noopener">#44362</a></td><td>Rich menu: sắp xếp toàn ID bot khác trả thành công thay vì từ chối</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Truong Minh Hieu</td><td>Studio</td><td class="n">26/10/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/42427" target="_blank" rel="noopener">#42427</a> Rich menu – Update/xoá, folder &amp; mobile action public <span class="mut">· 2 bug</span></h4>
+<p class="pmeta">Parent: Improve nội bộ · <span class="st s-teal">Fix done - Đợi test</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="44889 [manual] link vùng image map cũ có bot rỗng: ghi nhận hành vi và số lượng bản ghi bị ảnh hưởng (cần leader chốt) thất bại truong minh hieu fix done - đợi test #42427 studio"><td><a href="https://redmine.melonglobal.net/issues/44889" target="_blank" rel="noopener">#44889</a></td><td>[Manual] Link vùng image map cũ có bot rỗng: ghi nhận hành vi và số lượng bản ghi bị ảnh hưởng (cần leader chốt) thất bại</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Truong Minh Hieu</td><td>Studio</td><td class="n">03/11/2026</td></tr>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="44888 [manual] nút còn nút cha nhưng template đã bị xoá: ghi nhận hành vi mở url và callback (cần leader chốt) thất bại truong minh hieu fix done - đợi test #42427 studio"><td><a href="https://redmine.melonglobal.net/issues/44888" target="_blank" rel="noopener">#44888</a></td><td>[Manual] Nút còn nút cha nhưng template đã bị xoá: ghi nhận hành vi mở URL và callback (cần leader chốt) thất bại</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Truong Minh Hieu</td><td>Studio</td><td class="n">03/11/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/42422" target="_blank" rel="noopener">#42422</a> Tag – Copy, folder, template, sort &amp; id phụ <span class="mut">· 2 bug</span></h4>
+<p class="pmeta">Parent: Improve nội bộ · <span class="st s-teal">Fix done - Đợi test</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="44241 validate-limit: limit nhỏ hơn số người đã gắn trả http 500 thay vì 422 truong minh hieu fix done - đợi test #42422 studio"><td><a href="https://redmine.melonglobal.net/issues/44241" target="_blank" rel="noopener">#44241</a></td><td>validate-limit: limit nhỏ hơn số người đã gắn trả HTTP 500 thay vì 422</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Truong Minh Hieu</td><td>Studio</td><td class="n">24/10/2026</td></tr>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="44028 api mobile save-tag: sửa tag với tag_id dạng mảng [ta1,ta2] thì báo thành công và ghi đè ta1 truong minh hieu fix done - đợi test #42422 studio"><td><a href="https://redmine.melonglobal.net/issues/44028" target="_blank" rel="noopener">#44028</a></td><td>API mobile save-tag: sửa tag với tag_id dạng mảng [TA1,TA2] thì báo thành công và ghi đè TA1</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Truong Minh Hieu</td><td>Studio</td><td class="n">22/10/2026</td></tr>
+</tbody></table></div></div>
+</div>
+</section>
+<section class="cl" data-c="C">
+<h2>C. Import CSV <span class="mut">· 11 bug</span></h2>
+<p class="mut cdesc">lưu ngày sai định dạng, action khi import, trùng memo.</p>
+<div class="sub">
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/33311" target="_blank" rel="noopener">#33311</a> Khi import thì đang lưu vào DB theo đúng data trong file  <span class="mut">· 10 bug</span></h4>
+<p class="pmeta">Parent: Bug tự detect · <span class="st s-teal">Fix done - Đợi test</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="43030 import lại cùng ngày lên bản ghi cũ đang lưu dạng `yyyy/mm/dd` → hiển thị đúng, không sinh trùng lịch gửi: dữ liệu csv import không khớp thanh duy nguyen new #33311 studio"><td><a href="https://redmine.melonglobal.net/issues/43030" target="_blank" rel="noopener">#43030</a></td><td>Import lại cùng ngày lên bản ghi cũ đang lưu dạng `yyyy/MM/dd` → hiển thị đúng, không sinh trùng lịch gửi: dữ liệu CSV import không khớp</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">14/10/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="43029 import ngày hợp lệ không sửa được dữ liệu invalid date cũ thanh duy nguyen new #33311 studio"><td><a href="https://redmine.melonglobal.net/issues/43029" target="_blank" rel="noopener">#43029</a></td><td>Import ngày hợp lệ không sửa được dữ liệu Invalid date cũ</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">14/10/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="43028 import lại cùng ngày (cùng hoặc khác định dạng) → không sinh trùng lịch gửi (生年月日 + 年月日): dữ liệu csv import không khớp thanh duy nguyen new #33311 studio"><td><a href="https://redmine.melonglobal.net/issues/43028" target="_blank" rel="noopener">#43028</a></td><td>Import lại CÙNG ngày (cùng hoặc khác định dạng) → không sinh trùng lịch gửi (生年月日 + 年月日): dữ liệu CSV import không khớp</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">14/10/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="43027 import csv lưu nguyên ngày calendar thay vì yyyy-mm-dd và không reject ngày sai thanh duy nguyen new #33311 studio"><td><a href="https://redmine.melonglobal.net/issues/43027" target="_blank" rel="noopener">#43027</a></td><td>Import CSV lưu nguyên ngày calendar thay vì yyyy-MM-dd và không reject ngày sai</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">14/10/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="43026 import csv lưu hoặc hiển thị sai ngày thanh duy nguyen new #33311 studio"><td><a href="https://redmine.melonglobal.net/issues/43026" target="_blank" rel="noopener">#43026</a></td><td>Import CSV lưu hoặc hiển thị sai ngày</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">14/10/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="43025 scr-csv-01 — tab import (csv管理) — upload csv có ngày không tồn tại (browser) → lịch sử import hiển thị message_error cho row bị loại thanh duy nguyen new #33311 studio"><td><a href="https://redmine.melonglobal.net/issues/43025" target="_blank" rel="noopener">#43025</a></td><td>SCR-CSV-01 — Tab Import (CSV管理) — Upload CSV có ngày không tồn tại (browser) → lịch sử import hiển thị message_error cho row bị loại</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">14/10/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="43024 import csv ngày → lưu đúng → action 「年月日」 gửi tin đúng giờ → 友だち詳細 hiển thị lịch sử (生年月日 + friend info 年月日): dữ liệu csv import không khớp thanh duy nguyen new #33311 studio"><td><a href="https://redmine.melonglobal.net/issues/43024" target="_blank" rel="noopener">#43024</a></td><td>Import CSV ngày → lưu đúng → action 「年月日」 gửi tin đúng giờ → 友だち詳細 hiển thị lịch sử (生年月日 + friend info 年月日): dữ liệu CSV import không khớp</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">14/10/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="43023 import csv — dữ liệu cũ trước fix — bản ghi cũ đang hiện `invalid date` (import trước fix) được sửa bằng import ngày hợp lệ thanh duy nguyen new #33311 studio"><td><a href="https://redmine.melonglobal.net/issues/43023" target="_blank" rel="noopener">#43023</a></td><td>Import CSV — dữ liệu cũ trước fix — Bản ghi cũ đang hiện `Invalid date` (import trước fix) được sửa bằng import ngày hợp lệ</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">14/10/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="43022 import csv bỏ sót friend info khi version id 9903579481791894064 vượt giới hạn long thanh duy nguyen new #33311 studio"><td><a href="https://redmine.melonglobal.net/issues/43022" target="_blank" rel="noopener">#43022</a></td><td>Import CSV bỏ sót friend info khi version ID 9903579481791894064 vượt giới hạn Long</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">14/10/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="43021 import csv — định dạng ngày — ngày có khoảng trắng đầu/cuối → job tự trim rồi lưu `yyyy-mm-dd`, cả 生年月日 và friend info 年月日 thanh duy nguyen new #33311 studio"><td><a href="https://redmine.melonglobal.net/issues/43021" target="_blank" rel="noopener">#43021</a></td><td>Import CSV — định dạng ngày — Ngày có khoảng trắng đầu/cuối → job tự trim rồi lưu `yyyy-MM-dd`, cả 生年月日 và friend info 年月日</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">14/10/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/42336" target="_blank" rel="noopener">#42336</a> [JOB] Import csv gây duplicate memo <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: Bug tự detect · <span class="st s-teal">Fix done - Đợi test</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Re-open" data-n="0" data-u="0" data-t="43262 import csv: action tag/friend info không theo lựa chọn ở hộp thoại アクション稼働に関する確認 thanh duy nguyen re-open #42336 studio"><td><a href="https://redmine.melonglobal.net/issues/43262" target="_blank" rel="noopener">#43262</a></td><td>Import CSV: action tag/friend info không theo lựa chọn ở hộp thoại アクション稼働に関する確認</td><td><span class="st s-red">Re-open</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">16/10/2026</td></tr>
+</tbody></table></div></div>
+</div>
+</section>
+<section class="cl" data-c="D">
+<h2>D. Chat 1:1 mới (PHP Web) <span class="mut">· 11 bug</span></h2>
+<p class="mut cdesc">màn chat 1:1 mới, cột phải, 担当者/通知対象, bộ lọc hội thoại.</p>
+<div class="sub">
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/47125" target="_blank" rel="noopener">#47125</a> [PHP Web] Cột phải: tab thông tin, 流入元, folder 友だち情報 <span class="mut">· 4 bug</span></h4>
+<p class="pmeta">Parent: Feature · <span class="st s-blue">Đang fix</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="1" data-t="47380 友だち情報: thẻ pdf thiếu trang đầu thật và số trang — new #47125 studio"><td><a href="https://redmine.melonglobal.net/issues/47380" target="_blank" rel="noopener">#47380</a></td><td>友だち情報: thẻ PDF thiếu trang đầu thật và số trang</td><td><span class="st s-gray">New</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">07/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="1" data-t="47379 友だち情報: không đổi hoặc esc vẫn gửi lưu — new #47125 studio"><td><a href="https://redmine.melonglobal.net/issues/47379" target="_blank" rel="noopener">#47379</a></td><td>友だち情報: không đổi hoặc Esc vẫn gửi lưu</td><td><span class="st s-gray">New</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">07/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="1" data-t="47376 thông tin cơ bản: thiếu thao tác 「line名を再取得」 — new #47125 studio"><td><a href="https://redmine.melonglobal.net/issues/47376" target="_blank" rel="noopener">#47376</a></td><td>Thông tin cơ bản: thiếu thao tác 「LINE名を再取得」</td><td><span class="st s-gray">New</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">07/12/2026</td></tr>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="1" data-t="47355 màn chat 1:1 mới trắng, không hiển thị cột phải — fix done - đợi test #47125 studio"><td><a href="https://redmine.melonglobal.net/issues/47355" target="_blank" rel="noopener">#47355</a></td><td>Màn chat 1:1 mới trắng, không hiển thị cột phải</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">07/12/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/47128" target="_blank" rel="noopener">#47128</a> [PHP Web] 担当者 và 通知対象 <span class="mut">· 2 bug</span></h4>
+<p class="pmeta">Parent: Feature · <span class="st s-amb">Feedback</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="1" data-t="47469 lựa chọn thông báo bị đổi về giá trị cũ sau khi lưu thành công — new #47128 studio"><td><a href="https://redmine.melonglobal.net/issues/47469" target="_blank" rel="noopener">#47469</a></td><td>Lựa chọn thông báo bị đổi về giá trị cũ sau khi lưu thành công</td><td><span class="st s-gray">New</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">08/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="1" data-t="47468 số người phụ trách hiển thị cũ sau các lần lưu đồng thời — new #47128 studio"><td><a href="https://redmine.melonglobal.net/issues/47468" target="_blank" rel="noopener">#47468</a></td><td>Số người phụ trách hiển thị cũ sau các lần lưu đồng thời</td><td><span class="st s-gray">New</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">08/12/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/47122" target="_blank" rel="noopener">#47122</a> [PHP Web] Khung màn chat 1:1 mới, header và composer <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: Feature · <span class="st s-blue">Đang fix</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="1" data-t="47476 header chat mới: tên trong chip phụ trách biến mất ở 1280 × 720 — fix done - đợi test #47122 studio"><td><a href="https://redmine.melonglobal.net/issues/47476" target="_blank" rel="noopener">#47476</a></td><td>Header chat mới: tên trong chip phụ trách biến mất ở 1280 × 720</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">08/12/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/47561" target="_blank" rel="noopener">#47561</a> [AI][Bug Exception] Gộp 3 lỗi: TemplateV2Service saveButton() (dòng 673, 851) + ConversationService getFriend() (dòng 211) <span class="mut">· 3 bug</span></h4>
+<p class="pmeta">Parent: AI detect exception · <span class="st s-blue">Đang fix</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Reject" data-n="0" data-u="0" data-t="47582 1:1チャット: đổi bộ lọc nhanh khi đang tải thì danh sách lẫn hội thoại sai bộ lọc kieu son tung reject #47561 studio"><td><a href="https://redmine.melonglobal.net/issues/47582" target="_blank" rel="noopener">#47582</a></td><td>1:1チャット: đổi bộ lọc nhanh khi đang tải thì danh sách lẫn hội thoại sai bộ lọc</td><td><span class="st s-red">Reject</span></td><td>Kieu Son Tung</td><td>Studio</td><td class="n">10/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="47685 api create-template: lỗi nút cuối vẫn để lại template và các panel đã ghi kieu son tung new #47561 studio"><td><a href="https://redmine.melonglobal.net/issues/47685" target="_blank" rel="noopener">#47685</a></td><td>API create-template: lỗi nút cuối vẫn để lại template và các panel đã ghi</td><td><span class="st s-gray">New</span></td><td>Kieu Son Tung</td><td>Studio</td><td class="n">11/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="1" data-t="47675 api save-template trả http 500 khi ảnh panel không lấy được (mong đợi 200 success=false hoặc 422) — new #47561 studio"><td><a href="https://redmine.melonglobal.net/issues/47675" target="_blank" rel="noopener">#47675</a></td><td>API save-template trả HTTP 500 khi ảnh panel không lấy được (mong đợi 200 success=false hoặc 422)</td><td><span class="st s-gray">New</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">11/12/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/35932" target="_blank" rel="noopener">#35932</a> [Chat 1:1] Đặt lịch send có delay message: message hiển thị ở màn chat 1:1 bị hiện code của friend info <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: Bug tự detect · <span class="st s-teal">Fix done - Đợi test</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="43065 tự động trả lời bằng template group: tin đầu (gửi qua reply) không có quote_token/line_message_id nên chat 1:1 không có nút trả lời thanh duy nguyen new #35932 studio"><td><a href="https://redmine.melonglobal.net/issues/43065" target="_blank" rel="noopener">#43065</a></td><td>Tự động trả lời bằng template group: tin đầu (gửi qua reply) không có quote_token/line_message_id nên chat 1:1 không có nút trả lời</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">14/10/2026</td></tr>
+</tbody></table></div></div>
+</div>
+</section>
+<section class="cl" data-c="E">
+<h2>E. Quảng cáo (API liên kết quảng cáo + job Java) <span class="mut">· 8 bug</span></h2>
+<p class="mut cdesc">job gửi conversion, gắn click quảng cáo, UI màn Ads.</p>
+<div class="sub">
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/42105" target="_blank" rel="noopener">#42105</a> Job Java xử lý api quảng cao google, facebook <span class="mut">· 5 bug</span></h4>
+<p class="pmeta">Parent: Feature · <span class="st s-green">Closed</span> <span class="warn">parent đã Closed nhưng còn bug mở</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="43175 job gửi conversion không gom lô theo bot/platform/đích và không có cấu hình kích thước lô (send_batch_size) — mỗi event một http request thanh duy nguyen new #42105 studio"><td><a href="https://redmine.melonglobal.net/issues/43175" target="_blank" rel="noopener">#43175</a></td><td>Job gửi conversion không gom lô theo bot/platform/đích và không có cấu hình kích thước lô (send_batch_size) — mỗi event một HTTP request</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">15/10/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="43169 job quảng cáo — batch — meta batch: gom đúng bot/platform và tuân kích thước lô cấu hình thanh duy nguyen new #42105 studio"><td><a href="https://redmine.melonglobal.net/issues/43169" target="_blank" rel="noopener">#43169</a></td><td>Job quảng cáo — batch — Meta batch: gom đúng bot/platform và tuân kích thước lô cấu hình</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">15/10/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="42921 [ads][tab 送信ログ] chưa có cơ chế tự động xóa log quá thời hạn lưu 3 tháng thanh duy nguyen new #42105 tay"><td><a href="https://redmine.melonglobal.net/issues/42921" target="_blank" rel="noopener">#42921</a></td><td>[Ads][tab 送信ログ] Chưa có cơ chế tự động xóa log quá thời hạn lưu 3 tháng</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Tay</td><td class="n">13/10/2026</td></tr>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="43152 bạn bè đã có (kể cả đang chặn) quét qr 流入経路 có gclid: web không ghi ads_friend_clicks nên click của lượt quét không được gắn cho người đó thanh duy nguyen fix done - đợi test #42105 studio"><td><a href="https://redmine.melonglobal.net/issues/43152" target="_blank" rel="noopener">#43152</a></td><td>Bạn bè đã có (kể cả đang chặn) quét QR 流入経路 có gclid: web không ghi ads_friend_clicks nên click của lượt quét không được gắn cho người đó</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">15/10/2026</td></tr>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="42775 [ads] có data click landing từ new friend nhưng không count vào gg ads thanh duy nguyen fix done - đợi test #42105 tay"><td><a href="https://redmine.melonglobal.net/issues/42775" target="_blank" rel="noopener">#42775</a></td><td>[Ads] Có data click landing từ new friend nhưng không count vào gg ads</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Thanh Duy Nguyen</td><td>Tay</td><td class="n">12/10/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/40451" target="_blank" rel="noopener">#40451</a> API liên kết quảng cáo <span class="mut">· 3 bug</span></h4>
+<p class="pmeta">Parent: Feature · <span class="st s-green">Closed</span> <span class="warn">parent đã Closed nhưng còn bug mở</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Feedback" data-n="0" data-u="0" data-t="47373 [api quảng cáo] không ghi nhận action api quảng cáo khi submit form tuấn anh trần feedback #40451 tay"><td><a href="https://redmine.melonglobal.net/issues/47373" target="_blank" rel="noopener">#47373</a></td><td>[APi quảng cáo] Không ghi nhận action api quảng cáo khi submit form</td><td><span class="st s-amb">Feedback</span></td><td>Tuấn Anh Trần</td><td>Tay</td><td class="n">07/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="46730 [meta] ô nhập giá tiền chưa validate tuấn anh trần new #40451 tay"><td><a href="https://redmine.melonglobal.net/issues/46730" target="_blank" rel="noopener">#46730</a></td><td>[Meta] Ô nhập giá tiền chưa validate</td><td><span class="st s-gray">New</span></td><td>Tuấn Anh Trần</td><td>Tay</td><td class="n">26/11/2026</td></tr>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="47119 [salon/lesson] add action quảng cáo không hiển thị tại ở màn 予約の全承認・リクエスト khi chọn option リクエスト制にする tuấn anh trần fix done - đợi test #40451 tay"><td><a href="https://redmine.melonglobal.net/issues/47119" target="_blank" rel="noopener">#47119</a></td><td>[Salon/Lesson] Add action quảng cáo không hiển thị tại ở màn 予約の全承認・リクエスト khi chọn option リクエスト制にする</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Tuấn Anh Trần</td><td>Tay</td><td class="n">02/12/2026</td></tr>
+</tbody></table></div></div>
+</div>
+</section>
+<section class="cl" data-c="F">
+<h2>F. Media, upload &amp; job nền <span class="mut">· 15 bug</span></h2>
+<p class="mut cdesc">ảnh lưu sai máy chủ khi tạo mẫu tin, recover media theo bot, thư viện media, upload video lớn, credential job Java, job sync Google.</p>
+<div class="sub">
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/47545" target="_blank" rel="noopener">#47545</a> ảnh được upload lên server khác nhưng request tạo template lại tới server khác <span class="mut">· 6 bug</span></h4>
+<p class="pmeta">Parent: Bug tự detect · <span class="st s-blue">Đang fix</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Re-open" data-n="0" data-u="1" data-t="47661 api lưu tin ảnh: thiếu ảnh trả nội dung lỗi khác nhánh base — re-open #47545 studio"><td><a href="https://redmine.melonglobal.net/issues/47661" target="_blank" rel="noopener">#47661</a></td><td>API lưu tin ảnh: thiếu ảnh trả nội dung lỗi khác nhánh base</td><td><span class="st s-red">Re-open</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">11/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="1" data-t="47660 template v2 パネル: tạo mới mẫu tin lỗi do thiếu ảnh thì còn dòng template không tên, không panel (có s… — new #47545 studio"><td><a href="https://redmine.melonglobal.net/issues/47660" target="_blank" rel="noopener">#47660</a></td><td>Template v2 パネル: tạo mới mẫu tin lỗi do thiếu ảnh thì còn dòng template không tên, không panel (có s…</td><td><span class="st s-gray">New</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">11/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="1" data-t="47659 [nghi testcase] chưa chấm được đối chứng base 51575: ảnh đã chép lên máy chủ ảnh thì base vẫn lưu ok… — new #47545 studio"><td><a href="https://redmine.melonglobal.net/issues/47659" target="_blank" rel="noopener">#47659</a></td><td>[Nghi testcase] Chưa chấm được đối chứng base 51575: ảnh đã chép lên máy chủ ảnh thì base vẫn lưu OK…</td><td><span class="st s-gray">New</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">11/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="1" data-t="47658 api save-step-message: lưu tin ảnh có vùng tap thì luôn http 500 &quot;登録できませんでした&quot; — new #47545 studio"><td><a href="https://redmine.melonglobal.net/issues/47658" target="_blank" rel="noopener">#47658</a></td><td>API save-step-message: lưu tin ảnh có vùng tap thì luôn HTTP 500 &quot;登録できませんでした&quot;</td><td><span class="st s-gray">New</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">11/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="1" data-t="47657 tin chào mừng: lưu tin ảnh thư viện có vùng tap thì http 500 「登録できませんでした」 — new #47545 studio"><td><a href="https://redmine.melonglobal.net/issues/47657" target="_blank" rel="noopener">#47657</a></td><td>Tin chào mừng: lưu tin ảnh thư viện có vùng tap thì HTTP 500 「登録できませんでした」</td><td><span class="st s-gray">New</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">11/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="1" data-t="47656 mẫu tin v1 sửa: bật リッチメッセージ khi ảnh vắng ở máy lưu thì báo 「領域設定が間違っています」, không lưu được — new #47545 studio"><td><a href="https://redmine.melonglobal.net/issues/47656" target="_blank" rel="noopener">#47656</a></td><td>Mẫu tin v1 sửa: bật リッチメッセージ khi ảnh vắng ở máy lưu thì báo 「領域設定が間違っています」, không lưu được</td><td><span class="st s-gray">New</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">11/12/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/46631" target="_blank" rel="noopener">#46631</a> Recover lại các media đang chưa theo bot về cho theo bot <span class="mut">· 3 bug</span></h4>
+<p class="pmeta">Parent: Bug tự detect · <span class="st s-blue">Đang fix</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="1" data-t="47671 mất file gốc nhưng job vẫn đổi đường dẫn khi file đích đã tồn tại — new #46631 studio"><td><a href="https://redmine.melonglobal.net/issues/47671" target="_blank" rel="noopener">#47671</a></td><td>Mất file gốc nhưng job vẫn đổi đường dẫn khi file đích đã tồn tại</td><td><span class="st s-gray">New</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">11/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="1" data-t="47645 job không quét ảnh bot do lỗi trùng tên cột truy vấn — new #46631 studio"><td><a href="https://redmine.melonglobal.net/issues/47645" target="_blank" rel="noopener">#47645</a></td><td>Job không quét ảnh bot do lỗi trùng tên cột truy vấn</td><td><span class="st s-gray">New</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">11/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="1" data-t="47644 tải ảnh bị ngắt vẫn lưu file dở và cập nhật đường dẫn — new #46631 studio"><td><a href="https://redmine.melonglobal.net/issues/47644" target="_blank" rel="noopener">#47644</a></td><td>Tải ảnh bị ngắt vẫn lưu file dở và cập nhật đường dẫn</td><td><span class="st s-gray">New</span></td><td class=mut>chưa có</td><td>Studio</td><td class="n">11/12/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/44726" target="_blank" rel="noopener">#44726</a> Thư viện quản lý media <span class="mut">· 2 bug</span></h4>
+<p class="pmeta">Parent: Feature · <span class="st s-blue">Đang fix</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="47222 form v3 — trang trả lời: biên dung lượng pdf trên form v3 giữ đúng validation giao diện tuan pa new #44726 studio"><td><a href="https://redmine.melonglobal.net/issues/47222" target="_blank" rel="noopener">#47222</a></td><td>Form v3 — trang trả lời: Biên dung lượng PDF trên form v3 giữ đúng validation giao diện</td><td><span class="st s-gray">New</span></td><td>Tuan PA</td><td>Studio</td><td class="n">03/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="47221 hồi quy — popup: lọc dữ liệu popup theo kỳ và mở bạn bè đã thêm tuan pa new #44726 studio"><td><a href="https://redmine.melonglobal.net/issues/47221" target="_blank" rel="noopener">#47221</a></td><td>Hồi quy — Popup: Lọc dữ liệu popup theo kỳ và mở bạn bè đã thêm</td><td><span class="st s-gray">New</span></td><td>Tuan PA</td><td>Studio</td><td class="n">03/12/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/47177" target="_blank" rel="noopener">#47177</a> Sửa logic thành upload theo từng phần đối với các trường hợp upload quá 100MB ví dụ như video, audio, ... =&gt; để ko quá 100MB <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: SpecImprove · <span class="st s-blue">Đang fix</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="47626 [upload image] upload vidoe dưới 200mb( 195mb) hệ thống báo lỗi nga vũ thị fix done - đợi test #47177 tay"><td><a href="https://redmine.melonglobal.net/issues/47626" target="_blank" rel="noopener">#47626</a></td><td>[Upload image] Upload vidoe dưới 200MB( 195MB) hệ thống báo lỗi</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Nga Vũ Thị</td><td>Tay</td><td class="n">10/12/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/43775" target="_blank" rel="noopener">#43775</a> [java] File credential bị commit vào git, 1 file tải được qua web <span class="mut">· 2 bug</span></h4>
+<p class="pmeta">Parent: Bug tự detect · <span class="st s-teal">Fix done - Đợi test</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="44010 job thông báo app: số đếm vẫn 0 dù đã xử lý 2 thông báo theo lịch tuan pa new #43775 studio"><td><a href="https://redmine.melonglobal.net/issues/44010" target="_blank" rel="noopener">#44010</a></td><td>Job thông báo App: số đếm vẫn 0 dù đã xử lý 2 thông báo theo lịch</td><td><span class="st s-gray">New</span></td><td>Tuan PA</td><td>Studio</td><td class="n">22/10/2026</td></tr>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="44011 job firebase: file rỗng hoặc mảng json thiếu cảnh báo kèm đường dẫn tuan pa fix done - đợi test #43775 studio"><td><a href="https://redmine.melonglobal.net/issues/44011" target="_blank" rel="noopener">#44011</a></td><td>Job Firebase: file rỗng hoặc mảng JSON thiếu cảnh báo kèm đường dẫn</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Tuan PA</td><td>Studio</td><td class="n">22/10/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/40892" target="_blank" rel="noopener">#40892</a> Chuyển job sync google spreadsheet từ code php sang java <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: Triển khai ngang · <span class="st s-green">Closed</span> <span class="warn">parent đã Closed nhưng còn bug mở</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="41054 xóa booking ko thấy insert vào tbl calendar_sync_googles, cũng chưa xóa trên gg sheet đỗ quyên fix done - đợi test #40892 tay"><td><a href="https://redmine.melonglobal.net/issues/41054" target="_blank" rel="noopener">#41054</a></td><td>xóa booking ko thấy insert vào tbl calendar_sync_googles, cũng chưa xóa trên gg sheet</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Đỗ Quyên</td><td>Tay</td><td class="n">17/09/2026</td></tr>
+</tbody></table></div></div>
+</div>
+</section>
+<section class="cl" data-c="G">
+<h2>G. Kịch bản (scenario) &amp; tin bước <span class="mut">· 5 bug</span></h2>
+<p class="mut cdesc">scenario chạy song song, step từ template, xoá step.</p>
+<div class="sub">
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/41145" target="_blank" rel="noopener">#41145</a> [Scenario] Sửa lỗi kịch bản (scenario) bị dừng giữa chừng khi nhiều xử lý chạy cùng lúc <span class="mut">· 2 bug</span></h4>
+<p class="pmeta">Parent: Bug tự detect · <span class="st s-teal">Fix done - Đợi test</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="41178 tin của mốc gửi bị gửi lặp hoặc thiếu khi nhiều xử lý chạy cùng lúc — số lần tin mốc gửi ngay được đẩy đi (thực tế=2, mong đợi=1) thanh duy nguyen new #41145 studio"><td><a href="https://redmine.melonglobal.net/issues/41178" target="_blank" rel="noopener">#41178</a></td><td>Tin của mốc gửi bị gửi lặp hoặc thiếu khi nhiều xử lý chạy cùng lúc — số lần tin mốc gửi ngay được đẩy đi (thực tế=2, mong đợi=1)</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">21/09/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="41177 job ghi lỗi trạng thái cũ khi dọn scenario_step_time — log job không có lỗi dọn lịch (thực tế=1, mong đợi=0) thanh duy nguyen new #41145 studio"><td><a href="https://redmine.melonglobal.net/issues/41177" target="_blank" rel="noopener">#41177</a></td><td>Job ghi lỗi trạng thái cũ khi dọn scenario_step_time — log job không có lỗi dọn lịch (thực tế=1, mong đợi=0)</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">21/09/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/45217" target="_blank" rel="noopener">#45217</a> [Scenario] Tạo step message kiểu chọn từ template テンプレートを引用して編集する thì bị lỗi không hiển thị ảnh <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: Bug tự detect · <span class="st s-teal">Fix done - Đợi test</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="47415 sau 「テンプレートを引用して編集する」, sửa template gốc bị chặn vì trùng 管理名 với bản sao trong step truong minh hieu new #45217 studio"><td><a href="https://redmine.melonglobal.net/issues/47415" target="_blank" rel="noopener">#47415</a></td><td>Sau 「テンプレートを引用して編集する」, sửa template gốc bị chặn vì trùng 管理名 với bản sao trong step</td><td><span class="st s-gray">New</span></td><td>Truong Minh Hieu</td><td>Studio</td><td class="n">07/12/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/42755" target="_blank" rel="noopener">#42755</a> Step message – Xoá step theo filter &amp; lưu step/template <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: Improve nội bộ · <span class="st s-amb">Feedback</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="44222 sửa tin step (update) gửi thử thì user test nhận nội dung đã lưu thay vì nội dung đang soạn truong minh hieu new #42755 studio"><td><a href="https://redmine.melonglobal.net/issues/44222" target="_blank" rel="noopener">#44222</a></td><td>Sửa tin step (update) gửi thử thì user test nhận nội dung đã lưu thay vì nội dung đang soạn</td><td><span class="st s-gray">New</span></td><td>Truong Minh Hieu</td><td>Studio</td><td class="n">24/10/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/42753" target="_blank" rel="noopener">#42753</a> Scenario – Xoá step, danh sách friend &amp; lưu scenario/folder <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: Improve nội bộ · <span class="st s-teal">Fix done - Đợi test</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="43051 index_v2: mở màn khi kịch bản chưa có step thì app tự chèn step 「ステップ開始時」 (delay_type=1) — sau khi xoá vẫn còn 1 step_message, lệch expected &quot;không còn timing nào&quot; truong minh hieu new #42753 studio"><td><a href="https://redmine.melonglobal.net/issues/43051" target="_blank" rel="noopener">#43051</a></td><td>index_v2: mở màn khi kịch bản chưa có step thì app tự chèn step 「ステップ開始時」 (delay_type=1) — sau khi xoá vẫn còn 1 step_message, lệch expected &quot;không còn timing nào&quot;</td><td><span class="st s-gray">New</span></td><td>Truong Minh Hieu</td><td>Studio</td><td class="n">14/10/2026</td></tr>
+</tbody></table></div></div>
+</div>
+</section>
+<section class="cl" data-c="H">
+<h2>H. App điện thoại <span class="mut">· 5 bug</span></h2>
+<p class="mut cdesc">bug app Flutter, upload video lớn trên app, hiển thị số trên app, lịch sử bill Lesson trên app.</p>
+<div class="sub">
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/41128" target="_blank" rel="noopener">#41128</a> [App] TỔNG HỢP: Bug thuộc app điện thoại (repo Flutter) - cần bàn giao team mobile (gộp 4 bug) <span class="mut">· 4 bug</span></h4>
+<p class="pmeta">Parent: Bug tự detect · <span class="st s-blue">Đang fix</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Re-open" data-n="0" data-u="0" data-t="38417 [notify setting][app] bị nhảy số badge ở app khi có notify từ bot khác đến thinh nguyen re-open #41128 tay"><td><a href="https://redmine.melonglobal.net/issues/38417" target="_blank" rel="noopener">#38417</a></td><td>[Notify setting][App] Bị nhảy số badge ở app khi có notify từ bot khác đến</td><td><span class="st s-red">Re-open</span></td><td>Thinh Nguyen</td><td>Tay</td><td class="n">02/07/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="35966 [app] đã nhấn đặt lịch gửi template text cũ  -&gt; click vào edit đặt lịch đang cho phép edit template thinh nguyen new #41128 tay"><td><a href="https://redmine.melonglobal.net/issues/35966" target="_blank" rel="noopener">#35966</a></td><td>[App] Đã nhấn đặt lịch gửi template text cũ  -&gt; click vào edit đặt lịch đang cho phép edit template</td><td><span class="st s-gray">New</span></td><td>Thinh Nguyen</td><td>Tay</td><td class="n">18/04/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="33150 salon: setting info type date có setting ngày, admin booking dưới app không fill ngày đã setting thinh nguyen new #41128 tay"><td><a href="https://redmine.melonglobal.net/issues/33150" target="_blank" rel="noopener">#33150</a></td><td>Salon: Setting info type date có setting ngày, admin booking dưới app không fill ngày đã setting</td><td><span class="st s-gray">New</span></td><td>Thinh Nguyen</td><td>Tay</td><td class="n">16/12/2025</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="29893 [21/05/2025] [app + web salon] [friend info setting time ]book trên web thì app ko hiển thị time. book trên app thì web ko hiển thị time do van tu tudv new #41128 tay"><td><a href="https://redmine.melonglobal.net/issues/29893" target="_blank" rel="noopener">#29893</a></td><td>[21/05/2025] [app + web salon] [friend info setting time ]Book trên web thì app ko hiển thị time. Book trên app thì web ko hiển thị time</td><td><span class="st s-gray">New</span></td><td>Do Van Tu TuDV</td><td>Tay</td><td class="n">21/05/2025</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/47188" target="_blank" rel="noopener">#47188</a> [App] Sửa logic thành upload theo từng phần đối với các trường hợp upload quá 100MB ví dụ như video, audio, ... =&gt; để ko quá 100MB <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: SpecImprove · <span class="st s-blue">Đang fix</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="47665 [app mobile] upload video 195mb hiển thị % loading mãi không gửi đi được thinh nguyen new #47188 tay"><td><a href="https://redmine.melonglobal.net/issues/47665" target="_blank" rel="noopener">#47665</a></td><td>[App mobile] Upload video 195MB hiển thị % loading mãi không gửi đi được</td><td><span class="st s-gray">New</span></td><td>Thinh Nguyen</td><td>Tay</td><td class="n">11/12/2026</td></tr>
+</tbody></table></div></div>
+</div>
+</section>
+<section class="cl" data-c="I">
+<h2>I. Hợp đồng, tài khoản &amp; đăng nhập <span class="mut">· 3 bug</span></h2>
+<p class="mut cdesc">huỷ hợp đồng / xoá tài khoản, bill max friend, khoá màn hình login.</p>
+<div class="sub">
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/34422" target="_blank" rel="noopener">#34422</a> [Quản lý hợp đồng] Bot chính bill transfer nhấn change sang bill tháng (card) success =&gt; Màn list pt bill của bot chính hiện transfer còn pt bill của max friend thì hiện card <span class="mut">· 2 bug</span></h4>
+<p class="pmeta">Parent: Bug tự detect · <span class="st s-teal">Fix done - Đợi test</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="42519 [manual] năm → tháng: chưa job bill — kỳ, ghi chú và giá đồng bộ list/detail max friend thất bại do van tu tudv new #34422 studio"><td><a href="https://redmine.melonglobal.net/issues/42519" target="_blank" rel="noopener">#42519</a></td><td>[Manual] Năm → tháng: chưa job bill — kỳ, ghi chú và giá đồng bộ list/detail max friend thất bại</td><td><span class="st s-gray">New</span></td><td>Do Van Tu TuDV</td><td>Studio</td><td class="n">08/10/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="42518 [manual] detail max friend transfer-card: chưa job bill — phương thức cũ và ghi chú giống detail hợp đồng chính thất bại do van tu tudv new #34422 studio"><td><a href="https://redmine.melonglobal.net/issues/42518" target="_blank" rel="noopener">#42518</a></td><td>[Manual] Detail max friend transfer-card: chưa job bill — phương thức cũ và ghi chú giống detail hợp đồng chính thất bại</td><td><span class="st s-gray">New</span></td><td>Do Van Tu TuDV</td><td>Studio</td><td class="n">08/10/2026</td></tr>
+</tbody></table></div></div>
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/45648" target="_blank" rel="noopener">#45648</a> Chức năng KHOÁ màn hình Login <span class="mut">· 1 bug</span></h4>
+<p class="pmeta">Parent: Feature · <span class="st s-blue">Đang fix</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Fix done - Đợi test" data-n="0" data-u="0" data-t="47162 [manual] ui màn khóa đăng nhập 1 giờ thất bại nguyen ngoc hai fix done - đợi test #45648 studio"><td><a href="https://redmine.melonglobal.net/issues/47162" target="_blank" rel="noopener">#47162</a></td><td>[Manual] UI màn khóa đăng nhập 1 giờ thất bại</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Nguyen Ngoc Hai</td><td>Studio</td><td class="n">02/12/2026</td></tr>
+</tbody></table></div></div>
+</div>
+</section>
+<section class="cl" data-c="J">
+<h2>J. Public API + Webhook (Lesson / Salon) <span class="mut">· 4 bug</span></h2>
+<p class="mut cdesc">API liên kết Phase 2.</p>
+<div class="sub">
+<div class="grp">
+<h4><a href="https://redmine.melonglobal.net/issues/43530" target="_blank" rel="noopener">#43530</a> [API liên kết + Webhook] Phase 2: Lesson booking &amp; Salon booking <span class="mut">· 4 bug</span></h4>
+<p class="pmeta">Parent: Feature · <span class="st s-blue">Đang fix</span></p>
+<div class="tw"><table class="lst"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Nguồn</th><th class="n">Tạo ngày</th></tr></thead><tbody>
+<tr class="" data-s="Đang fix" data-n="0" data-u="0" data-t="46204 api bookings lesson/salon: friend đã rời bot vẫn trả user_name là tên line hiện tại của friend thanh duy nguyen đang fix #43530 studio"><td><a href="https://redmine.melonglobal.net/issues/46204" target="_blank" rel="noopener">#46204</a></td><td>API bookings Lesson/Salon: friend đã rời bot vẫn trả user_name là tên LINE hiện tại của friend</td><td><span class="st s-blue">Đang fix</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">18/11/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="47610 public api chi tiết lesson trả image_top là url ảnh bị 404 (host khác host web đang dùng) thanh duy nguyen new #43530 studio"><td><a href="https://redmine.melonglobal.net/issues/47610" target="_blank" rel="noopener">#47610</a></td><td>Public API chi tiết Lesson trả image_top là URL ảnh bị 404 (host khác host web đang dùng)</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">10/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="47567 [api_lesson] /lesson-calendars/detail trả sai mã lỗi khi truyền calendar_id thuộc bot khác văn đức nguyễn new #43530 tay"><td><a href="https://redmine.melonglobal.net/issues/47567" target="_blank" rel="noopener">#47567</a></td><td>[API_Lesson] /lesson-calendars/detail trả sai mã lỗi khi truyền calendar_id thuộc bot khác</td><td><span class="st s-gray">New</span></td><td>Văn Đức Nguyễn</td><td>Tay</td><td class="n">10/12/2026</td></tr>
+<tr class="" data-s="New" data-n="0" data-u="0" data-t="47440 /v1/salons/detail: action 友だち情報 điểm kiểu thay thế (point_replace) trả content「&lt;tên&gt;」の登録情報を削除 thay vì số điểm thanh duy nguyen new #43530 studio"><td><a href="https://redmine.melonglobal.net/issues/47440" target="_blank" rel="noopener">#47440</a></td><td>/v1/salons/detail: action 友だち情報 điểm kiểu thay thế (point_replace) trả content「&lt;tên&gt;」の登録情報を削除 thay vì số điểm</td><td><span class="st s-gray">New</span></td><td>Thanh Duy Nguyen</td><td>Studio</td><td class="n">08/12/2026</td></tr>
+</tbody></table></div></div>
+</div>
+</section>
+<p class="empty" id="empty" hidden>Không có bug nào khớp bộ lọc.</p>
+<details class="hist"><summary>Thay đổi 16:00 → 16:07 11/12/2026 (bản trước)</summary>
+<p>Lúc 16:00 có 92 bug đang mở, nay là 87.</p>
+<p>Cụm không còn bug mở: L. Khác.</p>
+<h3>Đổi tracker (4)</h3>
+<div class="tw"><table class="chg"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Tracker nay</th><th>Người đổi</th><th>Lúc (giờ VN)</th><th>Cụm cũ</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/45779" target="_blank" rel="noopener">#45779</a></td><td>[Lme][Scenario] Gía trị category_id đang bị cập nhật thành giá trị khác -111 sau khi cập nhật template location thuộc scenario</td><td><span class="st s-gray">New</span></td><td>Bug tự detect</td><td>Ngô Thúy Ngần</td><td>16:03</td><td>G. Kịch bản (scenario) &amp; tin bước</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/43775" target="_blank" rel="noopener">#43775</a></td><td>[java] File credential bị commit vào git, 1 file tải được qua web</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Bug tự detect</td><td>Ngô Thúy Ngần</td><td>16:02</td><td>F. Media, upload &amp; job nền</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42122" target="_blank" rel="noopener">#42122</a></td><td>[Salon] Booking ko thấy random cho staff</td><td><span class="st s-gray">New</span></td><td>Bug tự detect</td><td>Ngô Thúy Ngần</td><td>16:05</td><td>L. Khác</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/41367" target="_blank" rel="noopener">#41367</a></td><td>Xóa plan trong khi friend đang booking thì đang booking success</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Bug tự detect</td><td>Ngô Thúy Ngần</td><td>16:06</td><td>L. Khác</td></tr>
+</tbody></table></div>
+<h3>Đã đóng (1)</h3>
+<div class="tw"><table class="chg"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái lúc 16:00</th><th>Trạng thái nay</th><th>Người đóng</th><th>Lúc (giờ VN)</th><th>Cụm</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/44900" target="_blank" rel="noopener">#44900</a></td><td>Tin chào bạn cũ: lưu video (.mov/.mp4) báo thành công nhưng mở lại URL video rỗng</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">ApprovedReject</span></td><td>Ngô Thúy Ngần</td><td>16:05</td><td>L. Khác</td></tr>
+</tbody></table></div>
+<h3>Bug mới phát sinh (0)</h3>
+<p>Không có.</p>
+<h3>Đổi trạng thái (0)</h3>
+<p>Không có.</p>
+<h3>Parent đổi trạng thái (1)</h3>
+<div class="tw"><table class="chg"><thead><tr><th>Parent</th><th>Tiêu đề</th><th>Lúc 16:00</th><th>Nay</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47545" target="_blank" rel="noopener">#47545</a></td><td>ảnh được upload lên server khác nhưng request tạo template lại tới server khác</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-blue">Đang fix</span></td></tr>
+</tbody></table></div>
+<h3>Parent không còn bug Bug Tester mở (2)</h3>
+<ul>
+<li><a href="https://redmine.melonglobal.net/issues/26684" target="_blank" rel="noopener">#26684</a> [LME] BUG NỘI BỘ TỰ DETECT (Closed)</li>
+<li><a href="https://redmine.melonglobal.net/issues/41278" target="_blank" rel="noopener">#41278</a> [Event booking] Đổi booking sang slot bị xóa  (Closed)</li>
+</ul>
+</details>
+<details class="hist"><summary>Thay đổi 15:33 → 16:00 11/12/2026 (bản trước)</summary>
+<p>Lúc 15:33 có 118 bug đang mở, nay là 92.</p>
+<h3>Chuyển sang Bug tự detect theo yêu cầu Leader (23)</h3>
+<p>Toàn bộ bug con tracker Bug Tester của <a href="https://redmine.melonglobal.net/issues/42274" target="_blank" rel="noopener">#42274</a> [SALON] [Re-test v1] và <a href="https://redmine.melonglobal.net/issues/42335" target="_blank" rel="noopener">#42335</a> [Salon] [Re-test v2] — thêm #42974 (đã Closed từ trước) cũng được chuyển, tổng 24 ticket. Trạng thái và parent giữ nguyên; bug con tracker Bug tester staging không đổi. Đổi qua tài khoản AI LME CSS lúc 15:59.</p>
+<div class="tw"><table class="chg"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Parent</th><th>Tracker nay</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/43439" target="_blank" rel="noopener">#43439</a></td><td>[Manual] Khách không thấy giờ qua đêm nếu không staff nào có thể phục vụ trọn buổi thất bại</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/43438" target="_blank" rel="noopener">#43438</a></td><td>[Manual] Gửi lại yêu cầu hủy sau khi mất kết nối vẫn giữ một yêu cầu hủy chờ duyệt thất bại</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/43074" target="_blank" rel="noopener">#43074</a></td><td>Lesson: khung sức chứa 1 (2026-10-20 10:00) — 2 khách đặt đồng thời, request vắt qua 2 giây (A giây N, B giây N+1) đều được 予約確定 ⇒ vượt sức chứa</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/43003" target="_blank" rel="noopener">#43003</a></td><td>2.07·SALON-07 — Đồng bộ Google chuyển sang đợt tiếp theo dù có event lỗi, bỏ sót phần cần chạy lại — Đồng bộ lại phải đưa đủ hai lịch bận Google vào Salon sau một lỗi tạm thời</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/43001" target="_blank" rel="noopener">#43001</a></td><td>Trang khách Salon: tải giờ trống lỗi HTTP 500 thì màn tuần hiện 「この週には予約可能な日程がありません」 như lịch hết chỗ, không có nút thử lại</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/43000" target="_blank" rel="noopener">#43000</a></td><td>Lesson: khung sức chứa 1 vừa trống — khách キャンセル待ち (F01) và khách mới (F02) đặt đồng thời đều được 予約確定 ⇒ khung 2026-10-20 10:00 có 2 người</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42999" target="_blank" rel="noopener">#42999</a></td><td>Khách bot B hủy booking 23904 của khách bot A qua POST calendar-cancel-booking (không kiểm chủ booking)</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42998" target="_blank" rel="noopener">#42998</a></td><td>Khách bot B gửi create-order với bookingId 23902 của khách bot A ⇒ app ghi đè booking của khách khác (không kiểm chủ booking)</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42996" target="_blank" rel="noopener">#42996</a></td><td>Duyệt lại booking Lesson #990238284 sau crash (thu xong, chưa ghi DB) ⇒ thu tiền khách lần 2 (2 khoản 5.500 JPY)</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42995" target="_blank" rel="noopener">#42995</a></td><td>payment-stripe tin amount client: gửi amount=50 (tổng thật 6.000) ⇒ Stripe thu 50 JPY / booking lưu số sai</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42994" target="_blank" rel="noopener">#42994</a></td><td>2 admin duyệt cùng booking Lesson #990238283 ⇒ 2 khoản thu 5.500 JPY (mong đợi 1)</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42993" target="_blank" rel="noopener">#42993</a></td><td>create-order tin cờ client: QA đặt approve_type=1/checkHasPayment/paymentTime=1/charge_id bịa ⇒ booking cần-duyệt thành 予約確定/đã thanh toán với charge_id không receipt</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42991" target="_blank" rel="noopener">#42991</a></td><td>Sự kiện Google nhiều ngày ghi dở (đã có dòng ngày đầu) bị coi là đã đồng bộ ⇒ chạy lại cùng cửa sổ vẫn không bổ sung các ngày còn thiếu</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42990" target="_blank" rel="noopener">#42990</a></td><td>Salon: gửi lại request hủy khi booking đang キャンセルリクエスト thì booking bị rút hủy, tự về 予約確定 (status 1) — booking admin tạo cũng về 1 thay vì 2</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42989" target="_blank" rel="noopener">#42989</a></td><td>Lesson: gửi lại request hủy khi booking đang キャンセルリクエスト thì booking tự về 予約確定 (status 1) nhưng bộ đếm khung không cập nhật (total_approve=0, total_request_cancel=1)</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42987" target="_blank" rel="noopener">#42987</a></td><td>2.04·SALON-04 — Gửi lại yêu cầu huỷ có thể tự rút yêu cầu huỷ — Gửi lại yêu cầu hủy không tự khôi phục lịch hẹn</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42985" target="_blank" rel="noopener">#42985</a></td><td>delete-order-confirm-fail xoá/sửa được booking 23868 của khách khác (bookingId tuỳ ý, không kiểm chủ/ trạng thái đã thanh toán)</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42982" target="_blank" rel="noopener">#42982</a></td><td>Lesson: admin thêm khách nhập tay「ウォークインB24221」sau khi đã chọn khách LINE đang キャンセル待ち thì bản ghi chờ của khách LINE bị ghi đè thành booking của khách nhập tay</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42973" target="_blank" rel="noopener">#42973</a></td><td>Salon: đổi ca qua đêm 22:00→翌03:00 thành 00:00–01:00 cùng ngày vẫn được lưu (web シフト編集 / CSV インポート / API app cùng guard totalBookingInRangTime) dù staff còn booking 予約確定 23:00→翌02:00 — booking bị bỏ lại ngoài ca</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42957" target="_blank" rel="noopener">#42957</a></td><td>Lesson: xoá 受付枠 không bị chặn khi khung còn booking キャンセルリクエスト (xoá hàng loạt 「選択した受付枠を一括削除」 gồm K1, K2 trống + K3 còn booking キャンセルリクエスト) — guard chỉ kiểm total_approve&gt;0</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42924" target="_blank" rel="noopener">#42924</a></td><td>Nhập ca bằng CSV không được thay ca đang chứa booking bằng ca sáng không phù hợp</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42917" target="_blank" rel="noopener">#42917</a></td><td>Ở bước 3: friend vẫn booking success</td><td><span class="st s-gray">New</span></td><td>#42274</td><td>Bug tự detect</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/43038" target="_blank" rel="noopener">#43038</a></td><td>API mobile change-status-booking trả HTTP 200 khi truy cập booking bot khác</td><td><span class="st s-gray">New</span></td><td>#42335</td><td>Bug tự detect</td></tr>
+</tbody></table></div>
+<h3>Đổi tracker khác (2)</h3>
+<div class="tw"><table class="chg"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Tracker nay</th><th>Người đổi</th><th>Lúc (giờ VN)</th><th>Cụm cũ</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/44591" target="_blank" rel="noopener">#44591</a></td><td>App - Load thiếu item trong lịch sử bill Lesson</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Bug tự detect</td><td>Ngô Thúy Ngần</td><td>15:54</td><td>H. App điện thoại</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/43767" target="_blank" rel="noopener">#43767</a></td><td>API mobile nhận botId từ client – đọc chat và gửi tin thay bot khác</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Bug API</td><td>Ngô Thúy Ngần</td><td>15:59</td><td>B. Improve nội bộ: phân tách bot &amp; sắp xếp</td></tr>
+</tbody></table></div>
+<h3>Đã đóng (2)</h3>
+<div class="tw"><table class="chg"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái lúc 15:33</th><th>Trạng thái nay</th><th>Người đóng</th><th>Lúc (giờ VN)</th><th>Cụm</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47662" target="_blank" rel="noopener">#47662</a></td><td>SCR-TPL-02B Panel/Button có ảnh 「パネル・ボタン」 — Máy chủ ảnh phản hồi chậm quá ngưỡng: lưu panel kết thúc bằng báo lỗi, màn không bị treo</td><td><span class="st s-gray">New</span></td><td><span class="st s-green">Closed</span></td><td>AI Auto test Lme</td><td>15:58</td><td>F. Media, upload &amp; job nền</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47655" target="_blank" rel="noopener">#47655</a></td><td>Template v2 パネル「画像」: máy chủ ảnh trả lời chậm 60s thì màn lưu chờ quá mức timeout Dev công bố</td><td><span class="st s-gray">New</span></td><td><span class="st s-green">Closed</span></td><td>AI Auto test Lme</td><td>15:58</td><td>F. Media, upload &amp; job nền</td></tr>
+</tbody></table></div>
+<h3>Bug mới phát sinh (1)</h3>
+<div class="tw"><table class="chg"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Phụ trách</th><th>Parent</th><th>Cụm</th><th>Tạo lúc (giờ VN)</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47685" target="_blank" rel="noopener">#47685</a></td><td>API create-template: lỗi nút cuối vẫn để lại template và các panel đã ghi</td><td><span class="st s-gray">New</span></td><td>Kieu Son Tung</td><td>#47561</td><td>D. Chat 1:1 mới (PHP Web)</td><td>15:56</td></tr>
+</tbody></table></div>
+<h3>Đổi trạng thái (1)</h3>
+<div class="tw"><table class="chg"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Lúc 15:33</th><th>Nay</th><th>Người đổi</th><th>Lúc (giờ VN)</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47661" target="_blank" rel="noopener">#47661</a></td><td>API lưu tin ảnh: thiếu ảnh trả nội dung lỗi khác nhánh base</td><td><span class="st s-gray">New</span></td><td><span class="st s-red">Re-open</span></td><td>AI Auto test Lme</td><td>15:58</td></tr>
+</tbody></table></div>
+<h3>Parent đổi trạng thái (2)</h3>
+<div class="tw"><table class="chg"><thead><tr><th>Parent</th><th>Tiêu đề</th><th>Lúc 15:33</th><th>Nay</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47545" target="_blank" rel="noopener">#47545</a></td><td>ảnh được upload lên server khác nhưng request tạo template lại tới server khác</td><td><span class="st s-blue">Đang fix</span></td><td><span class="st s-teal">Fix done - Đợi test</span></td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47561" target="_blank" rel="noopener">#47561</a></td><td>[AI][Bug Exception] Gộp 3 lỗi: TemplateV2Service saveButton() (dòng 673, 851) + ConversationService getFriend() (dòng 211)</td><td><span class="st s-green">Closed</span></td><td><span class="st s-blue">Đang fix</span></td></tr>
+</tbody></table></div>
+<h3>Parent không còn bug Bug Tester mở (2)</h3>
+<ul>
+<li><a href="https://redmine.melonglobal.net/issues/42274" target="_blank" rel="noopener">#42274</a> [SALON] [Re-test v1] Re-test tính năng salon theo list testcase sẵn có (Feedback)</li>
+<li><a href="https://redmine.melonglobal.net/issues/42335" target="_blank" rel="noopener">#42335</a> [Salon] [Re-test v2] Re-test lại toàn bộ tính năng calendar salon (New)</li>
+</ul>
+</details>
+<details class="hist"><summary>Thay đổi 10:27 → 15:33 11/12/2026 (bản trước)</summary>
+<p>Lúc 10:27 có 111 bug đang mở, nay là 118. Cả 105 bug còn mở từ lúc 10:27 không đổi trạng thái.</p>
+<h3>Đã đóng (6)</h3>
+<div class="tw"><table class="chg"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái lúc 10:27</th><th>Trạng thái nay</th><th>Người đóng</th><th>Lúc (giờ VN)</th><th>Cụm cũ</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47629" target="_blank" rel="noopener">#47629</a></td><td>download-img-info trả 404 khi id sai định dạng</td><td><span class="st s-gray">New</span></td><td><span class="st s-green">Closed</span></td><td>AI Reader</td><td>11/12 11:15</td><td>K. Sprint #45229 (folder này)</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47628" target="_blank" rel="noopener">#47628</a></td><td>Image rich menu: tải 1 ảnh mở tab mới thay vì tải file (có sẵn từ base)</td><td><span class="st s-gray">New</span></td><td><span class="st s-green">Closed</span></td><td>AI Reader</td><td>11/12 11:15</td><td>K. Sprint #45229 (folder này)</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47606" target="_blank" rel="noopener">#47606</a></td><td>[Manual] Đổi bộ lọc liên tục khi danh sách đang tải — danh sách cuối cùng khớp bộ lọc đang chọn thất bại</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>AI Auto test Lme</td><td>11/12 13:30</td><td>D. Chat 1:1 mới (PHP Web)</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/46555" target="_blank" rel="noopener">#46555</a></td><td>[Hủy hợp đồng] Add Show/Hide Password (xem mật khẩu) khi nhập password</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>Ngọc Ánh</td><td>11/12 10:58</td><td>I. Hợp đồng, tài khoản &amp; đăng nhập</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42919" target="_blank" rel="noopener">#42919</a></td><td>[Xóa liên kết bot] Fix UI</td><td><span class="st s-amb">Feedback</span></td><td><span class="st s-green">Closed</span></td><td>Ngọc Ánh</td><td>11/12 10:58</td><td>I. Hợp đồng, tài khoản &amp; đăng nhập</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42789" target="_blank" rel="noopener">#42789</a></td><td>[Hủy hợp đồng] Fix UI</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>Ngọc Ánh</td><td>11/12 10:58</td><td>I. Hợp đồng, tài khoản &amp; đăng nhập</td></tr>
+</tbody></table></div>
+<h3>Bug mới phát sinh (13)</h3>
+<div class="tw"><table class="chg"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Parent</th><th>Cụm</th><th>Tạo lúc (giờ VN)</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47675" target="_blank" rel="noopener">#47675</a></td><td>API save-template trả HTTP 500 khi ảnh panel không lấy được (mong đợi 200 success=false hoặc 422)</td><td><span class="st s-gray">New</span></td><td>#47561</td><td>D. Chat 1:1 mới (PHP Web)</td><td>11/12 15:26</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47671" target="_blank" rel="noopener">#47671</a></td><td>Mất file gốc nhưng job vẫn đổi đường dẫn khi file đích đã tồn tại</td><td><span class="st s-gray">New</span></td><td>#46631</td><td>F. Media, upload &amp; job nền</td><td>11/12 15:15</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47665" target="_blank" rel="noopener">#47665</a></td><td>[App mobile] Upload video 195MB hiển thị % loading mãi không gửi đi được</td><td><span class="st s-gray">New</span></td><td>#47188</td><td>H. App điện thoại</td><td>11/12 14:59</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47662" target="_blank" rel="noopener">#47662</a></td><td>SCR-TPL-02B Panel/Button có ảnh 「パネル・ボタン」 — Máy chủ ảnh phản hồi chậm quá ngưỡng: lưu panel kết thúc bằng báo lỗi, màn không bị treo</td><td><span class="st s-gray">New</span></td><td>#47545</td><td>F. Media, upload &amp; job nền</td><td>11/12 14:14</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47661" target="_blank" rel="noopener">#47661</a></td><td>API lưu tin ảnh: thiếu ảnh trả nội dung lỗi khác nhánh base</td><td><span class="st s-gray">New</span></td><td>#47545</td><td>F. Media, upload &amp; job nền</td><td>11/12 14:14</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47660" target="_blank" rel="noopener">#47660</a></td><td>Template v2 パネル: tạo mới mẫu tin lỗi do thiếu ảnh thì còn dòng template không tên, không panel (có s…</td><td><span class="st s-gray">New</span></td><td>#47545</td><td>F. Media, upload &amp; job nền</td><td>11/12 14:13</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47659" target="_blank" rel="noopener">#47659</a></td><td>[Nghi testcase] Chưa chấm được đối chứng base 51575: ảnh đã chép lên máy chủ ảnh thì base vẫn lưu OK…</td><td><span class="st s-gray">New</span></td><td>#47545</td><td>F. Media, upload &amp; job nền</td><td>11/12 14:13</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47658" target="_blank" rel="noopener">#47658</a></td><td>API save-step-message: lưu tin ảnh có vùng tap thì luôn HTTP 500 &quot;登録できませんでした&quot;</td><td><span class="st s-gray">New</span></td><td>#47545</td><td>F. Media, upload &amp; job nền</td><td>11/12 14:10</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47657" target="_blank" rel="noopener">#47657</a></td><td>Tin chào mừng: lưu tin ảnh thư viện có vùng tap thì HTTP 500 「登録できませんでした」</td><td><span class="st s-gray">New</span></td><td>#47545</td><td>F. Media, upload &amp; job nền</td><td>11/12 14:09</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47656" target="_blank" rel="noopener">#47656</a></td><td>Mẫu tin v1 sửa: bật リッチメッセージ khi ảnh vắng ở máy lưu thì báo 「領域設定が間違っています」, không lưu được</td><td><span class="st s-gray">New</span></td><td>#47545</td><td>F. Media, upload &amp; job nền</td><td>11/12 14:09</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47655" target="_blank" rel="noopener">#47655</a></td><td>Template v2 パネル「画像」: máy chủ ảnh trả lời chậm 60s thì màn lưu chờ quá mức timeout Dev công bố</td><td><span class="st s-gray">New</span></td><td>#47545</td><td>F. Media, upload &amp; job nền</td><td>11/12 14:09</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47645" target="_blank" rel="noopener">#47645</a></td><td>Job không quét ảnh bot do lỗi trùng tên cột truy vấn</td><td><span class="st s-gray">New</span></td><td>#46631</td><td>F. Media, upload &amp; job nền</td><td>11/12 11:43</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47644" target="_blank" rel="noopener">#47644</a></td><td>Tải ảnh bị ngắt vẫn lưu file dở và cập nhật đường dẫn</td><td><span class="st s-gray">New</span></td><td>#46631</td><td>F. Media, upload &amp; job nền</td><td>11/12 11:43</td></tr>
+</tbody></table></div>
+<h3>Parent đổi trạng thái (2)</h3>
+<div class="tw"><table class="chg"><thead><tr><th>Parent</th><th>Tiêu đề</th><th>Lúc 10:27</th><th>Nay</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47561" target="_blank" rel="noopener">#47561</a></td><td>[AI][Bug Exception] Gộp 3 lỗi: TemplateV2Service saveButton() (dòng 673, 851) + ConversationService getFriend() (dòng 211)</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47177" target="_blank" rel="noopener">#47177</a></td><td>Sửa logic thành upload theo từng phần đối với các trường hợp upload quá 100MB ví dụ như video, audio, ... =&gt; để ko quá 100MB</td><td><span class="st s-amb">Feedback</span></td><td><span class="st s-blue">Đang fix</span></td></tr>
+</tbody></table></div>
+<h3>Parent / cụm không còn bug mở (2)</h3>
+<ul>
+<li><a href="https://redmine.melonglobal.net/issues/45229" target="_blank" rel="noopener">#45229</a> → cụm <b>K. Sprint #45229</b> không còn bug mở (<a href="https://redmine.melonglobal.net/issues/47629" target="_blank" rel="noopener">#47629</a>, <a href="https://redmine.melonglobal.net/issues/47628" target="_blank" rel="noopener">#47628</a> được AI Reader đóng lúc 11/12 11:15).</li>
+<li><a href="https://redmine.melonglobal.net/issues/39532" target="_blank" rel="noopener">#39532</a> Update Hủy hợp đồng/Xóa liên kết/ Xóa account Lme → cả 3 bug (<a href="https://redmine.melonglobal.net/issues/42919" target="_blank" rel="noopener">#42919</a>, <a href="https://redmine.melonglobal.net/issues/46555" target="_blank" rel="noopener">#46555</a>, <a href="https://redmine.melonglobal.net/issues/42789" target="_blank" rel="noopener">#42789</a>) được Ngọc Ánh đóng lúc 11/12 10:58.</li>
+</ul>
+</details>
+<details class="hist"><summary>Thay đổi 10/12/2026 → 11/12/2026 10:27 (bản trước)</summary>
+<p>Ngày 10/12 có 129 bug đang mở, nay còn 111.</p>
+<h3>Đã đóng (19)</h3>
+<div class="tw"><table class="chg"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái 10/12</th><th>Trạng thái nay</th><th>Người đóng</th><th>Lúc (giờ VN)</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47578" target="_blank" rel="noopener">#47578</a></td><td>[API friend infor field] Không phân trang 9 field mặc định</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>Bùi Pháp</td><td>11/12 08:47</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47465" target="_blank" rel="noopener">#47465</a></td><td>Chat mới: tên hội thoại bị ẩn ở màn hình 1366 × 768</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>AI Auto test Lme</td><td>11/12 10:11</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/46854" target="_blank" rel="noopener">#46854</a></td><td>AdSendLogCleanupTask: phân vùng vừa tách từ pmax mà đã quá hạn không bị xoá trong cùng lượt, hôm sau còn báo sai &quot;trượt lịch&quot;</td><td><span class="st s-gray">New</span></td><td><span class="st s-green">Closed</span></td><td>Kim Cúc</td><td>10/12 18:37</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/45894" target="_blank" rel="noopener">#45894</a></td><td>[Xóa media] Bot đã xóa nhưng mở link ảnh trước khi xóa bot vẫn xem được ảnh</td><td><span class="st s-red">Reject</span></td><td><span class="st s-green">Closed</span></td><td>Ngô Thúy Ngần</td><td>11/12 08:59</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/44716" target="_blank" rel="noopener">#44716</a></td><td>[Error List] Xem detail tin nhắn gửi payload html thì bị hiển thị alert</td><td><span class="st s-gray">New</span></td><td><span class="st s-green">Closed</span></td><td>Ngô Thúy Ngần</td><td>11/12 08:59</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/43145" target="_blank" rel="noopener">#43145</a></td><td>[Ads Web] Không hiển thị được avt default của LINE USER</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>Kim Cúc</td><td>10/12 18:43</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42798" target="_blank" rel="noopener">#42798</a></td><td>Kết bạn qua link đo lường có click cả Google lẫn Meta: job xếp hàng gửi cho CẢ HAI nền tảng thay vì chỉ nền tảng của click mới nhất</td><td><span class="st s-red">Re-open</span></td><td><span class="st s-green">Closed</span></td><td>Kim Cúc</td><td>10/12 18:38</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42796" target="_blank" rel="noopener">#42796</a></td><td>Hàng đợi conversion lưu email và số điện thoại của bạn bè ở dạng rõ (không băm)</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>Kim Cúc</td><td>10/12 18:38</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42795" target="_blank" rel="noopener">#42795</a></td><td>Job gán click quảng cáo của người khác cho người kết bạn trong vòng 2 phút (click /fl/ không gắn với đúng người, không đánh dấu đã dùng)</td><td><span class="st s-red">Re-open</span></td><td><span class="st s-green">Closed</span></td><td>Kim Cúc</td><td>10/12 18:38</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42654" target="_blank" rel="noopener">#42654</a></td><td>[Ads] UI, màu text placeholder  ở tab 送信ログ sai màu</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>Kim Cúc</td><td>10/12 18:45</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42608" target="_blank" rel="noopener">#42608</a></td><td>[Ads] Tab lịch sử chưa hiển thị đúng avt của user</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>Kim Cúc</td><td>10/12 18:44</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42540" target="_blank" rel="noopener">#42540</a></td><td>[Asd] Bug UI - Meta</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>Kim Cúc</td><td>10/12 18:47</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42368" target="_blank" rel="noopener">#42368</a></td><td>Link đo lường /fl vẫn ghi click quảng cáo khi bot không có kết nối dùng được (chưa kết nối / chỉ kết nối lỗi / đã ngắt)</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>Kim Cúc</td><td>10/12 18:47</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42285" target="_blank" rel="noopener">#42285</a></td><td>Chưa giới hạn điểm khởi phát: nút 「広告コンバージョン」 dùng được ở mọi màn (ステップ配信, タグ, 自動応答…), khối có sẵn ở điểm không được phép không bị cảnh báo/bỏ khi lưu</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>Kim Cúc</td><td>10/12 18:48</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42239" target="_blank" rel="noopener">#42239</a></td><td>Màn あいさつメッセージ (新規友だち用) chưa có link đo lường LME và ghi chú 広告API連携: ô URL vẫn là link line.me</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>Kim Cúc</td><td>10/12 18:49</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42191" target="_blank" rel="noopener">#42191</a></td><td>[Ads]  Modal 送信先の広告アカウントを選択 không hiển thị tên account quảng cáo</td><td><span class="st s-amb">Feedback</span></td><td><span class="st s-green">Closed</span></td><td>Kim Cúc</td><td>10/12 18:50</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42168" target="_blank" rel="noopener">#42168</a></td><td>Tab 媒体連携 vẫn còn khối 「広告に設定する友だち追加リンク」 (select 対象のコンバージョン, 2 card 計測用リンク/通常の友だち追加リンク, 2 nút コピー) dù DC-12/DC-14 đã bỏ</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>Kim Cúc</td><td>10/12 18:50</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42154" target="_blank" rel="noopener">#42154</a></td><td>[Ads] Add menu sai chỗ</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>Kim Cúc</td><td>10/12 18:50</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42153" target="_blank" rel="noopener">#42153</a></td><td>[Ads] Chưa add phân quyền ở màn admin/setting-role-access</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td><span class="st s-green">Closed</span></td><td>Kim Cúc</td><td>10/12 18:51</td></tr>
+</tbody></table></div>
+<h3>Rời khỏi danh sách vì đổi tracker (2)</h3>
+<div class="tw"><table class="chg"><thead><tr><th>ID</th><th>Tiêu đề</th><th>Trạng thái</th><th>Tracker hiện tại</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/46025" target="_blank" rel="noopener">#46025</a></td><td>Merge code #41568: Modal thông báo thẻ thanh toán sắp hết hạn vào branch code đã nâng version php 8.5 và laravel 13</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>Feature</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/42837" target="_blank" rel="noopener">#42837</a></td><td>[error-list-v2] detail error: hien thi sai 友だち名</td><td><span class="st s-gray">New</span></td><td>Bug tự detect</td></tr>
+</tbody></table></div>
+<h3>Bug mới phát sinh (3)</h3>
+<div class="tw"><table class="chg"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>Trạng thái</th><th>Parent</th><th>Cụm</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47629" target="_blank" rel="noopener">#47629</a></td><td>download-img-info trả 404 khi id sai định dạng</td><td><span class="st s-gray">New</span></td><td>#45229</td><td>K. Sprint #45229 (folder này)</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47628" target="_blank" rel="noopener">#47628</a></td><td>Image rich menu: tải 1 ảnh mở tab mới thay vì tải file (có sẵn từ base)</td><td><span class="st s-gray">New</span></td><td>#45229</td><td>K. Sprint #45229 (folder này)</td></tr>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47626" target="_blank" rel="noopener">#47626</a></td><td>[Upload image] Upload vidoe dưới 200MB( 195MB) hệ thống báo lỗi</td><td><span class="st s-teal">Fix done - Đợi test</span></td><td>#47177</td><td>F. Media, upload &amp; job nền</td></tr>
+</tbody></table></div>
+<h3>Đổi trạng thái (1)</h3>
+<div class="tw"><table class="chg"><thead><tr><th>ID</th><th>Tiêu đề bug</th><th>10/12</th><th>11/12</th></tr></thead><tbody>
+<tr><td><a href="https://redmine.melonglobal.net/issues/47476" target="_blank" rel="noopener">#47476</a></td><td>Header chat mới: tên trong chip phụ trách biến mất ở 1280 × 720</td><td><span class="st s-gray">New</span></td><td><span class="st s-teal">Fix done - Đợi test</span></td></tr>
+</tbody></table></div>
+</details>
+<script>
+(function(){
+var cur='',q=document.getElementById('q'),fs=document.getElementById('fs'),fn=document.getElementById('fn'),fu=document.getElementById('fu'),cnt=document.getElementById('cnt');
+var tabs=[].slice.call(document.querySelectorAll('#tabs button'));
+function apply(){
+  var t=q.value.trim().toLowerCase(),s=fs.value,n=fn.checked,u=fu.checked,tot=0;
+  document.querySelectorAll('section.cl').forEach(function(sec){
+    var cv=0;
+    if(cur&&sec.dataset.c!==cur){sec.hidden=true;return;}
+    sec.querySelectorAll('.grp').forEach(function(g){
+      var gv=0;
+      g.querySelectorAll('tbody tr').forEach(function(tr){
+        var ok=(!s||tr.dataset.s===s)&&(!n||tr.dataset.n==='1')&&(!u||tr.dataset.u==='1')&&(!t||tr.dataset.t.indexOf(t)>-1);
+        tr.hidden=!ok; if(ok)gv++;
+      });
+      g.hidden=!gv; cv+=gv;
+    });
+    sec.querySelectorAll('.sub').forEach(function(sb){sb.hidden=!sb.querySelector('.grp:not([hidden])');});
+    sec.hidden=!cv; tot+=cv;
+  });
+  cnt.textContent='Đang hiện '+tot+' bug';
+  document.getElementById('empty').hidden=tot>0;
+}
+function setC(c){cur=c;tabs.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.c===c?'true':'false');});apply();}
+tabs.forEach(function(b){b.addEventListener('click',function(){setC(b.dataset.c);});});
+document.querySelectorAll('#ov .lk').forEach(function(b){b.addEventListener('click',function(){setC(b.dataset.c);document.getElementById('flt').scrollIntoView({behavior:'smooth'});});});
+document.getElementById('goUn').addEventListener('click',function(){fu.checked=true;setC('');document.getElementById('flt').scrollIntoView({behavior:'smooth'});});
+[q,fs,fn,fu].forEach(function(el){el.addEventListener('input',apply);el.addEventListener('change',apply);});
+apply();
+})();
+</script>
+</main>
+</body>
+</html>

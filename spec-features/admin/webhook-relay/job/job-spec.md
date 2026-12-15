@@ -25,7 +25,7 @@
 | URL đích | `webhook_relay_setting.endpoint_url` | `webhook_relay_setting.notify_endpoint_url` |
 | Công tắc | `is_enabled` | `notify_is_enabled` |
 | Bộ đếm lỗi liên tiếp | `consecutive_failure_count` | `notify_consecutive_failure_count` |
-| Header xác thực | **Không** | `X-Lme-Signature` (secret thô `whsec_…`) |
+| Header xác thực | `X-Lme-Signature` _(Leader chốt 2026-11-24)_ — code v1: **không** | `X-Lme-Signature` (secret thô `whsec_…`) |
 | Body | `callback_event.request` nguyên văn | `{"events":[…]}` do job dựng, gom lô |
 | Task Manager | `HandleForwardCallbackEventManager` | `HandleForwardLmeEventManager` |
 
@@ -293,14 +293,14 @@ Laravel callbackWebHook INSERT callback_event (1 row = 1 lần LINE gọi, reque
 
 - **Body gửi đi** = chuỗi `callback_event.request` **không parse, không bọc thêm** (「加工せずそのまま」, `:175-184`). Từ #40888, Laravel lưu nguyên body thô LINE gửi — dạng `{"destination":"U…","events":[…]}`, **một row chứa đủ mọi sự kiện** của lần gọi (`src/web/sns-line/app/Http/Controllers/Admin/BotController.php:2075-2148`). Row ghi trước #40888 có thể là mảng sự kiện đã `json_encode` lại (ghi chú trong `src/job/linect-service/ai-plan_mode/task_40475_spec_job.md:199-201`).
 - Request chỉ toàn sự kiện `delivery` thì Laravel **không lưu** ⇒ không bao giờ được chuyển tiếp (`BotController.php:2115-2127`).
-- **Không ký, không chuyển tiếp `x-line-signature` gốc** (header không được lưu) — đã chốt BR-02 (`HandleForwardCallbackEventTask.java:25`).
+- Code v1: **không ký**, không chuyển tiếp `x-line-signature` gốc (header không được lưu) — theo BR-02 cũ (`HandleForwardCallbackEventTask.java:25`). **Leader chốt 2026-11-24: kênh 1 phải gửi `X-Lme-Signature`** (thay BR-02); vẫn không chuyển `x-line-signature` gốc. Giá trị = secret **riêng** của kênh 1 (Leader xác nhận 2026-11-24).
 - Bên nhận phân biệt bot qua **chính URL đích** (mỗi bot một URL), không có metadata trong body.
 - Cột `type` của `callback_event` (= `event_type` trên bảng lỗi) chỉ là type của **sự kiện đầu tiên khác `delivery`** — request gộp nhiều loại sự kiện vẫn chỉ hiện một loại ở cột 「イベント種別」.
 
 ### 4.2 Kênh 2 — chuyển tiếp sự kiện tag / friend info
 
 ```
-Bất kỳ thao tác tag / friend info nào (UI, API /do_action, scenario/action Java, import CSV…)
+Bất kỳ thao tác tag / friend info nào (UI, scenario/action Java, import CSV…) — TRỪ Public API /v1/do_action (Leader chốt 2026-11-24)
   → INSERT tag_history / friend_info_history (status_sync = NULL)
   → HandleForwardLmeEventManager: 2 scanner độc lập
       ├─ bot không sẵn sàng → status_sync = 4 (bulk)
@@ -435,7 +435,7 @@ Tất cả truy cập qua façade `AppMain.getShareRepository()` (`models/ShareD
 | `Accept: application/json` | Có | Có | |
 | `X-Lme-Timestamp` | Có | Có | Epoch ms **lúc gửi** (không phải lúc phát sinh sự kiện); không nằm trong chữ ký nào ⇒ không chống replay (`WebhookRelayApiClient.java:31-45`) |
 | `X-Lme-Delivery-Id` | Có | Có | UUID giữ nguyên qua 3 lần thử ⇒ bên nhận dùng để chống trùng (`:47-59`) |
-| `X-Lme-Signature` | **Không** | Có (nếu giải mã được secret) | Giá trị = secret thô `whsec_…` |
+| `X-Lme-Signature` | Code v1: **Không** — **phải có** _(Leader chốt 2026-11-24)_ | Có (nếu giải mã được secret) | Giá trị = secret thô `whsec_…`. Mỗi kênh dùng secret riêng của kênh đó (Leader xác nhận 2026-11-24) |
 | `x-line-signature` gốc của LINE | **Không** | — | Không được lưu ở `callback_event` |
 
 ### 6.3 Timeout, redirect, SSRF, tiêu chí thành công
@@ -493,7 +493,7 @@ graph TD
 
   SM -.gate.-> M1
   SM -.gate.-> M2
-  W1 -->|POST raw body| EXT1[Endpoint Kênh 1 của khách]
+  W1 -->|"POST raw body + X-Lme-Signature (chốt 24/11)"| EXT1[Endpoint Kênh 1 của khách]
   W2 -->|"POST events + X-Lme-Signature"| EXT2[Endpoint Kênh 2 của khách]
   W1 -->|timeout/5xx| RQ[(webhook_relay_queue)]
   W2 -->|timeout/5xx| RQ
@@ -695,7 +695,7 @@ Mức độ: **Nghiêm trọng / Cao / Trung bình / Thấp**. Cột "Tin cậy"
 | R-20 | Thấp | **Log URL đích ở mọi request**: URL của khách có thể chứa token trong query string ⇒ lộ qua log (dòng `#post OK`/`#post NG` của client và dòng `#actionForward FAIL`); ngoài ra mỗi request sinh ≥2 dòng log INFO (`#post OK` + `#actionForward DONE`) ⇒ khối lượng log lớn ở lưu lượng cao | `WebhookRelayApiClient.java:117-118`, `:124-126`; `HandleForwardCallbackEventTask.java:104-109`, `:122-128`; `HandleForwardLmeEventTask.java:135-140` | Cao |
 | R-21 | Thấp | `getSetting()` đọc trước, gate đọc sau: nếu cache nạp lại chen giữa (setting vừa được tạo) ⇒ `setting = null` nhưng gate `true` ⇒ NPE ⇒ row kẹt (R-09) | `HandleForwardCallbackEventTask.java:77-78`; `HandleForwardLmeEventTask.java:85-86`; `HandleRetryWebhookRelayTask.java:81-84` | Cao (logic) / Thấp (xác suất) |
 | R-22 | Thấp (đã chấp nhận) | **Không đảm bảo thứ tự** (QA-006): 10 worker song song, thử lại trễ 1–2 phút, callback chỉ sẵn sàng sau `HandlePostbackTask` ⇒ vd `unfollow` có thể tới trước `follow`. `X-Lme-Timestamp` là giờ gửi, không phải giờ phát sinh | `HandleForwardCallbackEventManager.java:62-64` | Cao |
-| R-23 | Thấp (đã chấp nhận) | **Vòng phản hồi** (D-08): hệ thống ngoài gọi `/do_action` sẽ nhận lại notify của chính mình; payload không có field phân biệt nguồn ⇒ nguy cơ vòng lặp nếu bên nhận phản ứng lại | `WebhookLmeEvent.java:17-32` | Cao |
+| R-23 | Thấp (đã chấp nhận) | **Vòng phản hồi** (D-08): hệ thống ngoài gọi `/do_action` sẽ nhận lại notify của chính mình — **từ 2026-11-24 Leader chốt thao tác qua Public API không chuyển tiếp** (prd 24/11: 0 / 10) ⇒ chỉ còn vòng qua action dây chuyền (vd 「タグ追加時アクション」 của tag gắn qua API — prd 24/11 vẫn chuyển tiếp, chưa chốt); payload không có field phân biệt nguồn ⇒ nguy cơ vòng lặp nếu bên nhận phản ứng lại | `WebhookLmeEvent.java:17-32` | Cao |
 
 ---
 

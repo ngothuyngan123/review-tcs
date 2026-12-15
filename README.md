@@ -33,6 +33,7 @@ lme-review-TCs/
 │   ├── 05-review-report.template.md   # Template report review của Leader
 │   ├── 02-mcp-docs-review.template.md # Task MCP — review docs MCP (/review-docs-mcp)
 │   ├── 02-api-docs-review.template.md # Review docs Public API (/review-docs-api)
+│   ├── spec-review.template.md        # Review spec task Spec Studio (/review-spec)
 │   └── 05-mcp-review-report.template.md # Task MCP — report review TC (/review-tc-mcp)
 ├── spec-features/                     # Spec đầy đủ (reverse-engineer) của từng feature
 │   ├── index.md
@@ -48,6 +49,7 @@ lme-review-TCs/
 ├── scripts/
 │   ├── redmine_fetch.py               # Fetch issue Redmine qua REST API (+ --download-attachments cho file đính kèm)
 │   ├── api_docs_extract.py            # /review-docs-api — HTML docs Public API → text · inventory · diff · check
+│   ├── spec_studio_dump.py            # /review-spec — tách tài liệu Spec Studio ra file có số dòng · outline · ids
 │   └── ...                            # push_tc / fetch_grid / parse_studio_tcs / build_indexes ...
 ├── framework/
 │   ├── review-checklist.md            # Rubric cho Leader review TAY (skill KHÔNG đọc)
@@ -65,6 +67,7 @@ lme-review-TCs/
 │   ├── new-task-mcp.md                # /new-task-mcp — như /new-task, folder trong MCP/ + tải docs MCP
 │   ├── review-docs-mcp.md             # /review-docs-mcp — review docs MCP vs spec → report cho Leader đọc
 │   ├── review-docs-api.md             # /review-docs-api — review docs Public API v1 (4 trọng tâm) → API-DOCS/
+│   ├── review-spec.md                 # /review-spec — review spec task Spec Studio (bất hợp lý · tự mâu thuẫn · trái spec-features) → review-spec/
 │   ├── write-tc-mcp.md                # /write-tc-mcp — viết TC MCP vào 04-tc-write.md (push Studio khi được yêu cầu)
 │   ├── review-tc-mcp.md               # /review-tc-mcp — review TC MCP (tool × param + rule MCP + E2E prompt)
 │   ├── pick-maincase.md               # /pick-maincase — chọn main case từ bộ TC đã có → 06-main-cases.md
@@ -92,6 +95,9 @@ lme-review-TCs/
 │   └── v<version>_YYYY-MM-DD/
 │       ├── 02-api-docs-review.md      # /review-docs-api — report cho Leader + câu hỏi gửi WSSJ
 │       └── _api-inventory.md · _api-diff.md · _api-check.md   # output script, không sửa tay
+├── review-spec/                     # Review spec task Spec Studio (từ 2026-12-15) — 1 sprint = 1 folder
+│   └── sprint-<yyyy-mm>/<task_id Spec Studio>/
+│       └── spec-review-<id>.md        # /review-spec — report cho Leader (cập nhật tại chỗ khi review lại)
 └── examples/
     └── sample-review/                 # Ví dụ mẫu đầy đủ
 ```
@@ -147,6 +153,10 @@ Task chỉ gọi tới MCP như caller (vd filter dùng chung web / app / MCP) v
 ### Review docs Public API (không gắn task)
 
 **`/review-docs-api <file HTML mới> [file HTML bản cũ]`** — khi WSSJ phát hành bản docs Public API mới. Copy bản gốc vào `spec-features/api-public/docs/`, chạy `scripts/api_docs_extract.py` (inventory endpoint × param · diff với bản cũ · check máy ví dụ), rồi review **4 trọng tâm theo thứ tự ưu tiên**: ① **docs tự mâu thuẫn** — kể cả ví dụ trái docs và ví dụ bất hợp lý · ② **khớp spec** `spec-features/admin/` từng tính năng (câu chữ + logic + dữ liệu, có bảng phạm vi đối chiếu) · ③ **điểm chưa rõ / dễ khiến client hiểu sai** · ④ **dễ đọc**. Bảo mật · rủi ro chạy trùng · changelog · khẳng định cần chạy thật là phần ưu tiên thấp (chạy nhẹ). Output `API-DOCS/v<version>_<ngày>/02-api-docs-review.md` = report cho Leader + danh sách câu hỏi gửi WSSJ. Không viết TC, không gọi API, không tự sửa `public-api-spec.md`.
+
+### Review spec task trên Spec Studio (không gắn task test)
+
+**`/review-spec <sprint-yyyy-mm> <tên task | ID>`** — review spec BA / TA viết trên Spec Studio **trước** khi Dev implement. Lấy toàn bộ list SCR · spec · technical spec · Q&A (đã trả lời + chưa trả lời) qua MCP spec-studio (chỉ đọc), tách ra file có số dòng bằng `scripts/spec_studio_dump.py`, rồi tìm **(1) điểm bất hợp lý / chưa rõ ràng** (`HL`) · **(2) điểm tự mâu thuẫn** trong bộ tài liệu của task (`TM`) · **(3) điểm trái spec hiện tại** ở `spec-features/` + quyết định Leader + kho TC (`SC` — chỉ so MODIFY / REMOVE / "không đổi", kể cả chức năng prd biến mất). Output `review-spec/sprint-<yyyy-mm>/<task_id>/spec-review-<id>.md`; chạy lại thì cập nhật tại chỗ, giữ mã + dòng Leader đã đóng. Không ghi gì lên Spec Studio.
 
 ### Phase 3 — Gửi feedback (chỉ khi `/review-tc`)
 Chia sẻ `05-review-report.md` cho member. Member fix TCs → review vòng 2 nếu cần.
@@ -220,6 +230,12 @@ Trong Claude Code (mở ở thư mục project root), gõ:
 ```
 
 → Review docs Public API bản mới (xem §3 "Review docs Public API"). Bản cũ để diff tự chọn trong `spec-features/api-public/docs/`; muốn chỉ định thì thêm đường dẫn làm arg2.
+
+```
+/review-spec 2027-01 39196
+```
+
+→ Review spec task `39196_update-man-chat-1-1_10_08_26` (sprint-2027-01) trên Spec Studio (xem §3 "Review spec task trên Spec Studio"). Arg2 nhận `task_id` đầy đủ, ID số hoặc tên tính năng.
 
 Gõ slash command **không kèm folder** → Claude sẽ liệt kê các folder con trong `tasks/` (lệnh MCP: `MCP/`) để bạn chọn (trừ `/new-task` / `/new-task-mcp` — cần ID ticket Redmine bắt buộc).
 
